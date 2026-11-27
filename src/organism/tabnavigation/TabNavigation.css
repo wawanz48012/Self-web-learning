@@ -1,0 +1,10 @@
+.tabnavigation {
+  display: flex;
+  align-items: center;
+  gap: var(--tabnavigation-gap, 6px);
+  flex-wrap: wrap;
+  width: 100%;
+  background-color: var(--tabnavigation-bg-color, transparent);
+  border-radius: var(--tabnavigation-radius, 10px);
+  padding: 0.375rem;
+}
