@@ -1,0 +1,78 @@
+import React, { forwardRef, useState } from "react";
+import Text from "../../atom/text/Text.jsx";
+import Button from "../../atom/button/Button.jsx";
+import ArticleHeader from "../../molecule/articleheader/ArticleHeader.jsx";
+import "./ChapterReader.css";
+
+const ChapterReader = forwardRef(
+  (
+    {
+      novelTitle = "",
+      chapterTitle = "",
+      infoText = "",
+      content = "",
+      segments = [],
+      fontSize = 18,
+      minFontSize = 14,
+      maxFontSize = 26,
+      fontStep = 2,
+      maxHeight = 560,
+      headerProps = {},
+      bodyProps = {},
+      buttonProps = {},
+      gap = 16,
+      className = "",
+      style = {},
+      ...props
+    },
+    ref
+  ) => {
+    const clampedMin = Math.min(40, Math.max(10, Number(minFontSize) || 14));
+    const clampedMax = Math.min(48, Math.max(clampedMin, Number(maxFontSize) || 26));
+    const clampedStep = Math.min(6, Math.max(1, Number(fontStep) || 2));
+    const [readerFontSize, setReaderFontSize] = useState(Math.min(clampedMax, Math.max(clampedMin, Number(fontSize) || 18)));
+    const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
+    const clampedMaxHeight = Math.min(1200, Math.max(200, Number(maxHeight) || 560));
+
+    const readerStyle = {
+      "--chapterreader-gap": `${clampedGap}px`,
+      "--chapterreader-max-height": `${clampedMaxHeight}px`,
+      ...style,
+    };
+
+    const combinedClasses = ["chapterreader", className].filter(Boolean).join(" ");
+
+    const decreaseFont = () => {
+      setReaderFontSize((previous) => Math.max(clampedMin, previous - clampedStep));
+    };
+
+    const increaseFont = () => {
+      setReaderFontSize((previous) => Math.min(clampedMax, previous + clampedStep));
+    };
+
+    return (
+      <article ref={ref} className={combinedClasses} style={readerStyle} {...props}>
+        <div className="chapterreader__head">
+          <div className="chapterreader__head-main">
+            <ArticleHeader novelTitle={novelTitle} chapterTitle={chapterTitle} infoText={infoText} {...headerProps} />
+          </div>
+          <div className="chapterreader__font">
+            <Button size="sm" disabled={readerFontSize <= clampedMin} onClick={decreaseFont} aria-label="Perkecil huruf" {...buttonProps}>
+              A−
+            </Button>
+            <Button size="sm" disabled={readerFontSize >= clampedMax} onClick={increaseFont} aria-label="Perbesar huruf" {...buttonProps}>
+              A+
+            </Button>
+          </div>
+        </div>
+        <div className="chapterreader__scroll">
+          <Text as="p" size="md" fontSize={readerFontSize} content={content} segments={segments} {...bodyProps} />
+        </div>
+      </article>
+    );
+  }
+);
+
+ChapterReader.displayName = "ChapterReader";
+
+export default ChapterReader;

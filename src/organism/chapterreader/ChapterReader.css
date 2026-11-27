@@ -1,0 +1,30 @@
+.chapterreader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--chapterreader-gap, 16px);
+  width: 100%;
+}
+
+.chapterreader__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--chapterreader-gap, 16px);
+}
+
+.chapterreader__head-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapterreader__font {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.chapterreader__scroll {
+  max-height: var(--chapterreader-max-height, 560px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 0.5rem;
+}
