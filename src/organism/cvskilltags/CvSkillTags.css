@@ -1,0 +1,17 @@
+.cvskilltags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cvskilltags-gap, 16px);
+  width: 100%;
+}
+
+.cvskilltags__tags {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cvskilltags__dropdown {
+  width: 100%;
+}
