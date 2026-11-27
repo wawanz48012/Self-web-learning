@@ -1,0 +1,15 @@
+.photostack {
+  position: relative;
+  width: var(--photostack-width, 240px);
+  aspect-ratio: 3 / 4;
+}
+
+.photostack__photo {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.35s ease;
+}
