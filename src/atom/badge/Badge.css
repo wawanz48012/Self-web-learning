@@ -1,0 +1,68 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  background-color: color-mix(
+    in srgb,
+    var(--badge-bg-color, #2563eb) calc(var(--badge-bg-alpha, 1) * 100%),
+    transparent
+  );
+  color: var(--badge-text-color, #ffffff);
+  font-size: var(--badge-font-size, 0.875rem);
+  font-weight: 500;
+  line-height: 1.2;
+  border-radius: var(--badge-radius, 999px);
+  white-space: nowrap;
+}
+
+.badge--sm {
+  padding: 0.125rem 0.5rem;
+  font-size: var(--badge-font-size, 0.75rem);
+}
+
+.badge--md {
+  padding: 0.25rem 0.625rem;
+  font-size: var(--badge-font-size, 0.875rem);
+}
+
+.badge--lg {
+  padding: 0.375rem 0.75rem;
+  font-size: var(--badge-font-size, 1rem);
+}
+
+.badge--circle {
+  aspect-ratio: 1 / 1;
+  padding: 0.25rem;
+  min-width: 1.75rem;
+}
+
+.badge--bold {
+  font-weight: 700;
+}
+
+.badge--neon {
+  background-color: color-mix(
+    in srgb,
+    var(--badge-text-color, #facc15) 12%,
+    transparent
+  );
+  color: var(--badge-text-color, #facc15);
+  border: 1px solid var(--badge-text-color, #facc15);
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--badge-text-color, #facc15) 60%, transparent),
+    0 0 14px color-mix(in srgb, var(--badge-text-color, #facc15) 35%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--badge-text-color, #facc15) 60%, transparent);
+}
+
+.badge__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--badge-dot-color, #22c55e);
+  flex-shrink: 0;
+}
+
+.badge__text {
+  display: inline-block;
+}
