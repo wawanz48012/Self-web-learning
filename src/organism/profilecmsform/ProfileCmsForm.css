@@ -1,0 +1,72 @@
+.profilecmsform {
+  display: flex;
+  flex-direction: column;
+  gap: var(--profilecmsform-gap, 20px);
+  width: 100%;
+}
+
+.profilecmsform__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.profilecmsform__row > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.profilecmsform__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.profilecmsform__tags {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.profilecmsform__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.profilecmsform__photos {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.profilecmsform__photo {
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.profilecmsform__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.profilecmsform__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.profilecmsform__slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
