@@ -1,0 +1,133 @@
+import React, { forwardRef } from "react";
+import Button from "../../atom/button/Button.jsx";
+import Text from "../../atom/text/Text.jsx";
+import FormField from "../../molecule/formfield/FormField.jsx";
+import PasswordField from "../../molecule/passwordfield/PasswordField.jsx";
+import "./Register.css";
+
+const Register = forwardRef(
+  (
+    {
+      logoIcon = null,
+      logoSvg = "",
+      logoAlt = "",
+      titleFirst = "Daftar ",
+      titleSecond = "",
+      firstColor = "",
+      secondColor = "",
+      username = "",
+      onUsernameChange,
+      usernameError = "",
+      password = "",
+      onPasswordChange,
+      passwordError = "",
+      confirmPassword = "",
+      onConfirmPasswordChange,
+      confirmPasswordError = "",
+      errorText = "",
+      onSubmit,
+      isLoading = false,
+      disabled = false,
+      submitText = "Daftar",
+      loginHint = "Sudah punya akun?",
+      loginText = "Login",
+      onLogin,
+      showIcon = null,
+      hideIcon = null,
+      bgColor = "",
+      borderColor = "",
+      radius = 14,
+      logoProps = {},
+      firstTitleProps = {},
+      secondTitleProps = {},
+      usernameProps = {},
+      passwordProps = {},
+      confirmPasswordProps = {},
+      buttonProps = {},
+      errorProps = {},
+      loginProps = {},
+      gap = 16,
+      className = "",
+      style = {},
+      ...props
+    },
+    ref
+  ) => {
+    const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
+    const clampedRadius = Math.min(64, Math.max(0, Number(radius) || 0));
+
+    const registerStyle = {
+      "--register-gap": `${clampedGap}px`,
+      "--register-radius": `${clampedRadius}px`,
+      ...(bgColor ? { "--register-bg-color": bgColor } : {}),
+      ...(borderColor ? { "--register-border-color": borderColor } : {}),
+      ...style,
+    };
+
+    const combinedClasses = ["register", className].filter(Boolean).join(" ");
+
+    const handleSubmit = () => {
+      if (onSubmit) {
+        onSubmit({ username, password, confirmPassword });
+      }
+    };
+
+    return (
+      <section ref={ref} className={combinedClasses} style={registerStyle} {...props}>
+        <div className="register__head">
+          <Button shape="circle" size="lg" iconSvg={logoSvg} iconAlt={logoAlt} leftIcon={logoIcon} {...logoProps} />
+          <div className="register__title">
+            <Text as="span" size="xl" bold={true} content={titleFirst} textColor={firstColor} {...firstTitleProps} />
+            <Text as="span" size="xl" bold={true} content={titleSecond} textColor={secondColor} {...secondTitleProps} />
+          </div>
+        </div>
+        <FormField
+          label="Username"
+          placeholder="Masukkan username"
+          value={username}
+          onChange={onUsernameChange}
+          error={usernameError}
+          disabled={disabled}
+          {...usernameProps}
+        />
+        <PasswordField
+          label="Password"
+          placeholder="Masukkan password"
+          value={password}
+          onChange={onPasswordChange}
+          error={passwordError}
+          disabled={disabled}
+          showIcon={showIcon}
+          hideIcon={hideIcon}
+          {...passwordProps}
+        />
+        <PasswordField
+          label="Ulangi Password"
+          placeholder="Ulangi password"
+          value={confirmPassword}
+          onChange={onConfirmPasswordChange}
+          onEnter={handleSubmit}
+          error={confirmPasswordError}
+          disabled={disabled}
+          showIcon={showIcon}
+          hideIcon={hideIcon}
+          {...confirmPasswordProps}
+        />
+        {errorText ? <Text as="span" size="sm" content={errorText} {...errorProps} /> : null}
+        <Button fullWidth={true} disabled={disabled} isLoading={isLoading} onClick={handleSubmit} {...buttonProps}>
+          {submitText}
+        </Button>
+        <div className="register__login">
+          <Text as="span" size="sm" content={loginHint} />
+          <Button size="sm" bgTransparency={100} onClick={onLogin} {...loginProps}>
+            {loginText}
+          </Button>
+        </div>
+      </section>
+    );
+  }
+);
+
+Register.displayName = "Register";
+
+export default Register;
