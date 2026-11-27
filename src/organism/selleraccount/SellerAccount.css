@@ -1,0 +1,35 @@
+.selleraccount {
+  display: flex;
+  flex-direction: column;
+  gap: var(--selleraccount-gap, 16px);
+  width: 100%;
+}
+
+.selleraccount__profile {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.selleraccount__contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.selleraccount__contact {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.selleraccount__contact > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.selleraccount__contact > button {
+  flex: 0 0 auto;
+}
