@@ -1,0 +1,26 @@
+.commentsection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--commentsection-gap, 16px);
+  width: 100%;
+}
+
+.commentsection__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.commentsection__guest {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.commentsection__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--commentsection-gap, 16px);
+}
