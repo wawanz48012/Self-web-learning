@@ -1,0 +1,26 @@
+.commentitem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--commentitem-gap, 10px);
+  width: 100%;
+}
+
+.commentitem__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.commentitem__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.commentitem__actions {
+  display: flex;
+  gap: 0.5rem;
+}
