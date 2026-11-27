@@ -1,0 +1,44 @@
+.producteditor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--producteditor-gap, 16px);
+  width: 100%;
+}
+
+.producteditor__top {
+  display: flex;
+  align-items: center;
+}
+
+.producteditor__row {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.producteditor__row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.producteditor__photos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.producteditor__photo-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.producteditor__photo {
+  flex: 0 0 64px;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
