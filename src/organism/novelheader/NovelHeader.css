@@ -1,0 +1,38 @@
+.novelheader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--novelheader-gap, 16px);
+  width: 100%;
+}
+
+.novelheader__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--novelheader-gap, 16px);
+  flex-wrap: wrap;
+}
+
+.novelheader__cover {
+  width: 160px;
+  flex-shrink: 0;
+}
+
+.novelheader__info {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.novelheader__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.novelheader__synopsis {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
