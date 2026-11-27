@@ -1,0 +1,34 @@
+.productbar {
+  display: flex;
+  align-items: center;
+  gap: var(--productbar-gap, 12px);
+  width: 100%;
+}
+
+.productbar--clickable {
+  cursor: pointer;
+}
+
+.productbar__photo {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.productbar--out .productbar__photo {
+  opacity: 0.5;
+}
+
+.productbar__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.productbar__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
