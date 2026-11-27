@@ -1,0 +1,40 @@
+.postlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--postlist-gap, 12px);
+  width: 100%;
+}
+
+.postlist__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--postlist-gap, 12px);
+}
+
+.postlist__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.postlist__photo {
+  flex: 0 0 56px;
+  width: 56px;
+}
+
+.postlist__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.postlist__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
