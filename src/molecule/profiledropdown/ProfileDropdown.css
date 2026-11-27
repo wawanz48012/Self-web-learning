@@ -1,0 +1,27 @@
+.profiledropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.profiledropdown__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--profiledropdown-gap, 8px);
+  min-width: 220px;
+  background-color: var(--profiledropdown-bg-color, #17171c);
+  border: 1px solid var(--profiledropdown-border-color, transparent);
+  border-radius: var(--profiledropdown-radius, 12px);
+  padding: 1rem;
+  z-index: 50;
+}
+
+.profiledropdown__user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
