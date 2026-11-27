@@ -1,0 +1,25 @@
+.portalbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--portalbox-gap, 16px);
+  aspect-ratio: 4 / 6;
+  width: 100%;
+  background-color: var(--portalbox-bg-color, #17171c);
+  border: 2px solid var(--portalbox-border-color, transparent);
+  border-radius: var(--portalbox-radius, 12px);
+  padding: 1rem;
+}
+
+.portalbox--clickable {
+  cursor: pointer;
+}
+
+.portalbox__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+}
