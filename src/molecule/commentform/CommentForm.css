@@ -1,0 +1,11 @@
+.commentform {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--commentform-gap, 10px);
+  width: 100%;
+}
+
+.commentform__field {
+  flex: 1;
+  min-width: 0;
+}
