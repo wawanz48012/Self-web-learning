@@ -1,0 +1,11 @@
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: var(--searchbar-gap, 8px);
+  width: 100%;
+}
+
+.searchbar__input {
+  flex: 1;
+  min-width: 0;
+}
