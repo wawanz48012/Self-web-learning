@@ -1,7 +1,15 @@
 import React, { forwardRef } from "react";
 import Button from "../../atom/button/Button.jsx";
+import Radio from "../../atom/radio/Radio.jsx";
 import FormField from "../../molecule/formfield/FormField.jsx";
 import "./ChapterEditor.css";
+
+const FONT_OPTIONS = [
+  { value: "sans", label: "Sans" },
+  { value: "serif", label: "Serif" },
+  { value: "mono", label: "Mono" },
+  { value: "comic", label: "Comic" },
+];
 
 const ChapterEditor = forwardRef(
   (
@@ -18,6 +26,8 @@ const ChapterEditor = forwardRef(
       isItalic = false,
       onToggleBold,
       onToggleItalic,
+      fontFamily = "sans",
+      onFontChange,
       onBack,
       backText = "← Kembali",
       backIcon = null,
@@ -30,6 +40,7 @@ const ChapterEditor = forwardRef(
       contentFieldProps = {},
       boldButtonProps = {},
       italicButtonProps = {},
+      fontRadioProps = {},
       publishButtonProps = {},
       gap = 16,
       className = "",
@@ -89,6 +100,15 @@ const ChapterEditor = forwardRef(
             >
               I
             </Button>
+          ) : null}
+          {onFontChange ? (
+            <Radio
+              options={FONT_OPTIONS}
+              value={fontFamily}
+              onChange={onFontChange}
+              layout="horizontal"
+              {...fontRadioProps}
+            />
           ) : null}
         </div>
         <FormField
