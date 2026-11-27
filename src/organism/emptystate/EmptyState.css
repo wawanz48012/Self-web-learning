@@ -1,0 +1,10 @@
+.emptystate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--emptystate-gap, 12px);
+  width: 100%;
+  padding: 2rem 1rem;
+  text-align: center;
+}
