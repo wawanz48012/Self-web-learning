@@ -1,0 +1,16 @@
+.chapternav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--chapternav-gap, 8px);
+  background-color: var(--chapternav-bg-color, #111113);
+  border-radius: var(--chapternav-radius, 999px);
+  padding: 0.5rem 1rem;
+  width: 100%;
+}
+
+.chapternav__divider {
+  height: 2rem;
+  display: flex;
+  align-items: center;
+}
