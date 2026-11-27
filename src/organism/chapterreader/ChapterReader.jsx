@@ -17,9 +17,14 @@ const ChapterReader = forwardRef(
       maxFontSize = 26,
       fontStep = 2,
       maxHeight = 560,
+      onBack,
+      backText = "← Beranda",
+      backIcon = null,
+      onNovelClick,
       headerProps = {},
       bodyProps = {},
       buttonProps = {},
+      backButtonProps = {},
       gap = 16,
       className = "",
       style = {},
@@ -50,19 +55,31 @@ const ChapterReader = forwardRef(
       setReaderFontSize((previous) => Math.min(clampedMax, previous + clampedStep));
     };
 
+    const novelTitleProps = {
+      ...(headerProps.novelTitleProps || {}),
+      ...(onNovelClick ? { onClick: onNovelClick } : {}),
+    };
+
     return (
       <article ref={ref} className={combinedClasses} style={readerStyle} {...props}>
         <div className="chapterreader__head">
           <div className="chapterreader__head-main">
-            <ArticleHeader novelTitle={novelTitle} chapterTitle={chapterTitle} infoText={infoText} {...headerProps} />
+            <ArticleHeader novelTitle={novelTitle} chapterTitle={chapterTitle} infoText={infoText} {...headerProps} novelTitleProps={novelTitleProps} />
           </div>
-          <div className="chapterreader__font">
-            <Button size="sm" disabled={readerFontSize <= clampedMin} onClick={decreaseFont} aria-label="Perkecil huruf" {...buttonProps}>
-              A−
-            </Button>
-            <Button size="sm" disabled={readerFontSize >= clampedMax} onClick={increaseFont} aria-label="Perbesar huruf" {...buttonProps}>
-              A+
-            </Button>
+          <div className="chapterreader__controls">
+            <div className="chapterreader__font">
+              <Button size="sm" disabled={readerFontSize <= clampedMin} onClick={decreaseFont} aria-label="Perkecil huruf" {...buttonProps}>
+                A−
+              </Button>
+              <Button size="sm" disabled={readerFontSize >= clampedMax} onClick={increaseFont} aria-label="Perbesar huruf" {...buttonProps}>
+                A+
+              </Button>
+            </div>
+            {onBack ? (
+              <Button size="sm" leftIcon={backIcon} onClick={onBack} {...backButtonProps}>
+                {backText}
+              </Button>
+            ) : null}
           </div>
         </div>
         <div className="chapterreader__scroll">
