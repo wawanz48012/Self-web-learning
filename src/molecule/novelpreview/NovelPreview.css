@@ -1,0 +1,49 @@
+.novelpreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--novelpreview-gap, 8px);
+}
+
+.novelpreview--clickable {
+  cursor: pointer;
+}
+
+.novelpreview__cover {
+  position: relative;
+  width: 100%;
+}
+
+.novelpreview__badges-overlay {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.novelpreview--row {
+  flex-direction: row;
+  align-items: center;
+}
+
+.novelpreview__cover-row {
+  width: 64px;
+  flex-shrink: 0;
+}
+
+.novelpreview__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.novelpreview__badges-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
