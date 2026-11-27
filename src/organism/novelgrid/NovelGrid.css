@@ -1,0 +1,12 @@
+.novelgrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--novelgrid-gap, 16px);
+  width: 100%;
+}
+
+.novelgrid__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--novelgrid-columns, 3), 1fr);
+  gap: var(--novelgrid-gap, 16px);
+}
