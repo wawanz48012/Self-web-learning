@@ -1,0 +1,47 @@
+.toggle {
+  position: relative;
+  width: calc(var(--toggle-thumb-size, 20px) * 2 + 8px);
+  height: var(--toggle-track-height, 24px);
+  border: none;
+  border-radius: 999px;
+  background-color: var(--toggle-off-color, #374151);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease;
+}
+
+.toggle--on {
+  background-color: var(--toggle-on-color, #22c55e);
+}
+
+.toggle--neon.toggle--on {
+  border: 1px solid var(--toggle-on-color, #facc15);
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--toggle-on-color, #facc15) 60%, transparent),
+    0 0 14px color-mix(in srgb, var(--toggle-on-color, #facc15) 35%, transparent);
+}
+
+.toggle__thumb {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: var(--toggle-thumb-size, 20px);
+  height: var(--toggle-thumb-size, 20px);
+  border-radius: 50%;
+  background-color: var(--toggle-thumb-color, #ffffff);
+  transform: translateY(-50%);
+  transition: left 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.toggle--on .toggle__thumb {
+  left: calc(100% - var(--toggle-thumb-size, 20px) - 4px);
+}
+
+.toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
