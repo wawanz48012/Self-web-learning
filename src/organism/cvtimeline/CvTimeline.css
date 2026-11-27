@@ -1,0 +1,51 @@
+.cvtimeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cvtimeline-gap, 20px);
+  width: 100%;
+}
+
+.cvtimeline__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cvtimeline-gap, 20px);
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.cvtimeline__list::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background-color: var(--cvtimeline-line-color, #3f3f46);
+}
+
+.cvtimeline__item {
+  position: relative;
+  width: 100%;
+}
+
+.cvtimeline__dot {
+  position: absolute;
+  left: -1.75rem;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--cvtimeline-dot-color, #a78bfa);
+}
+
+.cvtimeline__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+.cvtimeline__dropdown {
+  width: 100%;
+  margin-top: 0.375rem;
+}
