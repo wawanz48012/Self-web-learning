@@ -1,0 +1,42 @@
+.accountmanagement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--accountmanagement-gap, 16px);
+  width: 100%;
+}
+
+.accountmanagement__profile {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.accountmanagement__users {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.accountmanagement__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.accountmanagement__user-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.accountmanagement__user-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
