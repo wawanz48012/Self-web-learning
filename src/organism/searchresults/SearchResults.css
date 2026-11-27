@@ -1,0 +1,16 @@
+.searchresults {
+  display: flex;
+  flex-direction: column;
+  gap: var(--searchresults-gap, 12px);
+  width: 100%;
+  background-color: var(--searchresults-bg-color, #17171c);
+  border: 1px solid var(--searchresults-border-color, transparent);
+  border-radius: var(--searchresults-radius, 12px);
+  padding: 1rem;
+}
+
+.searchresults__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--searchresults-gap, 12px);
+}
