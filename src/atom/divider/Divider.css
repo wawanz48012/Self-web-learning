@@ -1,0 +1,27 @@
+.divider {
+  color: var(--divider-color, #9ca3af);
+  line-height: 0;
+}
+
+.divider--horizontal {
+  width: 100%;
+  height: 24px;
+}
+
+.divider--vertical {
+  width: 24px;
+  height: 100%;
+}
+
+.divider__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.divider--neon .divider__svg {
+  filter:
+    drop-shadow(0 0 4px currentColor)
+    drop-shadow(0 0 10px currentColor);
+}
