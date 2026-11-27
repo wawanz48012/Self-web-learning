@@ -1,0 +1,12 @@
+.productlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--productlist-gap, 12px);
+  width: 100%;
+}
+
+.productlist__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--productlist-gap, 12px);
+}
