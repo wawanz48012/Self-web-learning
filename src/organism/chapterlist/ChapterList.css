@@ -1,0 +1,53 @@
+.chapterlist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--chapterlist-gap, 12px);
+  width: 100%;
+  background-color: var(--chapterlist-bg-color, #17171c);
+  border: 1px solid var(--chapterlist-border-color, transparent);
+  border-radius: var(--chapterlist-radius, 12px);
+  padding: 1rem;
+}
+
+.chapterlist__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.chapterlist__scroll {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--chapterlist-max-height, 420px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 0.25rem;
+}
+
+.chapterlist__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.5rem;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.chapterlist__item--active {
+  background-color: var(--chapterlist-active-bg-color, #27272a);
+}
+
+.chapterlist__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
