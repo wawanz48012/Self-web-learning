@@ -10,6 +10,7 @@ import Text from "../../atom/text/Text.jsx";
 import Toggle from "../../atom/toggle/Toggle.jsx";
 import Modal from "../modal/Modal.jsx";
 import TabNavigation from "../tabnavigation/TabNavigation.jsx";
+import { COMPONENT_REGISTRY, defaultPropsFor } from "../../registry/componentRegistry.js";
 import "./WebBuilder.css";
 
 const MODE_TABS = [
@@ -30,32 +31,6 @@ const DEVICE_TABS = [
 
 const COLUMN_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX";
 
-const DEFAULT_REGISTRY = {
-  atoms: [
-    { value: "button", label: "Button", defaultCols: 4, minCols: 2, maxCols: 12 },
-    { value: "text", label: "Text", defaultCols: 12, minCols: 4, maxCols: 24 },
-    { value: "input", label: "Input", defaultCols: 8, minCols: 4, maxCols: 24 },
-    { value: "badge", label: "Badge", defaultCols: 4, minCols: 2, maxCols: 8 },
-    { value: "slider", label: "Slider", defaultCols: 8, minCols: 4, maxCols: 24 },
-    { value: "toggle", label: "Toggle", defaultCols: 4, minCols: 2, maxCols: 6 },
-    { value: "divider", label: "Divider", defaultCols: 24, minCols: 4, maxCols: 24 },
-    { value: "photoplace", label: "Photo Place", defaultCols: 8, minCols: 4, maxCols: 24 },
-    { value: "radio", label: "Radio", defaultCols: 4, minCols: 2, maxCols: 12 },
-  ],
-  molecules: [
-    { value: "searchbar", label: "Search Bar", defaultCols: 12, minCols: 6, maxCols: 24 },
-    { value: "formfield", label: "Form Field", defaultCols: 8, minCols: 4, maxCols: 24 },
-    { value: "novelpreview", label: "Novel Preview", defaultCols: 8, minCols: 4, maxCols: 24 },
-    { value: "productbar", label: "Bar Produk", defaultCols: 12, minCols: 6, maxCols: 24 },
-  ],
-  organisms: [
-    { value: "header", label: "Header", defaultCols: 24, minCols: 12, maxCols: 24 },
-    { value: "footer", label: "Footer", defaultCols: 24, minCols: 12, maxCols: 24 },
-    { value: "novelgrid", label: "Novel Grid", defaultCols: 24, minCols: 12, maxCols: 24 },
-    { value: "productlist", label: "Product List", defaultCols: 24, minCols: 12, maxCols: 24 },
-    { value: "commentsection", label: "Comment Section", defaultCols: 16, minCols: 8, maxCols: 24 },
-  ],
-};
 
 const DEFAULT_FUNCTIONS = [
   { value: "search", label: "Search" },
@@ -123,7 +98,7 @@ const WebBuilder = forwardRef(
       onModeChange,
       device = "desktop",
       onDeviceChange,
-      registry = DEFAULT_REGISTRY,
+      registry = COMPONENT_REGISTRY,
       functions = DEFAULT_FUNCTIONS,
       renderPlaced,
       disabled = false,
@@ -245,7 +220,7 @@ const WebBuilder = forwardRef(
         component: armedComponent,
         colStart: col,
         colWidth: width,
-        props: { bgColor: "", textColor: "", radius: 8, fontSize: 16 },
+        props: defaultPropsFor(entry),
         functionValue: "",
       };
       const insertAt = items.findIndex((item) => (rowById[item.id] || 1) > row);
@@ -541,48 +516,84 @@ const WebBuilder = forwardRef(
               {...sliderProps}
             />
           </div>
-          <Input
-            value={itemProps.bgColor || ""}
-            onChange={(event) => updateItemProps(selectedItem.id, { bgColor: event.target.value })}
-            placeholder="Warna background, contoh #f97316"
-            disabled={disabled}
-            fullWidth
-            {...inputProps}
-          />
-          <Input
-            value={itemProps.textColor || ""}
-            onChange={(event) => updateItemProps(selectedItem.id, { textColor: event.target.value })}
-            placeholder="Warna teks, contoh #111111"
-            disabled={disabled}
-            fullWidth
-            {...inputProps}
-          />
-          <div className="webbuilder__slider">
-            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
-              Radius
+          {(selectedEntry && selectedEntry.props ? selectedEntry.props : []).map((prop) => {
+            const rawValue = itemProps[prop.key] !== undefined ? itemProps[prop.key] : prop.default;
+            if (prop.type === "slider") {
+              return (
+                <div className="webbuilder__slider" key={prop.key}>
+                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                    {prop.label}
+                  </Text>
+                  <Slider
+                    value={clampNumber(rawValue, prop.min, prop.max, prop.default)}
+                    min={prop.min}
+                    max={prop.max}
+                    step={prop.step || 1}
+                    onChange={(event) => updateItemProps(selectedItem.id, { [prop.key]: Number(event.target.value) })}
+                    disabled={disabled}
+                    {...sliderProps}
+                  />
+                </div>
+              );
+            }
+            if (prop.type === "color") {
+              return (
+                <div className="webbuilder__slider" key={prop.key}>
+                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                    {prop.label}
+                  </Text>
+                  <Input
+                    value={rawValue || ""}
+                    onChange={(event) => updateItemProps(selectedItem.id, { [prop.key]: event.target.value })}
+                    placeholder="Contoh #f97316"
+                    disabled={disabled}
+                    fullWidth
+                    {...inputProps}
+                  />
+                </div>
+              );
+            }
+            if (prop.type === "toggle") {
+              return (
+                <div className="webbuilder__slider" key={prop.key}>
+                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                    {prop.label}
+                  </Text>
+                  <Toggle
+                    checked={Boolean(rawValue)}
+                    onChange={(next) => updateItemProps(selectedItem.id, { [prop.key]: next })}
+                    onColor="#f97316"
+                    offColor="#4b5563"
+                    thumbColor="#ffffff"
+                    disabled={disabled}
+                  />
+                </div>
+              );
+            }
+            if (prop.type === "choice") {
+              return (
+                <div className="webbuilder__slider" key={prop.key}>
+                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                    {prop.label}
+                  </Text>
+                  <Radio
+                    options={prop.options}
+                    value={rawValue}
+                    onChange={(next) => updateItemProps(selectedItem.id, { [prop.key]: next })}
+                    accentColor="#f97316"
+                    textColor="#f9fafb"
+                    disabled={disabled}
+                  />
+                </div>
+              );
+            }
+            return null;
+          })}
+          {!selectedEntry || !selectedEntry.props || selectedEntry.props.length === 0 ? (
+            <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+              Belum ada pengaturan desain untuk komponen ini.
             </Text>
-            <Slider
-              value={clampNumber(itemProps.radius, 0, 48, 8)}
-              min={0}
-              max={48}
-              onChange={(event) => updateItemProps(selectedItem.id, { radius: Number(event.target.value) })}
-              disabled={disabled}
-              {...sliderProps}
-            />
-          </div>
-          <div className="webbuilder__slider">
-            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
-              Ukuran Huruf
-            </Text>
-            <Slider
-              value={clampNumber(itemProps.fontSize, 10, 32, 16)}
-              min={10}
-              max={32}
-              onChange={(event) => updateItemProps(selectedItem.id, { fontSize: Number(event.target.value) })}
-              disabled={disabled}
-              {...sliderProps}
-            />
-          </div>
+          ) : null}
           <Divider thickness={1} />
           <Button
             fullWidth
