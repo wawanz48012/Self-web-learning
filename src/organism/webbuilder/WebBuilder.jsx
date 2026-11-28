@@ -31,20 +31,16 @@ const DEVICE_TABS = [
 
 const COLUMN_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX";
 
-const COLOR_PALETTE = [
-  "",
-  "#f97316",
-  "#dc2626",
-  "#facc15",
-  "#16a34a",
-  "#2563eb",
-  "#8b5cf6",
-  "#ff1493",
-  "#111111",
-  "#ffffff",
-  "#4b5563",
-  "#9ca3af",
-  "#26262f",
+const COLOR_FAMILIES = [
+  { label: "Default", color: "", shades: [] },
+  { label: "Oranye", color: "#f97316", shades: ["#fed7aa", "#fb923c", "#f97316", "#ea580c", "#9a3412"] },
+  { label: "Merah", color: "#dc2626", shades: ["#fca5a5", "#ef4444", "#dc2626", "#991b1b", "#7f1d1d"] },
+  { label: "Kuning", color: "#facc15", shades: ["#fef08a", "#fde047", "#facc15", "#eab308", "#a16207"] },
+  { label: "Hijau", color: "#16a34a", shades: ["#86efac", "#22c55e", "#16a34a", "#15803d", "#14532d"] },
+  { label: "Biru", color: "#2563eb", shades: ["#93c5fd", "#38bdf8", "#2563eb", "#14b8a6", "#1e3a8a"] },
+  { label: "Ungu", color: "#8b5cf6", shades: ["#ddd6fe", "#a78bfa", "#8b5cf6", "#7c3aed", "#4c1d95"] },
+  { label: "Pink", color: "#ff1493", shades: ["#fbcfe8", "#f472b6", "#ff1493", "#db2777", "#9d174d"] },
+  { label: "Netral", color: "#4b5563", shades: ["#ffffff", "#d1d5db", "#9ca3af", "#4b5563", "#26262f", "#111111"] },
 ];
 
 
@@ -136,6 +132,7 @@ const WebBuilder = forwardRef(
     ref
   ) => {
     const [localOpenGroups, setLocalOpenGroups] = useState({ atoms: true, molecules: false, organisms: false });
+    const [openPalette, setOpenPalette] = useState("");
     const effectiveOpenGroups = openGroups || localOpenGroups;
     const handleToggleGroup = (groupKey) => {
       if (onToggleGroup) {
@@ -559,27 +556,66 @@ const WebBuilder = forwardRef(
                     {prop.label}
                   </Text>
                   <div className="webbuilder__palette">
-                    {COLOR_PALETTE.map((color) => (
-                      <Button
-                        key={color || "default"}
-                        size="sm"
-                        shape="circle"
-                        bgColor={color || "#374151"}
-                        bgTransparency={color ? 0 : 100}
-                        textColor="#f9fafb"
-                        className={
-                          (rawValue || "") === color
-                            ? "webbuilder__swatch webbuilder__swatch--selected"
-                            : "webbuilder__swatch"
-                        }
-                        onClick={() => updateItemProps(selectedItem.id, { [prop.key]: color })}
-                        disabled={disabled}
-                        {...buttonProps}
-                      >
-                        {color ? "" : "–"}
-                      </Button>
-                    ))}
+                    {COLOR_FAMILIES.map((family) => {
+                      const paletteKey = `${prop.key}|${family.label}`;
+                      const familySelected =
+                        family.color === ""
+                          ? !rawValue
+                          : family.shades.includes(rawValue) || rawValue === family.color;
+                      return (
+                        <Button
+                          key={family.label}
+                          size="sm"
+                          shape="circle"
+                          bgColor={family.color || "#374151"}
+                          bgTransparency={family.color ? 0 : 100}
+                          textColor="#f9fafb"
+                          className={
+                            familySelected
+                              ? "webbuilder__swatch webbuilder__swatch--selected"
+                              : "webbuilder__swatch"
+                          }
+                          onClick={() => {
+                            if (family.shades.length === 0) {
+                              updateItemProps(selectedItem.id, { [prop.key]: "" });
+                              setOpenPalette("");
+                            } else {
+                              setOpenPalette(openPalette === paletteKey ? "" : paletteKey);
+                            }
+                          }}
+                          disabled={disabled}
+                          {...buttonProps}
+                        >
+                          {family.color ? "" : "–"}
+                        </Button>
+                      );
+                    })}
                   </div>
+                  {COLOR_FAMILIES.filter(
+                    (family) => openPalette === `${prop.key}|${family.label}` && family.shades.length > 0
+                  ).map((family) => (
+                    <div className="webbuilder__palette-shades" key={family.label}>
+                      {family.shades.map((shade) => (
+                        <Button
+                          key={shade}
+                          size="sm"
+                          shape="circle"
+                          bgColor={shade}
+                          textColor="#f9fafb"
+                          className={
+                            rawValue === shade
+                              ? "webbuilder__swatch webbuilder__swatch--selected"
+                              : "webbuilder__swatch"
+                          }
+                          onClick={() => updateItemProps(selectedItem.id, { [prop.key]: shade })}
+                          disabled={disabled}
+                          {...buttonProps}
+                        >
+                          {""}
+                        </Button>
+                      ))}
+                    </div>
+                  ))}
                   <Text as="span" size="sm" textColor="#9ca3af" {...textProps}>
                     {rawValue ? rawValue : "Default"}
                   </Text>
