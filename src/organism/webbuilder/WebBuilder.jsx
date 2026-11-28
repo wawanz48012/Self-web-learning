@@ -1,10 +1,13 @@
-import React, { forwardRef, useEffect } from "react";
+import React, { forwardRef, useEffect, useState } from "react";
 import Badge from "../../atom/badge/Badge.jsx";
 import Button from "../../atom/button/Button.jsx";
 import Divider from "../../atom/divider/Divider.jsx";
 import Input from "../../atom/input/Input.jsx";
+import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
+import Radio from "../../atom/radio/Radio.jsx";
 import Slider from "../../atom/slider/Slider.jsx";
 import Text from "../../atom/text/Text.jsx";
+import Toggle from "../../atom/toggle/Toggle.jsx";
 import Modal from "../modal/Modal.jsx";
 import TabNavigation from "../tabnavigation/TabNavigation.jsx";
 import "./WebBuilder.css";
@@ -37,6 +40,7 @@ const DEFAULT_REGISTRY = {
     { value: "toggle", label: "Toggle", defaultCols: 4, minCols: 2, maxCols: 6 },
     { value: "divider", label: "Divider", defaultCols: 24, minCols: 4, maxCols: 24 },
     { value: "photoplace", label: "Photo Place", defaultCols: 8, minCols: 4, maxCols: 24 },
+    { value: "radio", label: "Radio", defaultCols: 4, minCols: 2, maxCols: 12 },
   ],
   molecules: [
     { value: "searchbar", label: "Search Bar", defaultCols: 12, minCols: 6, maxCols: 24 },
@@ -110,6 +114,8 @@ const WebBuilder = forwardRef(
       onArmComponent,
       activePanelTab = "components",
       onPanelTabChange,
+      openGroups,
+      onToggleGroup,
       mode = "edit",
       onModeChange,
       device = "desktop",
@@ -135,6 +141,15 @@ const WebBuilder = forwardRef(
     },
     ref
   ) => {
+    const [localOpenGroups, setLocalOpenGroups] = useState({ atoms: true, molecules: false, organisms: false });
+    const effectiveOpenGroups = openGroups || localOpenGroups;
+    const handleToggleGroup = (groupKey) => {
+      if (onToggleGroup) {
+        onToggleGroup(groupKey);
+      } else {
+        setLocalOpenGroups((previous) => ({ ...previous, [groupKey]: !previous[groupKey] }));
+      }
+    };
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
     const isPreview = mode === "preview";
     const activePage = pages.find((page) => page.id === activePageId) || null;
@@ -295,28 +310,160 @@ const WebBuilder = forwardRef(
       return cells;
     };
 
-    const renderRegistryGroup = (title, entries) => (
-      <div className="webbuilder__group">
-        <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
-          {title}
-        </Text>
-        {(entries || []).map((entry) => (
-          <Button
-            key={entry.value}
-            fullWidth
-            size="sm"
-            variant="secondary"
-            bgColor={armedComponent === entry.value ? accentColor : ""}
-            textColor={armedComponent === entry.value ? "#111111" : ""}
-            onClick={() => onArmComponent && onArmComponent(armedComponent === entry.value ? "" : entry.value)}
+    const renderPreviewMini = (entry) => {
+      const noop = () => {};
+      switch (entry.value) {
+        case "button":
+          return (
+            <Button size="sm" onClick={noop} tabIndex={-1}>
+              Tombol
+            </Button>
+          );
+        case "text":
+          return (
+            <Text as="span" size="lg" bold>
+              Aa
+            </Text>
+          );
+        case "input":
+          return <Input size="sm" placeholder="Ketik di sini..." value="" onChange={noop} tabIndex={-1} />;
+        case "badge":
+          return <Badge text="Genre" bgColor={accentColor} textColor="#111111" />;
+        case "slider":
+          return <Slider value={40} min={0} max={100} onChange={noop} tabIndex={-1} />;
+        case "toggle":
+          return <Toggle checked onChange={noop} tabIndex={-1} />;
+        case "divider":
+          return <Divider />;
+        case "photoplace":
+          return <PhotoPlace shape="circle" diameter={36} alt="" />;
+        case "radio":
+          return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" onChange={noop} />;
+        case "searchbar":
+          return (
+            <span className="webbuilder__mini-row">
+              <span className="webbuilder__mini-input" />
+              <span className="webbuilder__mini-button" />
+            </span>
+          );
+        case "formfield":
+          return (
+            <span className="webbuilder__mini-stack">
+              <span className="webbuilder__mini-line webbuilder__mini-line--short" />
+              <span className="webbuilder__mini-input" />
+            </span>
+          );
+        case "novelpreview":
+          return (
+            <span className="webbuilder__mini-row">
+              <span className="webbuilder__mini-photo" />
+              <span className="webbuilder__mini-stack">
+                <span className="webbuilder__mini-line" />
+                <span className="webbuilder__mini-line webbuilder__mini-line--short" />
+              </span>
+            </span>
+          );
+        case "productbar":
+          return (
+            <span className="webbuilder__mini-row">
+              <span className="webbuilder__mini-photo" />
+              <span className="webbuilder__mini-stack">
+                <span className="webbuilder__mini-line" />
+                <span className="webbuilder__mini-line webbuilder__mini-line--short" />
+              </span>
+              <span className="webbuilder__mini-button" />
+            </span>
+          );
+        case "header":
+          return (
+            <span className="webbuilder__mini-row webbuilder__mini-bar">
+              <span className="webbuilder__mini-dot" />
+              <span className="webbuilder__mini-line webbuilder__mini-line--short" />
+              <span className="webbuilder__mini-button" />
+            </span>
+          );
+        case "footer":
+          return (
+            <span className="webbuilder__mini-stack webbuilder__mini-bar">
+              <span className="webbuilder__mini-line" />
+              <span className="webbuilder__mini-line webbuilder__mini-line--short" />
+            </span>
+          );
+        case "novelgrid":
+          return (
+            <span className="webbuilder__mini-grid">
+              <span className="webbuilder__mini-photo" />
+              <span className="webbuilder__mini-photo" />
+              <span className="webbuilder__mini-photo" />
+              <span className="webbuilder__mini-photo" />
+              <span className="webbuilder__mini-photo" />
+              <span className="webbuilder__mini-photo" />
+            </span>
+          );
+        case "productlist":
+          return (
+            <span className="webbuilder__mini-stack">
+              <span className="webbuilder__mini-line" />
+              <span className="webbuilder__mini-line" />
+              <span className="webbuilder__mini-line webbuilder__mini-line--short" />
+            </span>
+          );
+        case "commentsection":
+          return (
+            <span className="webbuilder__mini-stack">
+              <span className="webbuilder__mini-line" />
+              <span className="webbuilder__mini-input" />
+              <span className="webbuilder__mini-button" />
+            </span>
+          );
+        default:
+          return (
+            <Text as="span" size="sm" bold>
+              {entry.label}
+            </Text>
+          );
+      }
+    };
+
+    const renderRegistryGroup = (title, entries, groupKey) => {
+      const isOpen = Boolean(effectiveOpenGroups[groupKey]);
+      return (
+        <div className="webbuilder__group">
+          <button
+            type="button"
+            className="webbuilder__group-head"
+            aria-expanded={isOpen}
+            onClick={() => handleToggleGroup(groupKey)}
             disabled={disabled}
-            {...buttonProps}
           >
-            {entry.label}
-          </Button>
-        ))}
-      </div>
-    );
+            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+              {title}
+            </Text>
+            <span className={isOpen ? "webbuilder__group-chevron webbuilder__group-chevron--open" : "webbuilder__group-chevron"}>
+              {isOpen ? "v" : ">"}
+            </span>
+          </button>
+          {isOpen ? (
+            <div className="webbuilder__cards">
+              {(entries || []).map((entry) => (
+                <button
+                  key={entry.value}
+                  type="button"
+                  className={armedComponent === entry.value ? "webbuilder__card webbuilder__card--armed" : "webbuilder__card"}
+                  onClick={() => onArmComponent && onArmComponent(armedComponent === entry.value ? "" : entry.value)}
+                  disabled={disabled}
+                >
+                  <span className="webbuilder__card-preview">{renderPreviewMini(entry)}</span>
+                  <Text as="span" size="sm">
+                    {entry.label}
+                  </Text>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      );
+    };
 
     const renderPropsTab = () => {
       if (!selectedItem) {
@@ -592,9 +739,9 @@ const WebBuilder = forwardRef(
             />
             {activePanelTab === "components" ? (
               <div className="webbuilder__group">
-                {renderRegistryGroup("Atom", registry.atoms)}
-                {renderRegistryGroup("Molekul", registry.molecules)}
-                {renderRegistryGroup("Organisme", registry.organisms)}
+                {renderRegistryGroup("Atom", registry.atoms, "atoms")}
+                {renderRegistryGroup("Molekul", registry.molecules, "molecules")}
+                {renderRegistryGroup("Organisme", registry.organisms, "organisms")}
                 <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
                   {armedComponent
                     ? "Komponen terpilih. Klik petak (+) di canvas untuk menempel."
