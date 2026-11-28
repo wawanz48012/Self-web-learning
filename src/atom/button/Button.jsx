@@ -37,7 +37,7 @@ const Button = forwardRef(
       "--button-border-width": `${Math.min(8, Math.max(0, Number(borderWidth) || 0))}px`,
       ...(borderColor ? { "--button-border-color": borderColor } : {}),
       "--button-bg-alpha": alpha,
-      ...(bgColor ? { "--button-bg-color": bgColor } : {}),
+      ...(bgColor ? { "--button-bg-color": bgColor, "--button-bg-hover": `color-mix(in srgb, ${bgColor} 85%, #000000)` } : {}),
       ...(textColor ? { "--button-text-color": textColor } : {}),
       ...(fontSize ? { "--button-font-size": `${fontSize}px` } : {}),
       ...style,

@@ -715,7 +715,8 @@ const WebBuilder = forwardRef(
               </Text>
               <Button
                 size="sm"
-                variant="secondary"
+                bgColor={base.surface}
+                textColor={base.text}
                 onClick={() => updateItem(selectedItem.id, { functionValue: "" })}
                 disabled={disabled}
                 {...buttonProps}
@@ -739,9 +740,8 @@ const WebBuilder = forwardRef(
               key={fn.value}
               fullWidth
               size="sm"
-              variant="secondary"
-              bgColor={selectedItem.functionValue === fn.value ? accentColor : ""}
-              textColor={selectedItem.functionValue === fn.value ? "#111111" : ""}
+              bgColor={selectedItem.functionValue === fn.value ? accentColor : base.surface}
+              textColor={selectedItem.functionValue === fn.value ? "#ffffff" : base.text}
               onClick={() => updateItem(selectedItem.id, { functionValue: fn.value })}
               disabled={disabled}
               {...buttonProps}
@@ -815,7 +815,6 @@ const WebBuilder = forwardRef(
                 <Button
                   fullWidth
                   size="sm"
-                  variant="secondary"
                   bgColor={base.surface}
                   textColor={base.text}
                   onClick={() => onPageChange && onPageChange(page.id)}
@@ -920,7 +919,7 @@ const WebBuilder = forwardRef(
             Hapus page {pendingPage ? pendingPage.label : ""}? Semua susunan komponen di dalamnya hilang.
           </Text>
           <div className="webbuilder__modal-actions">
-            <Button variant="secondary" onClick={onCancelDeletePage} disabled={disabled} {...buttonProps}>
+            <Button bgColor={base.surface} textColor={base.text} onClick={onCancelDeletePage} disabled={disabled} {...buttonProps}>
               Batal
             </Button>
             <Button variant="danger" bgColor={dangerColor} onClick={onConfirmDeletePage} disabled={disabled} {...buttonProps}>
