@@ -80,6 +80,8 @@ const DashboardTemplate = forwardRef(
             links={WEB_LINKS}
             activeValue={activeWeb}
             onNavigate={onWebChange}
+            buttonProps={{ bgTransparency: 0, bgColor: "#26262f", textColor: "#f9fafb", radius: 999 }}
+            activeButtonProps={{ bgTransparency: 0, bgColor: "#f97316", textColor: "#ffffff", radius: 999 }}
             {...navigationProps}
           />
           <Button
@@ -101,6 +103,8 @@ const DashboardTemplate = forwardRef(
           activeValue={activeTab}
           onChange={onTabChange}
           size="lg"
+          buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
+          activeButtonProps={{ bgColor: "#f97316", textColor: "#ffffff" }}
           {...bigTabProps}
         />
         {subTabs.length > 0 ? (

@@ -64,7 +64,7 @@
 }
 
 .webbuilder__page-row--active {
-  border-color: var(--webbuilder-accent-color, #facc15);
+  border-color: var(--webbuilder-accent-color, #f97316);
   background-color: #26262f;
 }
 
@@ -148,8 +148,8 @@
 }
 
 .webbuilder__cell--armed {
-  color: var(--webbuilder-accent-color, #facc15);
-  border-color: var(--webbuilder-accent-color, #facc15);
+  color: var(--webbuilder-accent-color, #f97316);
+  border-color: var(--webbuilder-accent-color, #f97316);
 }
 
 .webbuilder__cell:disabled {
@@ -163,7 +163,7 @@
 }
 
 .webbuilder__item--selected {
-  outline: 2px solid var(--webbuilder-accent-color, #facc15);
+  outline: 2px solid var(--webbuilder-accent-color, #f97316);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -219,7 +219,7 @@
 }
 
 .webbuilder__group-chevron--open {
-  color: var(--webbuilder-accent-color, #facc15);
+  color: var(--webbuilder-accent-color, #f97316);
 }
 
 .webbuilder__cards {
@@ -245,7 +245,7 @@
 }
 
 .webbuilder__card--armed {
-  border-color: var(--webbuilder-accent-color, #facc15);
+  border-color: var(--webbuilder-accent-color, #f97316);
 }
 
 .webbuilder__card:disabled {
@@ -308,7 +308,7 @@
   width: 30px;
   height: 18px;
   border-radius: 5px;
-  background-color: #2563eb;
+  background-color: #f97316;
 }
 
 .webbuilder__mini-photo {
@@ -340,7 +340,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background-color: #2563eb;
+  background-color: #f97316;
 }
 
 .webbuilder__slider {

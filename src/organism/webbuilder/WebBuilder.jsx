@@ -126,7 +126,7 @@ const WebBuilder = forwardRef(
       disabled = false,
       bgColor = "",
       panelColor = "",
-      accentColor = "#facc15",
+      accentColor = "#f97316",
       dangerColor = "#dc2626",
       gap = 16,
       buttonProps = {},
@@ -345,7 +345,7 @@ const WebBuilder = forwardRef(
       switch (entry.value) {
         case "button":
           return (
-            <Button size="sm" onClick={noop} tabIndex={-1}>
+            <Button size="sm" bgColor="#f97316" textColor="#ffffff" onClick={noop} tabIndex={-1}>
               Tombol
             </Button>
           );
@@ -358,17 +358,17 @@ const WebBuilder = forwardRef(
         case "input":
           return <Input size="sm" placeholder="Ketik di sini..." value="" onChange={noop} tabIndex={-1} />;
         case "badge":
-          return <Badge text="Genre" bgColor={accentColor} textColor="#111111" />;
+          return <Badge text="Genre" bgColor={accentColor} textColor="#ffffff" />;
         case "slider":
-          return <Slider value={40} min={0} max={100} onChange={noop} tabIndex={-1} />;
+          return <Slider value={40} min={0} max={100} fillColor="#f97316" thumbColor="#f97316" trackColor="#d1d5db" onChange={noop} tabIndex={-1} />;
         case "toggle":
-          return <Toggle checked onChange={noop} tabIndex={-1} />;
+          return <Toggle checked onColor="#f97316" onChange={noop} tabIndex={-1} />;
         case "divider":
           return <Divider />;
         case "photoplace":
           return <PhotoPlace shape="circle" diameter={36} alt="" />;
         case "radio":
-          return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" onChange={noop} />;
+          return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" accentColor="#f97316" onChange={noop} />;
         case "searchbar":
           return (
             <span className="webbuilder__mini-row">
@@ -541,7 +541,7 @@ const WebBuilder = forwardRef(
           <Input
             value={itemProps.bgColor || ""}
             onChange={(event) => updateItemProps(selectedItem.id, { bgColor: event.target.value })}
-            placeholder="Warna background, contoh #facc15"
+            placeholder="Warna background, contoh #f97316"
             disabled={disabled}
             fullWidth
             {...inputProps}
@@ -662,7 +662,8 @@ const WebBuilder = forwardRef(
                 activeValue={device}
                 onChange={onDeviceChange}
                 size="sm"
-                activeButtonProps={{ bgColor: accentColor, textColor: "#111111" }}
+                buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
+                activeButtonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
                 {...tabProps}
               />
             ) : null}
@@ -671,7 +672,8 @@ const WebBuilder = forwardRef(
               activeValue={mode}
               onChange={onModeChange}
               size="sm"
-              activeButtonProps={{ bgColor: accentColor, textColor: "#111111" }}
+              buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
+              activeButtonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
               {...tabProps}
             />
           </div>
@@ -773,6 +775,7 @@ const WebBuilder = forwardRef(
               activeValue={activePanelTab}
               onChange={onPanelTabChange}
               size="sm"
+              buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
               activeButtonProps={{ bgColor: "#f97316", textColor: "#ffffff" }}
               {...tabProps}
             />
