@@ -746,7 +746,6 @@ const WebBuilder = forwardRef(
                 const start = clampNumber(item.colStart, 1, 24, 1);
                 const width = clampNumber(item.colWidth, 1, 25 - start, 4);
                 const isSelected = item.id === selectedItemId;
-                const itemEntry = entryFor(item.component);
                 return (
                   <div
                     key={item.id}
@@ -758,12 +757,6 @@ const WebBuilder = forwardRef(
                     onClick={() => !isPreview && onSelectItem && onSelectItem(item.id)}
                   >
                     {renderPlaced ? renderPlaced(item) : renderDefaultPlaced(item)}
-                    {!isPreview ? (
-                      <div className="webbuilder__item-info">
-                        {itemEntry ? itemEntry.label : item.component} • {chessLabel(item)} • lebar {width} kolom
-                        {isSelected ? " • terpilih" : ""}
-                      </div>
-                    ) : null}
                     {!isPreview && isSelected ? (
                       <span className="webbuilder__item-tools">
                         <Button
