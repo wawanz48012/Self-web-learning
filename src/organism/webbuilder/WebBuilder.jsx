@@ -31,6 +31,22 @@ const DEVICE_TABS = [
 
 const COLUMN_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX";
 
+const COLOR_PALETTE = [
+  "",
+  "#f97316",
+  "#dc2626",
+  "#facc15",
+  "#16a34a",
+  "#2563eb",
+  "#8b5cf6",
+  "#ff1493",
+  "#111111",
+  "#ffffff",
+  "#4b5563",
+  "#9ca3af",
+  "#26262f",
+];
+
 
 const DEFAULT_FUNCTIONS = [
   { value: "search", label: "Search" },
@@ -542,14 +558,31 @@ const WebBuilder = forwardRef(
                   <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
                     {prop.label}
                   </Text>
-                  <Input
-                    value={rawValue || ""}
-                    onChange={(event) => updateItemProps(selectedItem.id, { [prop.key]: event.target.value })}
-                    placeholder="Contoh #f97316"
-                    disabled={disabled}
-                    fullWidth
-                    {...inputProps}
-                  />
+                  <div className="webbuilder__palette">
+                    {COLOR_PALETTE.map((color) => (
+                      <Button
+                        key={color || "default"}
+                        size="sm"
+                        shape="circle"
+                        bgColor={color || "#374151"}
+                        bgTransparency={color ? 0 : 100}
+                        textColor="#f9fafb"
+                        className={
+                          (rawValue || "") === color
+                            ? "webbuilder__swatch webbuilder__swatch--selected"
+                            : "webbuilder__swatch"
+                        }
+                        onClick={() => updateItemProps(selectedItem.id, { [prop.key]: color })}
+                        disabled={disabled}
+                        {...buttonProps}
+                      >
+                        {color ? "" : "–"}
+                      </Button>
+                    ))}
+                  </div>
+                  <Text as="span" size="sm" textColor="#9ca3af" {...textProps}>
+                    {rawValue ? rawValue : "Default"}
+                  </Text>
                 </div>
               );
             }
