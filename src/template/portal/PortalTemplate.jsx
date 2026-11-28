@@ -1,6 +1,8 @@
 import React, { forwardRef } from "react";
 import PortalBox from "../../molecule/portalbox/PortalBox.jsx";
 import Text from "../../atom/text/Text.jsx";
+import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
+import { CYRA_AVATAR_DATA_URI } from "./cyraAvatar.js";
 import "./PortalTemplate.css";
 
 const DEFAULT_BOXES = [
@@ -47,10 +49,22 @@ const PortalTemplate = forwardRef(
     {
       boxes = DEFAULT_BOXES,
       onBoxClick,
+      avatarSrc = CYRA_AVATAR_DATA_URI,
+      avatarAlt = "Cyra chibi doll",
+      avatarSize = 160,
+      titleFirst = "Cyra",
+      titleSecond = "—ai",
+      firstColor = "#e40883",
+      secondColor = "#ffffff",
+      subtitle = "Muse AI agent from Meta with persona named Cyra",
       copyrightText = "© 2026 Wawan Wijanarko — Portal Developer",
       bgColor = "",
       motifColor = "",
       gap = 24,
+      headerProps = {},
+      avatarProps = {},
+      titleProps = {},
+      subtitleProps = {},
       boxProps = {},
       copyrightProps = {},
       className = "",
@@ -72,6 +86,26 @@ const PortalTemplate = forwardRef(
 
     return (
       <main ref={ref} className={combinedClasses} style={pageStyle} {...props}>
+        <header className="portal__header" {...headerProps}>
+          <PhotoPlace
+            shape="circle"
+            diameter={avatarSize}
+            src={avatarSrc}
+            alt={avatarAlt}
+            objectFit="contain"
+            bgColor="transparent"
+            {...avatarProps}
+          />
+          <div className="portal__heading">
+            <div className="portal__title">
+              <Text as="span" size="2xl" bold={true} content={titleFirst} textColor={firstColor} {...titleProps} />
+              <Text as="span" size="2xl" bold={true} content={titleSecond} textColor={secondColor} {...titleProps} />
+            </div>
+            {subtitle ? (
+              <Text as="p" size="sm" content={subtitle} textColor="#9ca3af" {...subtitleProps} />
+            ) : null}
+          </div>
+        </header>
         <div className="portal__grid">
           {boxes.map((box) => (
             <PortalBox
