@@ -633,7 +633,7 @@ const WebBuilder = forwardRef(
                   <Toggle
                     checked={Boolean(rawValue)}
                     onChange={(next) => updateItemProps(selectedItem.id, { [prop.key]: next })}
-                    onColor="#f97316"
+                    onColor={accentColor}
                     offColor="#4b5563"
                     thumbColor="#ffffff"
                     disabled={disabled}
@@ -651,7 +651,7 @@ const WebBuilder = forwardRef(
                     options={prop.options}
                     value={rawValue}
                     onChange={(next) => updateItemProps(selectedItem.id, { [prop.key]: next })}
-                    accentColor="#f97316"
+                    accentColor={accentColor}
                     textColor="#f9fafb"
                     disabled={disabled}
                   />
@@ -743,12 +743,12 @@ const WebBuilder = forwardRef(
           <div className="webbuilder__canvas-tools">
             {!isPreview ? (
               <span className="webbuilder__save">
-                <Text as="span" size="sm" textColor={hasUnsavedChanges ? "#f97316" : "#9ca3af"} {...textProps}>
+                <Text as="span" size="sm" textColor={hasUnsavedChanges ? accentColor : "#9ca3af"} {...textProps}>
                   {isSaving ? "Menyimpan..." : hasUnsavedChanges ? "Belum disimpan" : "Tersimpan"}
                 </Text>
                 <Button
                   size="sm"
-                  bgColor="#f97316"
+                  bgColor={accentColor}
                   textColor="#ffffff"
                   onClick={onSave}
                   disabled={disabled || isSaving || !hasUnsavedChanges}
@@ -871,7 +871,7 @@ const WebBuilder = forwardRef(
               onChange={onPanelTabChange}
               size="sm"
               buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
-              activeButtonProps={{ bgColor: "#f97316", textColor: "#ffffff" }}
+              activeButtonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
               {...tabProps}
             />
             {activePanelTab === "components" ? (

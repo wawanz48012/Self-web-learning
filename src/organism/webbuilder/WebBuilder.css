@@ -113,8 +113,8 @@
 }
 
 .webbuilder__add-page {
-  border: 2px dashed #f97316;
-  box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+  border: 2px dashed var(--webbuilder-accent-color, #f97316);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--webbuilder-accent-color, #f97316) 55%, transparent);
 }
 
 .webbuilder__page-label {
