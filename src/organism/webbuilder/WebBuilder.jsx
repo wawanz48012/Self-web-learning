@@ -735,11 +735,6 @@ const WebBuilder = forwardRef(
                     }}
                     onClick={() => !isPreview && onSelectItem && onSelectItem(item.id)}
                   >
-                    {!isPreview ? (
-                      <span className="webbuilder__chess">
-                        <Badge text={chessLabel(item)} size="sm" bgColor={accentColor} textColor="#111111" bold />
-                      </span>
-                    ) : null}
                     {renderPlaced ? renderPlaced(item) : renderDefaultPlaced(item)}
                     {!isPreview ? (
                       <div className="webbuilder__item-info">
