@@ -5,7 +5,7 @@
   font-weight: 500;
   font-size: var(--button-font-size, 0.875rem);
   border-radius: var(--button-radius, 8px);
-  border: 1px solid transparent;
+  border: var(--button-border-width, 1px) solid var(--button-border-color, transparent);
   cursor: pointer;
   transition: all 200ms;
   color: var(--button-text-color, #ffffff);
@@ -51,7 +51,7 @@
   --button-bg-color: transparent;
   --button-bg-hover: #f9fafb;
   --button-text-color: #374151;
-  border-color: #d1d5db;
+  border-color: var(--button-border-color, #d1d5db);
 }
 
 .button--danger {

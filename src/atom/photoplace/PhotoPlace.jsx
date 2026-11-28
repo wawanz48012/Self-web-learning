@@ -23,6 +23,8 @@ const PhotoPlace = forwardRef(
       objectFit = "cover",
       bgColor = "",
       fallbackColor = "",
+      borderColor = "",
+      borderWidth = 0,
       className = "",
       style = {},
       ...props
@@ -44,6 +46,8 @@ const PhotoPlace = forwardRef(
       "--photo-fit": fit,
       ...(bgColor ? { "--photo-bg-color": bgColor } : {}),
       ...(fallbackColor ? { "--photo-fallback-color": fallbackColor } : {}),
+      "--photo-border-width": `${Math.min(8, Math.max(0, Number(borderWidth) || 0))}px`,
+      ...(borderColor ? { "--photo-border-color": borderColor } : {}),
       ...style,
     };
 

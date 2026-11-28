@@ -13,6 +13,7 @@
   font-weight: 500;
   line-height: 1.2;
   border-radius: var(--badge-radius, 999px);
+  border: var(--badge-border-width, 0px) solid var(--badge-border-color, transparent);
   white-space: nowrap;
 }
 
@@ -48,7 +49,7 @@
     transparent
   );
   color: var(--badge-text-color, #facc15);
-  border: 1px solid var(--badge-text-color, #facc15);
+  border: var(--badge-border-width, 1px) solid var(--badge-border-color, var(--badge-text-color, #facc15));
   box-shadow:
     0 0 6px color-mix(in srgb, var(--badge-text-color, #facc15) 60%, transparent),
     0 0 14px color-mix(in srgb, var(--badge-text-color, #facc15) 35%, transparent);

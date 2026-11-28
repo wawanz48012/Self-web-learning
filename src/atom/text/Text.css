@@ -8,6 +8,7 @@
   font-weight: 400;
   font-style: normal;
   border-radius: var(--text-radius, 0px);
+  border: var(--text-border-width, 0px) solid var(--text-border-color, transparent);
   white-space: pre-line;
   overflow-wrap: break-word;
 }

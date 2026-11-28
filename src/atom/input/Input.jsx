@@ -23,6 +23,7 @@ const Input = forwardRef(
       textColor = "",
       placeholderColor = "",
       borderColor = "",
+      borderWidth = 1,
       radius = 8,
       fontSize = null,
       className = "",
@@ -49,6 +50,7 @@ const Input = forwardRef(
       ...(placeholderColor
         ? { "--input-placeholder-color": placeholderColor }
         : {}),
+      "--input-border-width": `${Math.min(8, Math.max(0, Number(borderWidth) || 0))}px`,
       ...(borderColor ? { "--input-border-color": borderColor } : {}),
       ...(fontSize ? { "--input-font-size": `${fontSize}px` } : {}),
       ...style,

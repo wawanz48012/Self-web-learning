@@ -28,6 +28,8 @@ const Text = forwardRef(
       align = "left",
       lineHeight = null,
       radius = 0,
+      borderColor = "",
+      borderWidth = 0,
       htmlFor = undefined,
       className = "",
       style = {},
@@ -53,6 +55,8 @@ const Text = forwardRef(
     const textStyle = {
       "--text-bg-alpha": alpha,
       "--text-radius": `${clampedRadius}px`,
+      "--text-border-width": `${Math.min(8, Math.max(0, Number(borderWidth) || 0))}px`,
+      ...(borderColor ? { "--text-border-color": borderColor } : {}),
       "--text-align": ["left", "center", "right", "justify"].includes(align) ? align : "left",
       "--text-font-family": fontStack,
       ...(textColor ? { "--text-color": textColor } : {}),

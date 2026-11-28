@@ -13,6 +13,8 @@ const Button = forwardRef(
       bgColor = "",
       bgTransparency = 0,
       textColor = "",
+      borderColor = "",
+      borderWidth = 1,
       fontSize = null,
       iconSvg = "",
       iconAlt = "",
@@ -32,6 +34,8 @@ const Button = forwardRef(
 
     const buttonStyle = {
       "--button-radius": `${radius}px`,
+      "--button-border-width": `${Math.min(8, Math.max(0, Number(borderWidth) || 0))}px`,
+      ...(borderColor ? { "--button-border-color": borderColor } : {}),
       "--button-bg-alpha": alpha,
       ...(bgColor ? { "--button-bg-color": bgColor } : {}),
       ...(textColor ? { "--button-text-color": textColor } : {}),

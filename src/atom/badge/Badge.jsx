@@ -12,6 +12,8 @@ const Badge = forwardRef(
       bgColor = "",
       bgTransparency = 0,
       textColor = "",
+      borderColor = "",
+      borderWidth = 0,
       radius = 8,
       bold = false,
       showDot = false,
@@ -37,6 +39,8 @@ const Badge = forwardRef(
     const badgeStyle = {
       "--badge-bg-alpha": alpha,
       "--badge-radius": badgeRadius,
+      "--badge-border-width": `${Math.min(8, Math.max(0, Number(borderWidth) || 0))}px`,
+      ...(borderColor ? { "--badge-border-color": borderColor } : {}),
       ...(bgColor ? { "--badge-bg-color": bgColor } : {}),
       ...(textColor ? { "--badge-text-color": textColor } : {}),
       ...(dotColor ? { "--badge-dot-color": dotColor } : {}),

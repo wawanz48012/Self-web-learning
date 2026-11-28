@@ -2,6 +2,8 @@
   overflow: hidden;
   background-color: var(--photo-bg-color, #5b7280);
   border-radius: var(--photo-radius, 8px);
+  border: var(--photo-border-width, 0px) solid var(--photo-border-color, transparent);
+  box-sizing: border-box;
   aspect-ratio: var(--photo-aspect, 2 / 3);
   width: 100%;
 }
