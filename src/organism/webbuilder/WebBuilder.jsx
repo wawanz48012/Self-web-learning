@@ -11,6 +11,7 @@ import Toggle from "../../atom/toggle/Toggle.jsx";
 import Modal from "../modal/Modal.jsx";
 import TabNavigation from "../tabnavigation/TabNavigation.jsx";
 import { COMPONENT_REGISTRY, defaultPropsFor } from "../../registry/componentRegistry.js";
+import { FEATURE_REGISTRY, functionsForComponent } from "../../registry/featureRegistry.js";
 import "./WebBuilder.css";
 
 const MODE_TABS = [
@@ -45,14 +46,7 @@ const COLOR_FAMILIES = [
 ];
 
 
-const DEFAULT_FUNCTIONS = [
-  { value: "search", label: "Search" },
-  { value: "submit-comment", label: "Submit Komentar" },
-  { value: "unlock-contact", label: "Unlock Kontak" },
-  { value: "navigate", label: "Navigasi Page" },
-  { value: "bookmark", label: "Bookmark" },
-  { value: "pagination", label: "Pagination" },
-];
+
 
 const clampNumber = (value, min, max, fallback) => {
   const numeric = Number(value);
@@ -112,7 +106,8 @@ const WebBuilder = forwardRef(
       device = "desktop",
       onDeviceChange,
       registry = COMPONENT_REGISTRY,
-      functions = DEFAULT_FUNCTIONS,
+      functions = FEATURE_REGISTRY,
+      web = "nananovel",
       renderPlaced,
       disabled = false,
       bgColor = "",
@@ -707,6 +702,7 @@ const WebBuilder = forwardRef(
         );
       }
       const attached = functions.find((fn) => fn.value === selectedItem.functionValue) || null;
+      const availableFunctions = functionsForComponent(functions, selectedItem.component, web);
       return (
         <div className="webbuilder__group">
           <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
@@ -733,7 +729,12 @@ const WebBuilder = forwardRef(
             </Text>
           )}
           <Divider thickness={1} />
-          {functions.map((fn) => (
+          {availableFunctions.length === 0 ? (
+            <Text as="span" size="sm" textColor={base.muted} {...textProps}>
+              Tidak ada fungsi yang cocok untuk komponen ini di web ini.
+            </Text>
+          ) : null}
+          {availableFunctions.map((fn) => (
             <Button
               key={fn.value}
               fullWidth
@@ -745,7 +746,7 @@ const WebBuilder = forwardRef(
               disabled={disabled}
               {...buttonProps}
             >
-              {fn.label}
+              {fn.requiresLogin ? `${fn.label} • butuh login` : fn.label}
             </Button>
           ))}
         </div>
