@@ -118,6 +118,7 @@ const WebBuilder = forwardRef(
       bgColor = "",
       panelColor = "",
       accentColor = "#f97316",
+      baseTheme = null,
       dangerColor = "#dc2626",
       gap = 16,
       buttonProps = {},
@@ -143,7 +144,17 @@ const WebBuilder = forwardRef(
       }
     };
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
-    const panelSliderProps = { trackColor: "#4b5563", fillColor: accentColor, thumbColor: "#ffffff", ...sliderProps };
+    const base = {
+      bg: "#121216",
+      surface: "#26262f",
+      panel: "#1b1b21",
+      canvas: "#16161c",
+      text: "#f9fafb",
+      muted: "#9ca3af",
+      border: "#374151",
+      ...(baseTheme || {}),
+    };
+    const panelSliderProps = { trackColor: base.border, fillColor: accentColor, thumbColor: "#ffffff", ...sliderProps };
     const isPreview = mode === "preview";
     const activePage = pages.find((page) => page.id === activePageId) || null;
     const pendingPage = pages.find((page) => page.id === pendingDeletePageId) || null;
@@ -160,6 +171,13 @@ const WebBuilder = forwardRef(
     const builderStyle = {
       "--webbuilder-gap": `${clampedGap}px`,
       "--webbuilder-accent-color": accentColor,
+      "--webbuilder-bg-color": base.bg,
+      "--webbuilder-surface-color": base.surface,
+      "--webbuilder-panel-color": base.panel,
+      "--webbuilder-canvas-color": base.canvas,
+      "--webbuilder-text-color": base.text,
+      "--webbuilder-muted-color": base.muted,
+      "--webbuilder-border-color": base.border,
       ...(bgColor ? { "--webbuilder-bg-color": bgColor } : {}),
       ...(panelColor ? { "--webbuilder-panel-color": panelColor } : {}),
       ...style,
@@ -267,7 +285,7 @@ const WebBuilder = forwardRef(
       const entry = entryFor(item.component);
       return (
         <div className="webbuilder__placed-default">
-          <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+          <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
             {entry ? entry.label : item.component}
           </Text>
         </div>
@@ -344,16 +362,16 @@ const WebBuilder = forwardRef(
           );
         case "text":
           return (
-            <Text as="span" size="lg" bold textColor="#f9fafb">
+            <Text as="span" size="lg" bold textColor={base.text}>
               Aa
             </Text>
           );
         case "input":
-          return <Input size="sm" placeholder="Ketik di sini..." value="" bgColor="#1b1b21" textColor="#f9fafb" placeholderColor="#9ca3af" borderColor="#4b5563" onChange={noop} tabIndex={-1} />;
+          return <Input size="sm" placeholder="Ketik di sini..." value="" bgColor={base.panel} textColor={base.text} placeholderColor={base.muted} borderColor={base.border} onChange={noop} tabIndex={-1} />;
         case "badge":
           return <Badge text="Genre" bgColor={accentColor} textColor="#ffffff" />;
         case "slider":
-          return <Slider value={40} min={0} max={100} fillColor="#f97316" thumbColor="#f97316" trackColor="#4b5563" onChange={noop} tabIndex={-1} />;
+          return <Slider value={40} min={0} max={100} fillColor="#f97316" thumbColor="#f97316" trackColor={base.border} onChange={noop} tabIndex={-1} />;
         case "toggle":
           return <Toggle checked onColor="#f97316" onChange={noop} tabIndex={-1} />;
         case "divider":
@@ -361,7 +379,7 @@ const WebBuilder = forwardRef(
         case "photoplace":
           return <PhotoPlace shape="circle" diameter={36} alt="" />;
         case "radio":
-          return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" accentColor="#f97316" textColor="#f9fafb" onChange={noop} />;
+          return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" accentColor="#f97316" textColor={base.text} onChange={noop} />;
         case "searchbar":
           return (
             <span className="webbuilder__mini-row">
@@ -441,7 +459,7 @@ const WebBuilder = forwardRef(
           );
         default:
           return (
-            <Text as="span" size="sm" bold textColor="#f9fafb">
+            <Text as="span" size="sm" bold textColor={base.text}>
               {entry.label}
             </Text>
           );
@@ -459,7 +477,7 @@ const WebBuilder = forwardRef(
             onClick={() => handleToggleGroup(groupKey)}
             disabled={disabled}
           >
-            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+            <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
               {title}
             </Text>
             <span className={isOpen ? "webbuilder__group-chevron webbuilder__group-chevron--open" : "webbuilder__group-chevron"}>
@@ -477,7 +495,7 @@ const WebBuilder = forwardRef(
                   disabled={disabled}
                 >
                   <span className="webbuilder__card-preview">{renderPreviewMini(entry)}</span>
-                  <Text as="span" size="sm" textColor="#f9fafb">
+                  <Text as="span" size="sm" textColor={base.text}>
                     {entry.label}
                   </Text>
                 </button>
@@ -491,7 +509,7 @@ const WebBuilder = forwardRef(
     const renderPropsTab = () => {
       if (!selectedItem) {
         return (
-          <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+          <Text as="span" size="sm" textColor={base.text} {...textProps}>
             Pilih komponen di canvas untuk mengatur props-nya.
           </Text>
         );
@@ -502,11 +520,11 @@ const WebBuilder = forwardRef(
       const maxCols = selectedEntry ? selectedEntry.maxCols : 24;
       return (
         <div className="webbuilder__group">
-          <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+          <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
             {selectedEntry ? selectedEntry.label : selectedItem.component} • {chessLabel(selectedItem)}
           </Text>
           <div className="webbuilder__slider">
-            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+            <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
               Kolom Mulai
             </Text>
             <Slider
@@ -519,7 +537,7 @@ const WebBuilder = forwardRef(
             />
           </div>
           <div className="webbuilder__slider">
-            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+            <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
               Lebar Kolom
             </Text>
             <Slider
@@ -536,7 +554,7 @@ const WebBuilder = forwardRef(
             if (prop.type === "slider") {
               return (
                 <div className="webbuilder__slider" key={prop.key}>
-                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                  <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
                     {prop.label}
                   </Text>
                   <Slider
@@ -554,7 +572,7 @@ const WebBuilder = forwardRef(
             if (prop.type === "color") {
               return (
                 <div className="webbuilder__slider" key={prop.key}>
-                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                  <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
                     {prop.label}
                   </Text>
                   <div className="webbuilder__palette">
@@ -569,9 +587,9 @@ const WebBuilder = forwardRef(
                           key={family.label}
                           size="sm"
                           shape="circle"
-                          bgColor={family.color || "#374151"}
+                          bgColor={family.color || base.border}
                           bgTransparency={family.color ? 0 : 100}
-                          textColor="#f9fafb"
+                          textColor={base.text}
                           className={
                             familySelected
                               ? "webbuilder__swatch webbuilder__swatch--selected"
@@ -603,7 +621,7 @@ const WebBuilder = forwardRef(
                           size="sm"
                           shape="circle"
                           bgColor={shade}
-                          textColor="#f9fafb"
+                          textColor={base.text}
                           className={
                             rawValue === shade
                               ? "webbuilder__swatch webbuilder__swatch--selected"
@@ -618,7 +636,7 @@ const WebBuilder = forwardRef(
                       ))}
                     </div>
                   ))}
-                  <Text as="span" size="sm" textColor="#9ca3af" {...textProps}>
+                  <Text as="span" size="sm" textColor={base.muted} {...textProps}>
                     {rawValue ? rawValue : "Default"}
                   </Text>
                 </div>
@@ -627,14 +645,14 @@ const WebBuilder = forwardRef(
             if (prop.type === "toggle") {
               return (
                 <div className="webbuilder__slider" key={prop.key}>
-                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                  <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
                     {prop.label}
                   </Text>
                   <Toggle
                     checked={Boolean(rawValue)}
                     onChange={(next) => updateItemProps(selectedItem.id, { [prop.key]: next })}
                     onColor={accentColor}
-                    offColor="#4b5563"
+                    offColor={base.border}
                     thumbColor="#ffffff"
                     disabled={disabled}
                   />
@@ -644,7 +662,7 @@ const WebBuilder = forwardRef(
             if (prop.type === "choice") {
               return (
                 <div className="webbuilder__slider" key={prop.key}>
-                  <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+                  <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
                     {prop.label}
                   </Text>
                   <Radio
@@ -652,7 +670,7 @@ const WebBuilder = forwardRef(
                     value={rawValue}
                     onChange={(next) => updateItemProps(selectedItem.id, { [prop.key]: next })}
                     accentColor={accentColor}
-                    textColor="#f9fafb"
+                    textColor={base.text}
                     disabled={disabled}
                   />
                 </div>
@@ -661,7 +679,7 @@ const WebBuilder = forwardRef(
             return null;
           })}
           {!selectedEntry || !selectedEntry.props || selectedEntry.props.length === 0 ? (
-            <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+            <Text as="span" size="sm" textColor={base.text} {...textProps}>
               Belum ada pengaturan desain untuk komponen ini.
             </Text>
           ) : null}
@@ -683,7 +701,7 @@ const WebBuilder = forwardRef(
     const renderFunctionsTab = () => {
       if (!selectedItem) {
         return (
-          <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+          <Text as="span" size="sm" textColor={base.text} {...textProps}>
             Pilih komponen di canvas untuk menempelkan fungsi.
           </Text>
         );
@@ -691,12 +709,12 @@ const WebBuilder = forwardRef(
       const attached = functions.find((fn) => fn.value === selectedItem.functionValue) || null;
       return (
         <div className="webbuilder__group">
-          <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+          <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
             {selectedEntry ? selectedEntry.label : selectedItem.component} • {chessLabel(selectedItem)}
           </Text>
           {attached ? (
             <div className="webbuilder__function-row">
-              <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+              <Text as="span" size="sm" textColor={base.text} {...textProps}>
                 Fungsi: {attached.label}
               </Text>
               <Button
@@ -710,7 +728,7 @@ const WebBuilder = forwardRef(
               </Button>
             </div>
           ) : (
-            <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+            <Text as="span" size="sm" textColor={base.text} {...textProps}>
               Belum ada fungsi yang melekat.
             </Text>
           )}
@@ -737,13 +755,13 @@ const WebBuilder = forwardRef(
     return (
       <div ref={ref} className={combinedClasses} style={builderStyle} {...props}>
         <div className="webbuilder__canvas-head">
-          <Text as="span" size="lg" bold textColor="#f9fafb" {...textProps}>
+          <Text as="span" size="lg" bold textColor={base.text} {...textProps}>
             {activePage ? activePage.label : "Web Builder"}
           </Text>
           <div className="webbuilder__canvas-tools">
             {!isPreview ? (
               <span className="webbuilder__save">
-                <Text as="span" size="sm" textColor={hasUnsavedChanges ? accentColor : "#9ca3af"} {...textProps}>
+                <Text as="span" size="sm" textColor={hasUnsavedChanges ? accentColor : base.muted} {...textProps}>
                   {isSaving ? "Menyimpan..." : hasUnsavedChanges ? "Belum disimpan" : "Tersimpan"}
                 </Text>
                 <Button
@@ -764,7 +782,7 @@ const WebBuilder = forwardRef(
                 activeValue={device}
                 onChange={onDeviceChange}
                 size="sm"
-                buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
+                buttonProps={{ bgColor: base.surface, textColor: base.text }}
                 activeButtonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
                 {...tabProps}
               />
@@ -774,7 +792,7 @@ const WebBuilder = forwardRef(
               activeValue={mode}
               onChange={onModeChange}
               size="sm"
-              buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
+              buttonProps={{ bgColor: base.surface, textColor: base.text }}
               activeButtonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
               {...tabProps}
             />
@@ -782,10 +800,10 @@ const WebBuilder = forwardRef(
         </div>
         <div className="webbuilder__body">
           <aside className="webbuilder__pages">
-            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+            <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
               Halaman
             </Text>
-            <Button fullWidth className="webbuilder__add-page" bgTransparency={100} textColor="#f9fafb" onClick={onAddPage} disabled={disabled} {...buttonProps}>
+            <Button fullWidth className="webbuilder__add-page" bgTransparency={100} textColor={base.text} onClick={onAddPage} disabled={disabled} {...buttonProps}>
               + Buat Page Baru
             </Button>
             {pages.map((page) => (
@@ -797,8 +815,8 @@ const WebBuilder = forwardRef(
                   fullWidth
                   size="sm"
                   variant="secondary"
-                  bgColor="#26262f"
-                  textColor="#f9fafb"
+                  bgColor={base.surface}
+                  textColor={base.text}
                   onClick={() => onPageChange && onPageChange(page.id)}
                   disabled={disabled}
                   {...buttonProps}
@@ -870,7 +888,7 @@ const WebBuilder = forwardRef(
               activeValue={activePanelTab}
               onChange={onPanelTabChange}
               size="sm"
-              buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
+              buttonProps={{ bgColor: base.surface, textColor: base.text }}
               activeButtonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
               {...tabProps}
             />
@@ -879,7 +897,7 @@ const WebBuilder = forwardRef(
                 {renderRegistryGroup("Atom", registry.atoms, "atoms")}
                 {renderRegistryGroup("Molekul", registry.molecules, "molecules")}
                 {renderRegistryGroup("Organisme", registry.organisms, "organisms")}
-                <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+                <Text as="span" size="sm" textColor={base.text} {...textProps}>
                   {armedComponent
                     ? "Komponen terpilih. Klik petak (+) di canvas untuk menempel."
                     : "Pilih komponen, lalu klik petak (+) di canvas."}
@@ -894,10 +912,10 @@ const WebBuilder = forwardRef(
           isOpen={Boolean(pendingPage)}
           onClose={onCancelDeletePage}
           title="Hapus Page"
-          titleProps={{ textColor: "#f9fafb" }}
+          titleProps={{ textColor: base.text }}
           {...modalProps}
         >
-          <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+          <Text as="span" size="sm" textColor={base.text} {...textProps}>
             Hapus page {pendingPage ? pendingPage.label : ""}? Semua susunan komponen di dalamnya hilang.
           </Text>
           <div className="webbuilder__modal-actions">

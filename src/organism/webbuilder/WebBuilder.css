@@ -7,7 +7,7 @@
   padding: 1rem;
   border-radius: 12px;
   background-color: var(--webbuilder-bg-color, #121216);
-  color: #f9fafb;
+  color: var(--webbuilder-text-color, #f9fafb);
 }
 
 .webbuilder__canvas-head {
@@ -41,7 +41,7 @@
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  border: 1px solid #4b5563;
+  border: 1px solid var(--webbuilder-border-color, #4b5563);
   box-sizing: border-box;
 }
 
@@ -55,7 +55,7 @@
 
 .webbuilder__swatch--selected,
 .webbuilder__swatch--selected:focus {
-  box-shadow: 0 0 0 2px #111118, 0 0 0 4px var(--webbuilder-accent-color, #f97316);
+  box-shadow: 0 0 0 2px var(--webbuilder-panel-color, #111118), 0 0 0 4px var(--webbuilder-accent-color, #f97316);
 }
 
 .webbuilder__palette-shades {
@@ -63,7 +63,7 @@
   flex-wrap: wrap;
   gap: 0.375rem;
   padding: 0.5rem;
-  border: 1px solid #374151;
+  border: 1px solid var(--webbuilder-border-color, #374151);
   border-radius: 8px;
   background-color: #1c1c24;
   box-sizing: border-box;
@@ -93,7 +93,7 @@
   padding: 0.75rem;
   border-radius: 10px;
   background-color: var(--webbuilder-panel-color, #1b1b21);
-  border: 1px solid #2e2e38;
+  border: 1px solid var(--webbuilder-border-color, #2e2e38);
   box-sizing: border-box;
 }
 
@@ -109,7 +109,7 @@
 
 .webbuilder__page-row--active {
   border-color: var(--webbuilder-accent-color, #f97316);
-  background-color: #26262f;
+  background-color: var(--webbuilder-surface-color, #26262f);
 }
 
 .webbuilder__add-page {
@@ -141,13 +141,13 @@
   min-height: 320px;
   padding: 12px;
   border-radius: 10px;
-  background-color: #16161c;
-  border: 1px solid #2e2e38;
+  background-color: var(--webbuilder-canvas-color, #16161c);
+  border: 1px solid var(--webbuilder-border-color, #2e2e38);
   box-sizing: border-box;
 }
 
 .webbuilder--edit .webbuilder__grid {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--webbuilder-text-color, #f9fafb) 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--webbuilder-text-color, #f9fafb) 6%, transparent) 1px, transparent 1px);
   background-size: calc(100% / 24) 52px;
 }
 
@@ -165,17 +165,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #9ca3af;
+  color: var(--webbuilder-muted-color, #9ca3af);
   font-size: 0.6875rem;
   font-weight: bold;
 }
 
 .webbuilder__cell {
   min-height: 44px;
-  border: 1px dashed #333340;
+  border: 1px dashed var(--webbuilder-border-color, #333340);
   border-radius: 6px;
   background-color: transparent;
-  color: #6b7280;
+  color: var(--webbuilder-muted-color, #6b7280);
   font-size: 1rem;
   cursor: pointer;
   padding: 0;
@@ -216,8 +216,8 @@
   min-height: 44px;
   padding: 0.5rem;
   border-radius: 8px;
-  background-color: #26262f;
-  border: 1px solid #3a3a46;
+  background-color: var(--webbuilder-surface-color, #26262f);
+  border: 1px solid var(--webbuilder-border-color, #3a3a46);
   box-sizing: border-box;
   text-align: center;
 }
@@ -235,9 +235,9 @@
   gap: 0.5rem;
   width: 100%;
   padding: 0.5rem 0.625rem;
-  border: 1px solid #2e2e38;
+  border: 1px solid var(--webbuilder-border-color, #2e2e38);
   border-radius: 8px;
-  background-color: #1e1e2a;
+  background-color: var(--webbuilder-surface-color, #1e1e2a);
   cursor: pointer;
   box-sizing: border-box;
 }
@@ -247,7 +247,7 @@
 }
 
 .webbuilder__group-chevron {
-  color: #9ca3af;
+  color: var(--webbuilder-muted-color, #9ca3af);
   font-size: 0.8125rem;
   font-weight: bold;
 }
@@ -270,10 +270,10 @@
   gap: 0.5rem;
   min-height: 84px;
   padding: 0.625rem 0.5rem;
-  border: 2px solid #3a3a46;
+  border: 2px solid var(--webbuilder-border-color, #3a3a46);
   border-radius: 10px;
-  background-color: #26262f;
-  color: #f9fafb;
+  background-color: var(--webbuilder-surface-color, #26262f);
+  color: var(--webbuilder-text-color, #f9fafb);
   cursor: pointer;
   box-sizing: border-box;
 }
@@ -324,7 +324,7 @@
 .webbuilder__mini-bar {
   padding: 6px;
   border-radius: 6px;
-  background-color: #1b1b21;
+  background-color: var(--webbuilder-panel-color, #1b1b21);
   box-sizing: border-box;
 }
 
@@ -332,9 +332,9 @@
   flex: 1;
   min-width: 0;
   height: 18px;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--webbuilder-border-color, #94a3b8);
   border-radius: 5px;
-  background-color: #1b1b21;
+  background-color: var(--webbuilder-panel-color, #1b1b21);
 }
 
 .webbuilder__mini-button {
@@ -350,7 +350,7 @@
   width: 24px;
   height: 24px;
   border-radius: 5px;
-  background-color: #4b5563;
+  background-color: var(--webbuilder-border-color, #4b5563);
 }
 
 .webbuilder__mini-grid .webbuilder__mini-photo {
@@ -362,7 +362,7 @@
   display: block;
   height: 7px;
   border-radius: 4px;
-  background-color: #94a3b8;
+  background-color: var(--webbuilder-muted-color, #94a3b8);
 }
 
 .webbuilder__mini-line--short {

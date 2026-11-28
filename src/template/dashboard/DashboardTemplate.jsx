@@ -19,6 +19,13 @@ const BIG_TABS = [
 
 const THEME_COLORS = ["#f97316", "#facc15", "#2563eb", "#16a34a", "#8b5cf6", "#ff1493", "#dc2626", "#22d3ee"];
 
+const BASE_THEMES = [
+  { value: "hitam", label: "Hitam", bg: "#0b0b0f", surface: "#26262f", panel: "#1c1c24", canvas: "#121216", text: "#f9fafb", muted: "#9ca3af", border: "#374151" },
+  { value: "abugelap", label: "Abu-abu Gelap", bg: "#232329", surface: "#34343e", panel: "#2c2c34", canvas: "#1f1f26", text: "#f9fafb", muted: "#b6bcc7", border: "#4b4b57" },
+  { value: "putih", label: "Putih", bg: "#ffffff", surface: "#f3f4f6", panel: "#ffffff", canvas: "#f9fafb", text: "#111827", muted: "#6b7280", border: "#d1d5db" },
+  { value: "cream", label: "Cream Terang", bg: "#faf6ee", surface: "#f1e9d8", panel: "#fffdf7", canvas: "#f7f1e3", text: "#3f3428", muted: "#8a7a63", border: "#e3d5bd" },
+];
+
 const gearIconSvg = (color) =>
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
@@ -40,8 +47,10 @@ const DashboardTemplate = forwardRef(
       activeTab = "management",
       onTabChange,
       themeColor = "#f97316",
+      baseColor = "hitam",
       onApplyTheme,
       themeColors = THEME_COLORS,
+      baseThemes = BASE_THEMES,
       showTheme = true,
       subTabs = [],
       activeSubTab = "",
@@ -65,24 +74,34 @@ const DashboardTemplate = forwardRef(
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
     const [themeOpen, setThemeOpen] = useState(false);
     const [pendingTheme, setPendingTheme] = useState(themeColor);
+    const [pendingBase, setPendingBase] = useState(baseColor);
+
+    const basePreset = baseThemes.find((entry) => entry.value === baseColor) || baseThemes[0] || BASE_THEMES[0];
+    const pendingPreset = baseThemes.find((entry) => entry.value === pendingBase) || basePreset;
 
     const handleToggleTheme = () => {
       if (!themeOpen) {
         setPendingTheme(themeColor);
+        setPendingBase(baseColor);
       }
       setThemeOpen(!themeOpen);
     };
 
     const handleApplyTheme = () => {
       if (onApplyTheme) {
-        onApplyTheme(pendingTheme);
+        onApplyTheme(pendingTheme, pendingBase);
       }
       setThemeOpen(false);
     };
 
     const pageStyle = {
       "--dashboard-gap": `${clampedGap}px`,
-      ...(bgColor ? { backgroundColor: bgColor } : {}),
+      "--dashboard-surface-color": basePreset.surface,
+      "--dashboard-panel-color": basePreset.panel,
+      "--dashboard-text-color": basePreset.text,
+      "--dashboard-muted-color": basePreset.muted,
+      "--dashboard-border-color": basePreset.border,
+      backgroundColor: bgColor || basePreset.bg,
       ...style,
     };
 
@@ -101,7 +120,7 @@ const DashboardTemplate = forwardRef(
               leftIcon={logoIcon}
               {...logoProps}
             />
-            <Text as="span" size="lg" bold {...titleProps}>
+            <Text as="span" size="lg" bold textColor={basePreset.text} {...titleProps}>
               {title}
             </Text>
           </div>
@@ -109,7 +128,7 @@ const DashboardTemplate = forwardRef(
             links={WEB_LINKS}
             activeValue={activeWeb}
             onNavigate={onWebChange}
-            buttonProps={{ size: "lg", bgTransparency: 0, bgColor: "#26262f", textColor: "#f9fafb", radius: 999 }}
+            buttonProps={{ size: "lg", bgTransparency: 0, bgColor: basePreset.surface, textColor: basePreset.text, radius: 999 }}
             activeButtonProps={{ size: "lg", bgTransparency: 0, bgColor: themeColor, textColor: "#ffffff", radius: 999 }}
             {...navigationProps}
           />
@@ -126,14 +145,14 @@ const DashboardTemplate = forwardRef(
             {logoutIcon ? null : logoutText}
           </Button>
         </header>
-        <Divider thickness={2} {...dividerProps} />
+        <Divider thickness={2} color={basePreset.border} {...dividerProps} />
         <div className="dashboard__tabs-row">
           <TabNavigation
             tabs={BIG_TABS}
             activeValue={activeTab}
             onChange={onTabChange}
             size="lg"
-            buttonProps={{ bgColor: "#26262f", textColor: "#f9fafb" }}
+            buttonProps={{ bgColor: basePreset.surface, textColor: basePreset.text }}
             activeButtonProps={{ bgColor: themeColor, textColor: "#ffffff" }}
             {...bigTabProps}
           />
@@ -141,16 +160,41 @@ const DashboardTemplate = forwardRef(
             <div className="dashboard__theme">
               <Button
                 size="lg"
-                bgColor={themeOpen ? themeColor : "#26262f"}
-                textColor="#ffffff"
+                bgColor={themeOpen ? themeColor : basePreset.surface}
+                textColor={themeOpen ? "#ffffff" : basePreset.text}
                 onClick={handleToggleTheme}
               >
                 Tema
               </Button>
               {themeOpen ? (
                 <div className="dashboard__theme-panel">
-                  <Text as="span" size="sm" bold textColor="#f9fafb">
-                    Warna Tema Web
+                  <Text as="span" size="sm" bold textColor={basePreset.text}>
+                    Warna Dasar
+                  </Text>
+                  <div className="dashboard__theme-palette">
+                    {baseThemes.map((entry) => (
+                      <Button
+                        key={entry.value}
+                        size="sm"
+                        shape="circle"
+                        bgColor={entry.bg}
+                        textColor="#ffffff"
+                        className={
+                          pendingBase === entry.value
+                            ? "dashboard__theme-swatch dashboard__theme-swatch--selected"
+                            : "dashboard__theme-swatch"
+                        }
+                        onClick={() => setPendingBase(entry.value)}
+                      >
+                        {""}
+                      </Button>
+                    ))}
+                  </div>
+                  <Text as="span" size="sm" textColor={basePreset.muted}>
+                    {pendingPreset.label}
+                  </Text>
+                  <Text as="span" size="sm" bold textColor={basePreset.text}>
+                    Warna Aksen
                   </Text>
                   <div className="dashboard__theme-palette">
                     {themeColors.map((color) => (
@@ -171,7 +215,7 @@ const DashboardTemplate = forwardRef(
                       </Button>
                     ))}
                   </div>
-                  <Text as="span" size="sm" textColor="#9ca3af">
+                  <Text as="span" size="sm" textColor={basePreset.muted}>
                     {pendingTheme}
                   </Text>
                   <Button fullWidth bgColor={pendingTheme} textColor="#ffffff" onClick={handleApplyTheme}>
@@ -199,4 +243,5 @@ const DashboardTemplate = forwardRef(
 
 DashboardTemplate.displayName = "DashboardTemplate";
 
+export { BASE_THEMES, THEME_COLORS };
 export default DashboardTemplate;
