@@ -143,6 +143,7 @@ const WebBuilder = forwardRef(
       }
     };
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
+    const panelSliderProps = { trackColor: "#4b5563", fillColor: accentColor, thumbColor: "#ffffff", ...sliderProps };
     const isPreview = mode === "preview";
     const activePage = pages.find((page) => page.id === activePageId) || null;
     const pendingPage = pages.find((page) => page.id === pendingDeletePageId) || null;
@@ -514,7 +515,7 @@ const WebBuilder = forwardRef(
               max={25 - width}
               onChange={(event) => updateItem(selectedItem.id, { colStart: Number(event.target.value) })}
               disabled={disabled}
-              {...sliderProps}
+              {...panelSliderProps}
             />
           </div>
           <div className="webbuilder__slider">
@@ -527,7 +528,7 @@ const WebBuilder = forwardRef(
               max={Math.min(maxCols, 25 - clampNumber(selectedItem.colStart, 1, 24, 1))}
               onChange={(event) => updateItem(selectedItem.id, { colWidth: Number(event.target.value) })}
               disabled={disabled}
-              {...sliderProps}
+              {...panelSliderProps}
             />
           </div>
           {(selectedEntry && selectedEntry.props ? selectedEntry.props : []).map((prop) => {
@@ -545,7 +546,7 @@ const WebBuilder = forwardRef(
                     step={prop.step || 1}
                     onChange={(event) => updateItemProps(selectedItem.id, { [prop.key]: Number(event.target.value) })}
                     disabled={disabled}
-                    {...sliderProps}
+                    {...panelSliderProps}
                   />
                 </div>
               );
