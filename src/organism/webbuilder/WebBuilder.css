@@ -236,10 +236,10 @@
   gap: 0.5rem;
   min-height: 84px;
   padding: 0.625rem 0.5rem;
-  border: 2px solid transparent;
+  border: 2px solid #3a3a46;
   border-radius: 10px;
-  background-color: #f8fafc;
-  color: #111827;
+  background-color: #26262f;
+  color: #f9fafb;
   cursor: pointer;
   box-sizing: border-box;
 }
@@ -290,7 +290,7 @@
 .webbuilder__mini-bar {
   padding: 6px;
   border-radius: 6px;
-  background-color: #e2e8f0;
+  background-color: #1b1b21;
   box-sizing: border-box;
 }
 
@@ -300,7 +300,7 @@
   height: 18px;
   border: 1px solid #94a3b8;
   border-radius: 5px;
-  background-color: #ffffff;
+  background-color: #1b1b21;
 }
 
 .webbuilder__mini-button {
@@ -316,7 +316,7 @@
   width: 24px;
   height: 24px;
   border-radius: 5px;
-  background-color: #cbd5e1;
+  background-color: #4b5563;
 }
 
 .webbuilder__mini-grid .webbuilder__mini-photo {

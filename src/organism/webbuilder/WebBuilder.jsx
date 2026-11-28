@@ -351,16 +351,16 @@ const WebBuilder = forwardRef(
           );
         case "text":
           return (
-            <Text as="span" size="lg" bold>
+            <Text as="span" size="lg" bold textColor="#f9fafb">
               Aa
             </Text>
           );
         case "input":
-          return <Input size="sm" placeholder="Ketik di sini..." value="" onChange={noop} tabIndex={-1} />;
+          return <Input size="sm" placeholder="Ketik di sini..." value="" bgColor="#1b1b21" textColor="#f9fafb" placeholderColor="#9ca3af" borderColor="#4b5563" onChange={noop} tabIndex={-1} />;
         case "badge":
           return <Badge text="Genre" bgColor={accentColor} textColor="#ffffff" />;
         case "slider":
-          return <Slider value={40} min={0} max={100} fillColor="#f97316" thumbColor="#f97316" trackColor="#d1d5db" onChange={noop} tabIndex={-1} />;
+          return <Slider value={40} min={0} max={100} fillColor="#f97316" thumbColor="#f97316" trackColor="#4b5563" onChange={noop} tabIndex={-1} />;
         case "toggle":
           return <Toggle checked onColor="#f97316" onChange={noop} tabIndex={-1} />;
         case "divider":
@@ -368,7 +368,7 @@ const WebBuilder = forwardRef(
         case "photoplace":
           return <PhotoPlace shape="circle" diameter={36} alt="" />;
         case "radio":
-          return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" accentColor="#f97316" onChange={noop} />;
+          return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" accentColor="#f97316" textColor="#f9fafb" onChange={noop} />;
         case "searchbar":
           return (
             <span className="webbuilder__mini-row">
@@ -448,7 +448,7 @@ const WebBuilder = forwardRef(
           );
         default:
           return (
-            <Text as="span" size="sm" bold>
+            <Text as="span" size="sm" bold textColor="#f9fafb">
               {entry.label}
             </Text>
           );
@@ -484,7 +484,7 @@ const WebBuilder = forwardRef(
                   disabled={disabled}
                 >
                   <span className="webbuilder__card-preview">{renderPreviewMini(entry)}</span>
-                  <Text as="span" size="sm">
+                  <Text as="span" size="sm" textColor="#f9fafb">
                     {entry.label}
                   </Text>
                 </button>
