@@ -116,6 +116,9 @@ const WebBuilder = forwardRef(
       onPanelTabChange,
       openGroups,
       onToggleGroup,
+      onSave,
+      hasUnsavedChanges = false,
+      isSaving = false,
       mode = "edit",
       onModeChange,
       device = "desktop",
@@ -656,6 +659,23 @@ const WebBuilder = forwardRef(
             {activePage ? activePage.label : "Web Builder"}
           </Text>
           <div className="webbuilder__canvas-tools">
+            {!isPreview ? (
+              <span className="webbuilder__save">
+                <Text as="span" size="sm" textColor={hasUnsavedChanges ? "#f97316" : "#9ca3af"} {...textProps}>
+                  {isSaving ? "Menyimpan..." : hasUnsavedChanges ? "Belum disimpan" : "Tersimpan"}
+                </Text>
+                <Button
+                  size="sm"
+                  bgColor="#f97316"
+                  textColor="#ffffff"
+                  onClick={onSave}
+                  disabled={disabled || isSaving || !hasUnsavedChanges}
+                  {...buttonProps}
+                >
+                  Simpan Perubahan
+                </Button>
+              </span>
+            ) : null}
             {isPreview ? (
               <TabNavigation
                 tabs={DEVICE_TABS}
