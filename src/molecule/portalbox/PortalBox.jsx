@@ -13,6 +13,9 @@ const PortalBox = forwardRef(
       logoIcon = null,
       logoSvg = "",
       logoAlt = "",
+      logoLetter = "",
+      description = "",
+      descriptionProps = {},
       onClick,
       bgColor = "",
       borderColor = "",
@@ -60,7 +63,12 @@ const PortalBox = forwardRef(
           leftIcon={logoIcon}
           onClick={onClick}
           {...logoProps}
-        />
+        >
+          {logoLetter}
+        </Button>
+        {description ? (
+          <Text as="p" size="sm" content={description} textColor="#9ca3af" {...descriptionProps} />
+        ) : null}
       </article>
     );
   }
