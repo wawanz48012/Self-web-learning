@@ -87,15 +87,15 @@ const DashboardTemplate = forwardRef(
             links={WEB_LINKS}
             activeValue={activeWeb}
             onNavigate={onWebChange}
-            buttonProps={{ bgTransparency: 0, bgColor: "#26262f", textColor: "#f9fafb", radius: 999 }}
-            activeButtonProps={{ bgTransparency: 0, bgColor: "#f97316", textColor: "#ffffff", radius: 999 }}
+            buttonProps={{ size: "lg", bgTransparency: 0, bgColor: "#26262f", textColor: "#f9fafb", radius: 999 }}
+            activeButtonProps={{ size: "lg", bgTransparency: 0, bgColor: "#f97316", textColor: "#ffffff", radius: 999 }}
             {...navigationProps}
           />
           <Button
             shape="rectangle"
             radius={999}
-            bgColor="#26262f"
-            textColor="#f9fafb"
+            bgColor="#dc2626"
+            textColor="#ffffff"
             leftIcon={logoutIcon}
             onClick={onLogout}
             aria-label={logoutText}
