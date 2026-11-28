@@ -57,6 +57,32 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.webbuilder__page-row--active {
+  border-color: var(--webbuilder-accent-color, #facc15);
+  background-color: #26262f;
+}
+
+.webbuilder__add-page {
+  border: 1px dashed #4b5563;
+}
+
+.webbuilder__page-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  text-align: left;
+}
+
+.webbuilder__page-sub {
+  font-size: 0.6875rem;
+  opacity: 0.75;
 }
 
 .webbuilder__canvas {
@@ -78,6 +104,36 @@
 .webbuilder--edit .webbuilder__grid {
   background-image: linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: calc(100% / 24) 52px;
+}
+
+.webbuilder__grid--frame {
+  grid-template-columns: 28px repeat(24, minmax(0, 1fr));
+}
+
+.webbuilder--edit .webbuilder__grid--frame {
+  background-size: calc((100% - 52px) / 24) 52px;
+  background-position: 40px 12px;
+}
+
+.webbuilder__frame-letter,
+.webbuilder__frame-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 0.6875rem;
+  font-weight: bold;
+}
+
+.webbuilder__item-info {
+  margin-top: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background-color: #26262f;
+  color: #d1d5db;
+  font-size: 0.6875rem;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .webbuilder__cell {

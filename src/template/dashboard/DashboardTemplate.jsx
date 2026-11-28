@@ -66,6 +66,7 @@ const DashboardTemplate = forwardRef(
           <div className="dashboard__brand">
             <Button
               shape="circle"
+              bgColor="#f97316"
               iconSvg={logoSvg}
               iconAlt={logoAlt}
               leftIcon={logoIcon}
@@ -82,7 +83,10 @@ const DashboardTemplate = forwardRef(
             {...navigationProps}
           />
           <Button
-            shape="circle"
+            shape="rectangle"
+            radius={999}
+            bgColor="#26262f"
+            textColor="#f9fafb"
             leftIcon={logoutIcon}
             onClick={onLogout}
             aria-label={logoutText}

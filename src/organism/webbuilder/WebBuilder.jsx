@@ -281,6 +281,36 @@ const WebBuilder = forwardRef(
       );
     };
 
+    const renderFrame = () => {
+      if (isPreview) {
+        return null;
+      }
+      const frame = [];
+      for (let col = 1; col <= 24; col += 1) {
+        frame.push(
+          <span
+            key={`letter-${col}`}
+            className="webbuilder__frame-letter"
+            style={{ gridColumn: `${col + 1} / span 1`, gridRow: 1 }}
+          >
+            {COLUMN_LETTERS[col - 1]}
+          </span>
+        );
+      }
+      for (let row = 1; row <= lastRow + 1; row += 1) {
+        frame.push(
+          <span
+            key={`number-${row}`}
+            className="webbuilder__frame-number"
+            style={{ gridColumn: "1 / span 1", gridRow: row + 1 }}
+          >
+            {row}
+          </span>
+        );
+      }
+      return frame;
+    };
+
     const renderCells = () => {
       if (isPreview) {
         return null;
@@ -296,7 +326,7 @@ const WebBuilder = forwardRef(
                 key={`cell-${row}-${col}`}
                 type="button"
                 className={armedComponent ? "webbuilder__cell webbuilder__cell--armed" : "webbuilder__cell"}
-                style={{ gridColumn: `${col} / span 1`, gridRow: row }}
+                style={{ gridColumn: `${col + 1} / span 1`, gridRow: row + 1 }}
                 disabled={disabled || !armedComponent}
                 onClick={() => handleCellClick(row, col)}
                 aria-label={`Petak ${row}${COLUMN_LETTERS[col - 1]}`}
@@ -651,22 +681,28 @@ const WebBuilder = forwardRef(
             <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
               Halaman
             </Text>
-            <Button fullWidth onClick={onAddPage} disabled={disabled} {...buttonProps}>
+            <Button fullWidth className="webbuilder__add-page" bgTransparency={100} textColor="#f9fafb" onClick={onAddPage} disabled={disabled} {...buttonProps}>
               + Buat Page Baru
             </Button>
             {pages.map((page) => (
-              <div key={page.id} className="webbuilder__page-row">
+              <div
+                key={page.id}
+                className={page.id === activePageId ? "webbuilder__page-row webbuilder__page-row--active" : "webbuilder__page-row"}
+              >
                 <Button
                   fullWidth
                   size="sm"
                   variant="secondary"
-                  bgColor={page.id === activePageId ? accentColor : ""}
-                  textColor={page.id === activePageId ? "#111111" : ""}
+                  bgColor="#26262f"
+                  textColor="#f9fafb"
                   onClick={() => onPageChange && onPageChange(page.id)}
                   disabled={disabled}
                   {...buttonProps}
                 >
-                  {page.label}
+                  <span className="webbuilder__page-label">
+                    <span>{page.label}</span>
+                    <span className="webbuilder__page-sub">{page.id === activePageId ? "terpilih" : "template page"}</span>
+                  </span>
                 </Button>
                 <Button
                   size="sm"
@@ -682,18 +718,20 @@ const WebBuilder = forwardRef(
             ))}
           </aside>
           <section className="webbuilder__canvas">
-            <div className="webbuilder__grid">
+            <div className={isPreview ? "webbuilder__grid" : "webbuilder__grid webbuilder__grid--frame"}>
+              {renderFrame()}
               {items.map((item) => {
                 const start = clampNumber(item.colStart, 1, 24, 1);
                 const width = clampNumber(item.colWidth, 1, 25 - start, 4);
                 const isSelected = item.id === selectedItemId;
+                const itemEntry = entryFor(item.component);
                 return (
                   <div
                     key={item.id}
                     className={isSelected && !isPreview ? "webbuilder__item webbuilder__item--selected" : "webbuilder__item"}
                     style={{
-                      gridColumn: `${start} / span ${width}`,
-                      ...(isPreview ? {} : { gridRow: rowById[item.id] || 1 }),
+                      gridColumn: isPreview ? `${start} / span ${width}` : `${start + 1} / span ${width}`,
+                      ...(isPreview ? {} : { gridRow: (rowById[item.id] || 1) + 1 }),
                     }}
                     onClick={() => !isPreview && onSelectItem && onSelectItem(item.id)}
                   >
@@ -703,6 +741,12 @@ const WebBuilder = forwardRef(
                       </span>
                     ) : null}
                     {renderPlaced ? renderPlaced(item) : renderDefaultPlaced(item)}
+                    {!isPreview ? (
+                      <div className="webbuilder__item-info">
+                        {itemEntry ? itemEntry.label : item.component} • {chessLabel(item)} • lebar {width} kolom
+                        {isSelected ? " • terpilih" : ""}
+                      </div>
+                    ) : null}
                     {!isPreview && isSelected ? (
                       <span className="webbuilder__item-tools">
                         <Button
@@ -734,7 +778,7 @@ const WebBuilder = forwardRef(
               activeValue={activePanelTab}
               onChange={onPanelTabChange}
               size="sm"
-              activeButtonProps={{ bgColor: accentColor, textColor: "#111111" }}
+              activeButtonProps={{ bgColor: "#f97316", textColor: "#ffffff" }}
               {...tabProps}
             />
             {activePanelTab === "components" ? (
