@@ -1,0 +1,635 @@
+import React, { forwardRef, useEffect } from "react";
+import Badge from "../../atom/badge/Badge.jsx";
+import Button from "../../atom/button/Button.jsx";
+import Divider from "../../atom/divider/Divider.jsx";
+import Input from "../../atom/input/Input.jsx";
+import Slider from "../../atom/slider/Slider.jsx";
+import Text from "../../atom/text/Text.jsx";
+import Modal from "../modal/Modal.jsx";
+import TabNavigation from "../tabnavigation/TabNavigation.jsx";
+import "./WebBuilder.css";
+
+const MODE_TABS = [
+  { label: "Edit", value: "edit" },
+  { label: "Preview", value: "preview" },
+];
+
+const PANEL_TABS = [
+  { label: "Komponen", value: "components" },
+  { label: "Props", value: "props" },
+  { label: "Fungsi", value: "functions" },
+];
+
+const DEVICE_TABS = [
+  { label: "Desktop", value: "desktop" },
+  { label: "HP", value: "mobile" },
+];
+
+const COLUMN_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWX";
+
+const DEFAULT_REGISTRY = {
+  atoms: [
+    { value: "button", label: "Button", defaultCols: 4, minCols: 2, maxCols: 12 },
+    { value: "text", label: "Text", defaultCols: 12, minCols: 4, maxCols: 24 },
+    { value: "input", label: "Input", defaultCols: 8, minCols: 4, maxCols: 24 },
+    { value: "badge", label: "Badge", defaultCols: 4, minCols: 2, maxCols: 8 },
+    { value: "slider", label: "Slider", defaultCols: 8, minCols: 4, maxCols: 24 },
+    { value: "toggle", label: "Toggle", defaultCols: 4, minCols: 2, maxCols: 6 },
+    { value: "divider", label: "Divider", defaultCols: 24, minCols: 4, maxCols: 24 },
+    { value: "photoplace", label: "Photo Place", defaultCols: 8, minCols: 4, maxCols: 24 },
+  ],
+  molecules: [
+    { value: "searchbar", label: "Search Bar", defaultCols: 12, minCols: 6, maxCols: 24 },
+    { value: "formfield", label: "Form Field", defaultCols: 8, minCols: 4, maxCols: 24 },
+    { value: "novelpreview", label: "Novel Preview", defaultCols: 8, minCols: 4, maxCols: 24 },
+    { value: "productbar", label: "Bar Produk", defaultCols: 12, minCols: 6, maxCols: 24 },
+  ],
+  organisms: [
+    { value: "header", label: "Header", defaultCols: 24, minCols: 12, maxCols: 24 },
+    { value: "footer", label: "Footer", defaultCols: 24, minCols: 12, maxCols: 24 },
+    { value: "novelgrid", label: "Novel Grid", defaultCols: 24, minCols: 12, maxCols: 24 },
+    { value: "productlist", label: "Product List", defaultCols: 24, minCols: 12, maxCols: 24 },
+    { value: "commentsection", label: "Comment Section", defaultCols: 16, minCols: 8, maxCols: 24 },
+  ],
+};
+
+const DEFAULT_FUNCTIONS = [
+  { value: "search", label: "Search" },
+  { value: "submit-comment", label: "Submit Komentar" },
+  { value: "unlock-contact", label: "Unlock Kontak" },
+  { value: "navigate", label: "Navigasi Page" },
+  { value: "bookmark", label: "Bookmark" },
+  { value: "pagination", label: "Pagination" },
+];
+
+const clampNumber = (value, min, max, fallback) => {
+  const numeric = Number(value);
+  if (Number.isNaN(numeric)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, numeric));
+};
+
+const computeRows = (items) => {
+  const rowById = {};
+  const occupiedByRow = {};
+  let currentRow = 1;
+  let occupied = [];
+  items.forEach((item) => {
+    const start = clampNumber(item.colStart, 1, 24, 1);
+    const width = clampNumber(item.colWidth, 1, 25 - start, 4);
+    const end = start + width - 1;
+    const overlaps = occupied.some(([from, to]) => start <= to && end >= from);
+    if (overlaps) {
+      currentRow += 1;
+      occupied = [];
+    }
+    rowById[item.id] = currentRow;
+    occupied.push([start, end]);
+    occupiedByRow[currentRow] = occupied;
+  });
+  return { rowById, occupiedByRow, lastRow: items.length > 0 ? currentRow : 0 };
+};
+
+const WebBuilder = forwardRef(
+  (
+    {
+      pages = [],
+      activePageId = "",
+      onPageChange,
+      onAddPage,
+      onRequestDeletePage,
+      pendingDeletePageId = "",
+      onConfirmDeletePage,
+      onCancelDeletePage,
+      items = [],
+      onItemsChange,
+      selectedItemId = "",
+      onSelectItem,
+      armedComponent = "",
+      onArmComponent,
+      activePanelTab = "components",
+      onPanelTabChange,
+      mode = "edit",
+      onModeChange,
+      device = "desktop",
+      onDeviceChange,
+      registry = DEFAULT_REGISTRY,
+      functions = DEFAULT_FUNCTIONS,
+      renderPlaced,
+      disabled = false,
+      bgColor = "",
+      panelColor = "",
+      accentColor = "#facc15",
+      dangerColor = "#dc2626",
+      gap = 16,
+      buttonProps = {},
+      tabProps = {},
+      sliderProps = {},
+      inputProps = {},
+      textProps = {},
+      modalProps = {},
+      className = "",
+      style = {},
+      ...props
+    },
+    ref
+  ) => {
+    const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
+    const isPreview = mode === "preview";
+    const activePage = pages.find((page) => page.id === activePageId) || null;
+    const pendingPage = pages.find((page) => page.id === pendingDeletePageId) || null;
+    const selectedItem = items.find((item) => item.id === selectedItemId) || null;
+    const allEntries = [
+      ...(registry.atoms || []),
+      ...(registry.molecules || []),
+      ...(registry.organisms || []),
+    ];
+    const entryFor = (value) => allEntries.find((entry) => entry.value === value) || null;
+    const selectedEntry = selectedItem ? entryFor(selectedItem.component) : null;
+    const { rowById, occupiedByRow, lastRow } = computeRows(items);
+
+    const builderStyle = {
+      "--webbuilder-gap": `${clampedGap}px`,
+      "--webbuilder-accent-color": accentColor,
+      ...(bgColor ? { "--webbuilder-bg-color": bgColor } : {}),
+      ...(panelColor ? { "--webbuilder-panel-color": panelColor } : {}),
+      ...style,
+    };
+
+    const combinedClasses = [
+      "webbuilder",
+      isPreview ? "webbuilder--preview" : "webbuilder--edit",
+      isPreview && device === "mobile" ? "webbuilder--mobile" : "",
+      className,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const updateItem = (id, changes) => {
+      if (onItemsChange) {
+        onItemsChange(items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+      }
+    };
+
+    const updateItemProps = (id, changes) => {
+      const target = items.find((item) => item.id === id);
+      if (target) {
+        updateItem(id, { props: { ...(target.props || {}), ...changes } });
+      }
+    };
+
+    const deleteItem = (id) => {
+      if (onItemsChange) {
+        onItemsChange(items.filter((item) => item.id !== id));
+      }
+      if (selectedItemId === id && onSelectItem) {
+        onSelectItem("");
+      }
+    };
+
+    useEffect(() => {
+      const handleKey = (event) => {
+        if (isPreview && event.key === "Escape") {
+          if (onModeChange) {
+            onModeChange("edit");
+          }
+          return;
+        }
+        if (isPreview || disabled || !selectedItemId || event.key !== "Delete") {
+          return;
+        }
+        const target = event.target;
+        const tag = target && target.tagName ? target.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (target && target.isContentEditable)) {
+          return;
+        }
+        deleteItem(selectedItemId);
+      };
+      window.addEventListener("keydown", handleKey);
+      return () => window.removeEventListener("keydown", handleKey);
+    });
+
+    const handleCellClick = (row, col) => {
+      if (isPreview || disabled || !armedComponent || !onItemsChange) {
+        return;
+      }
+      const entry = entryFor(armedComponent);
+      if (!entry) {
+        return;
+      }
+      const width = clampNumber(entry.defaultCols, 1, 24, 4);
+      if (col + width - 1 > 24) {
+        return;
+      }
+      const newItem = {
+        id: `${armedComponent}-${Date.now()}`,
+        component: armedComponent,
+        colStart: col,
+        colWidth: width,
+        props: { bgColor: "", textColor: "", radius: 8, fontSize: 16 },
+        functionValue: "",
+      };
+      const insertAt = items.findIndex((item) => (rowById[item.id] || 1) > row);
+      const next = [...items];
+      if (insertAt === -1) {
+        next.push(newItem);
+      } else {
+        next.splice(insertAt, 0, newItem);
+      }
+      onItemsChange(next);
+      if (onSelectItem) {
+        onSelectItem(newItem.id);
+      }
+      if (onArmComponent) {
+        onArmComponent("");
+      }
+      if (onPanelTabChange) {
+        onPanelTabChange("props");
+      }
+    };
+
+    const chessLabel = (item) => {
+      const row = rowById[item.id] || 1;
+      const col = clampNumber(item.colStart, 1, 24, 1);
+      return `${row}${COLUMN_LETTERS[col - 1]}`;
+    };
+
+    const renderDefaultPlaced = (item) => {
+      const entry = entryFor(item.component);
+      return (
+        <div className="webbuilder__placed-default">
+          <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+            {entry ? entry.label : item.component}
+          </Text>
+        </div>
+      );
+    };
+
+    const renderCells = () => {
+      if (isPreview) {
+        return null;
+      }
+      const cells = [];
+      for (let row = 1; row <= lastRow + 1; row += 1) {
+        const occupied = occupiedByRow[row] || [];
+        for (let col = 1; col <= 24; col += 1) {
+          const taken = occupied.some(([from, to]) => col >= from && col <= to);
+          if (!taken) {
+            cells.push(
+              <button
+                key={`cell-${row}-${col}`}
+                type="button"
+                className={armedComponent ? "webbuilder__cell webbuilder__cell--armed" : "webbuilder__cell"}
+                style={{ gridColumn: `${col} / span 1`, gridRow: row }}
+                disabled={disabled || !armedComponent}
+                onClick={() => handleCellClick(row, col)}
+                aria-label={`Petak ${row}${COLUMN_LETTERS[col - 1]}`}
+              >
+                +
+              </button>
+            );
+          }
+        }
+      }
+      return cells;
+    };
+
+    const renderRegistryGroup = (title, entries) => (
+      <div className="webbuilder__group">
+        <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+          {title}
+        </Text>
+        {(entries || []).map((entry) => (
+          <Button
+            key={entry.value}
+            fullWidth
+            size="sm"
+            variant="secondary"
+            bgColor={armedComponent === entry.value ? accentColor : ""}
+            textColor={armedComponent === entry.value ? "#111111" : ""}
+            onClick={() => onArmComponent && onArmComponent(armedComponent === entry.value ? "" : entry.value)}
+            disabled={disabled}
+            {...buttonProps}
+          >
+            {entry.label}
+          </Button>
+        ))}
+      </div>
+    );
+
+    const renderPropsTab = () => {
+      if (!selectedItem) {
+        return (
+          <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+            Pilih komponen di canvas untuk mengatur props-nya.
+          </Text>
+        );
+      }
+      const itemProps = selectedItem.props || {};
+      const width = clampNumber(selectedItem.colWidth, 1, 24, 4);
+      const minCols = selectedEntry ? selectedEntry.minCols : 1;
+      const maxCols = selectedEntry ? selectedEntry.maxCols : 24;
+      return (
+        <div className="webbuilder__group">
+          <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+            {selectedEntry ? selectedEntry.label : selectedItem.component} • {chessLabel(selectedItem)}
+          </Text>
+          <div className="webbuilder__slider">
+            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+              Kolom Mulai
+            </Text>
+            <Slider
+              value={clampNumber(selectedItem.colStart, 1, 24, 1)}
+              min={1}
+              max={25 - width}
+              onChange={(event) => updateItem(selectedItem.id, { colStart: Number(event.target.value) })}
+              disabled={disabled}
+              {...sliderProps}
+            />
+          </div>
+          <div className="webbuilder__slider">
+            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+              Lebar Kolom
+            </Text>
+            <Slider
+              value={width}
+              min={minCols}
+              max={Math.min(maxCols, 25 - clampNumber(selectedItem.colStart, 1, 24, 1))}
+              onChange={(event) => updateItem(selectedItem.id, { colWidth: Number(event.target.value) })}
+              disabled={disabled}
+              {...sliderProps}
+            />
+          </div>
+          <Input
+            value={itemProps.bgColor || ""}
+            onChange={(event) => updateItemProps(selectedItem.id, { bgColor: event.target.value })}
+            placeholder="Warna background, contoh #facc15"
+            disabled={disabled}
+            fullWidth
+            {...inputProps}
+          />
+          <Input
+            value={itemProps.textColor || ""}
+            onChange={(event) => updateItemProps(selectedItem.id, { textColor: event.target.value })}
+            placeholder="Warna teks, contoh #111111"
+            disabled={disabled}
+            fullWidth
+            {...inputProps}
+          />
+          <div className="webbuilder__slider">
+            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+              Radius
+            </Text>
+            <Slider
+              value={clampNumber(itemProps.radius, 0, 48, 8)}
+              min={0}
+              max={48}
+              onChange={(event) => updateItemProps(selectedItem.id, { radius: Number(event.target.value) })}
+              disabled={disabled}
+              {...sliderProps}
+            />
+          </div>
+          <div className="webbuilder__slider">
+            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+              Ukuran Huruf
+            </Text>
+            <Slider
+              value={clampNumber(itemProps.fontSize, 10, 32, 16)}
+              min={10}
+              max={32}
+              onChange={(event) => updateItemProps(selectedItem.id, { fontSize: Number(event.target.value) })}
+              disabled={disabled}
+              {...sliderProps}
+            />
+          </div>
+          <Divider thickness={1} />
+          <Button
+            fullWidth
+            variant="danger"
+            bgColor={dangerColor}
+            onClick={() => deleteItem(selectedItem.id)}
+            disabled={disabled}
+            {...buttonProps}
+          >
+            Hapus Komponen
+          </Button>
+        </div>
+      );
+    };
+
+    const renderFunctionsTab = () => {
+      if (!selectedItem) {
+        return (
+          <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+            Pilih komponen di canvas untuk menempelkan fungsi.
+          </Text>
+        );
+      }
+      const attached = functions.find((fn) => fn.value === selectedItem.functionValue) || null;
+      return (
+        <div className="webbuilder__group">
+          <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+            {selectedEntry ? selectedEntry.label : selectedItem.component} • {chessLabel(selectedItem)}
+          </Text>
+          {attached ? (
+            <div className="webbuilder__function-row">
+              <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+                Fungsi: {attached.label}
+              </Text>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => updateItem(selectedItem.id, { functionValue: "" })}
+                disabled={disabled}
+                {...buttonProps}
+              >
+                Lepas
+              </Button>
+            </div>
+          ) : (
+            <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+              Belum ada fungsi yang melekat.
+            </Text>
+          )}
+          <Divider thickness={1} />
+          {functions.map((fn) => (
+            <Button
+              key={fn.value}
+              fullWidth
+              size="sm"
+              variant="secondary"
+              bgColor={selectedItem.functionValue === fn.value ? accentColor : ""}
+              textColor={selectedItem.functionValue === fn.value ? "#111111" : ""}
+              onClick={() => updateItem(selectedItem.id, { functionValue: fn.value })}
+              disabled={disabled}
+              {...buttonProps}
+            >
+              {fn.label}
+            </Button>
+          ))}
+        </div>
+      );
+    };
+
+    return (
+      <div ref={ref} className={combinedClasses} style={builderStyle} {...props}>
+        <div className="webbuilder__canvas-head">
+          <Text as="span" size="lg" bold textColor="#f9fafb" {...textProps}>
+            {activePage ? activePage.label : "Web Builder"}
+          </Text>
+          <div className="webbuilder__canvas-tools">
+            {isPreview ? (
+              <TabNavigation
+                tabs={DEVICE_TABS}
+                activeValue={device}
+                onChange={onDeviceChange}
+                size="sm"
+                activeButtonProps={{ bgColor: accentColor, textColor: "#111111" }}
+                {...tabProps}
+              />
+            ) : null}
+            <TabNavigation
+              tabs={MODE_TABS}
+              activeValue={mode}
+              onChange={onModeChange}
+              size="sm"
+              activeButtonProps={{ bgColor: accentColor, textColor: "#111111" }}
+              {...tabProps}
+            />
+          </div>
+        </div>
+        <div className="webbuilder__body">
+          <aside className="webbuilder__pages">
+            <Text as="span" size="sm" bold textColor="#f9fafb" {...textProps}>
+              Halaman
+            </Text>
+            <Button fullWidth onClick={onAddPage} disabled={disabled} {...buttonProps}>
+              + Buat Page Baru
+            </Button>
+            {pages.map((page) => (
+              <div key={page.id} className="webbuilder__page-row">
+                <Button
+                  fullWidth
+                  size="sm"
+                  variant="secondary"
+                  bgColor={page.id === activePageId ? accentColor : ""}
+                  textColor={page.id === activePageId ? "#111111" : ""}
+                  onClick={() => onPageChange && onPageChange(page.id)}
+                  disabled={disabled}
+                  {...buttonProps}
+                >
+                  {page.label}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  bgColor={dangerColor}
+                  onClick={() => onRequestDeletePage && onRequestDeletePage(page.id)}
+                  disabled={disabled}
+                  {...buttonProps}
+                >
+                  Hapus
+                </Button>
+              </div>
+            ))}
+          </aside>
+          <section className="webbuilder__canvas">
+            <div className="webbuilder__grid">
+              {items.map((item) => {
+                const start = clampNumber(item.colStart, 1, 24, 1);
+                const width = clampNumber(item.colWidth, 1, 25 - start, 4);
+                const isSelected = item.id === selectedItemId;
+                return (
+                  <div
+                    key={item.id}
+                    className={isSelected && !isPreview ? "webbuilder__item webbuilder__item--selected" : "webbuilder__item"}
+                    style={{
+                      gridColumn: `${start} / span ${width}`,
+                      ...(isPreview ? {} : { gridRow: rowById[item.id] || 1 }),
+                    }}
+                    onClick={() => !isPreview && onSelectItem && onSelectItem(item.id)}
+                  >
+                    {!isPreview ? (
+                      <span className="webbuilder__chess">
+                        <Badge text={chessLabel(item)} size="sm" bgColor={accentColor} textColor="#111111" bold />
+                      </span>
+                    ) : null}
+                    {renderPlaced ? renderPlaced(item) : renderDefaultPlaced(item)}
+                    {!isPreview && isSelected ? (
+                      <span className="webbuilder__item-tools">
+                        <Button
+                          size="sm"
+                          shape="circle"
+                          variant="danger"
+                          bgColor={dangerColor}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            deleteItem(item.id);
+                          }}
+                          disabled={disabled}
+                          aria-label="Hapus komponen"
+                          {...buttonProps}
+                        >
+                          ×
+                        </Button>
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })}
+              {renderCells()}
+            </div>
+          </section>
+          <aside className="webbuilder__panel">
+            <TabNavigation
+              tabs={PANEL_TABS}
+              activeValue={activePanelTab}
+              onChange={onPanelTabChange}
+              size="sm"
+              activeButtonProps={{ bgColor: accentColor, textColor: "#111111" }}
+              {...tabProps}
+            />
+            {activePanelTab === "components" ? (
+              <div className="webbuilder__group">
+                {renderRegistryGroup("Atom", registry.atoms)}
+                {renderRegistryGroup("Molekul", registry.molecules)}
+                {renderRegistryGroup("Organisme", registry.organisms)}
+                <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+                  {armedComponent
+                    ? "Komponen terpilih. Klik petak (+) di canvas untuk menempel."
+                    : "Pilih komponen, lalu klik petak (+) di canvas."}
+                </Text>
+              </div>
+            ) : null}
+            {activePanelTab === "props" ? renderPropsTab() : null}
+            {activePanelTab === "functions" ? renderFunctionsTab() : null}
+          </aside>
+        </div>
+        <Modal
+          isOpen={Boolean(pendingPage)}
+          onClose={onCancelDeletePage}
+          title="Hapus Page"
+          titleProps={{ textColor: "#f9fafb" }}
+          {...modalProps}
+        >
+          <Text as="span" size="sm" textColor="#f9fafb" {...textProps}>
+            Hapus page {pendingPage ? pendingPage.label : ""}? Semua susunan komponen di dalamnya hilang.
+          </Text>
+          <div className="webbuilder__modal-actions">
+            <Button variant="secondary" onClick={onCancelDeletePage} disabled={disabled} {...buttonProps}>
+              Batal
+            </Button>
+            <Button variant="danger" bgColor={dangerColor} onClick={onConfirmDeletePage} disabled={disabled} {...buttonProps}>
+              Hapus Page
+            </Button>
+          </div>
+        </Modal>
+      </div>
+    );
+  }
+);
+
+WebBuilder.displayName = "WebBuilder";
+
+export default WebBuilder;
