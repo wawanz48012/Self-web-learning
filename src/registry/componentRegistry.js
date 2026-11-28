@@ -186,17 +186,138 @@ export const COMPONENT_REGISTRY = {
     },
   ],
   molecules: [
-    { value: "searchbar", label: "Search Bar", defaultCols: 12, minCols: 6, maxCols: 24, props: [] },
-    { value: "formfield", label: "Form Field", defaultCols: 8, minCols: 4, maxCols: 24, props: [] },
-    { value: "novelpreview", label: "Novel Preview", defaultCols: 8, minCols: 4, maxCols: 24, props: [] },
-    { value: "productbar", label: "Bar Produk", defaultCols: 12, minCols: 6, maxCols: 24, props: [] },
+    {
+      value: "searchbar",
+      label: "Search Bar",
+      defaultCols: 12,
+      minCols: 6,
+      maxCols: 24,
+      props: [
+        colorProp("inputProps.bgColor", "Warna Background Input"),
+        colorProp("inputProps.textColor", "Warna Teks Input"),
+        colorProp("inputProps.borderColor", "Warna Border Input"),
+        sliderProp("inputProps.radius", "Radius Input", 0, 24, 8),
+        colorProp("buttonProps.bgColor", "Warna Tombol"),
+        colorProp("buttonProps.textColor", "Warna Teks Tombol"),
+        sliderProp("gap", "Jarak", 0, 24, 8),
+      ],
+    },
+    {
+      value: "formfield",
+      label: "Form Field",
+      defaultCols: 8,
+      minCols: 4,
+      maxCols: 24,
+      props: [
+        colorProp("labelProps.textColor", "Warna Label"),
+        colorProp("inputProps.bgColor", "Warna Background Input"),
+        colorProp("inputProps.textColor", "Warna Teks Input"),
+        colorProp("inputProps.borderColor", "Warna Border Input"),
+        sliderProp("inputProps.radius", "Radius Input", 0, 24, 8),
+        sliderProp("gap", "Jarak", 0, 24, 6),
+      ],
+    },
+    {
+      value: "novelpreview",
+      label: "Novel Preview",
+      defaultCols: 8,
+      minCols: 4,
+      maxCols: 24,
+      props: [
+        choiceProp("layout", "Tata Letak", ["card", "row"], "card"),
+        sliderProp("photoProps.radius", "Radius Cover", 0, 24, 8),
+        colorProp("titleProps.textColor", "Warna Judul"),
+        colorProp("infoProps.textColor", "Warna Info Chapter"),
+        colorProp("badgeProps.bgColor", "Warna Badge"),
+        sliderProp("gap", "Jarak", 0, 24, 8),
+      ],
+    },
+    {
+      value: "productbar",
+      label: "Bar Produk",
+      defaultCols: 12,
+      minCols: 6,
+      maxCols: 24,
+      props: [
+        sliderProp("photoProps.radius", "Radius Foto", 0, 24, 8),
+        colorProp("titleProps.textColor", "Warna Nama Produk"),
+        colorProp("specProps.textColor", "Warna Spesifikasi"),
+        colorProp("priceProps.textColor", "Warna Harga"),
+        colorProp("badgeProps.bgColor", "Warna Badge"),
+        sliderProp("gap", "Jarak", 0, 32, 12),
+      ],
+    },
   ],
   organisms: [
-    { value: "header", label: "Header", defaultCols: 24, minCols: 12, maxCols: 24, props: [] },
-    { value: "footer", label: "Footer", defaultCols: 24, minCols: 12, maxCols: 24, props: [] },
-    { value: "novelgrid", label: "Novel Grid", defaultCols: 24, minCols: 12, maxCols: 24, props: [] },
-    { value: "productlist", label: "Product List", defaultCols: 24, minCols: 12, maxCols: 24, props: [] },
-    { value: "commentsection", label: "Comment Section", defaultCols: 16, minCols: 8, maxCols: 24, props: [] },
+    {
+      value: "header",
+      label: "Header",
+      defaultCols: 24,
+      minCols: 12,
+      maxCols: 24,
+      props: [
+        colorProp("bgColor", "Warna Background"),
+        colorProp("firstColor", "Warna Judul 1"),
+        colorProp("secondColor", "Warna Judul 2"),
+        toggleProp("showDivider", "Tampilkan Divider", true),
+        colorProp("dividerProps.color", "Warna Divider"),
+        sliderProp("dividerProps.thickness", "Ketebalan Divider", 1, 8, 2),
+        sliderProp("gap", "Jarak", 0, 32, 16),
+      ],
+    },
+    {
+      value: "footer",
+      label: "Footer",
+      defaultCols: 24,
+      minCols: 12,
+      maxCols: 24,
+      props: [
+        colorProp("bgColor", "Warna Background"),
+        colorProp("firstColor", "Warna Judul 1"),
+        colorProp("secondColor", "Warna Judul 2"),
+        colorProp("descriptionProps.textColor", "Warna Deskripsi"),
+        colorProp("copyrightProps.textColor", "Warna Copyright"),
+        toggleProp("showDivider", "Tampilkan Divider", true),
+        colorProp("dividerProps.color", "Warna Divider"),
+        sliderProp("gap", "Jarak", 0, 32, 16),
+      ],
+    },
+    {
+      value: "novelgrid",
+      label: "Novel Grid",
+      defaultCols: 24,
+      minCols: 12,
+      maxCols: 24,
+      props: [
+        sliderProp("columns", "Jumlah Kolom", 1, 6, 3),
+        colorProp("titleProps.textColor", "Warna Judul"),
+        sliderProp("gap", "Jarak", 0, 32, 16),
+      ],
+    },
+    {
+      value: "productlist",
+      label: "Product List",
+      defaultCols: 24,
+      minCols: 12,
+      maxCols: 24,
+      props: [
+        colorProp("titleProps.textColor", "Warna Judul"),
+        sliderProp("gap", "Jarak", 0, 32, 12),
+      ],
+    },
+    {
+      value: "commentsection",
+      label: "Comment Section",
+      defaultCols: 16,
+      minCols: 8,
+      maxCols: 24,
+      props: [
+        colorProp("titleProps.textColor", "Warna Judul"),
+        colorProp("countProps.textColor", "Warna Jumlah Komentar"),
+        colorProp("dividerProps.color", "Warna Divider"),
+        sliderProp("gap", "Jarak", 0, 32, 16),
+      ],
+    },
   ],
 };
 
@@ -216,5 +337,24 @@ export const defaultPropsFor = (entry) => {
   (entry && entry.props ? entry.props : []).forEach((prop) => {
     result[prop.key] = prop.default;
   });
+  return result;
+};
+
+export const expandProps = (flatProps) => {
+  const result = {};
+  for (const [key, value] of Object.entries(flatProps || {})) {
+    if (value === "" || value === undefined || value === null) {
+      continue;
+    }
+    const parts = key.split(".");
+    let target = result;
+    for (let index = 0; index < parts.length - 1; index += 1) {
+      if (!target[parts[index]]) {
+        target[parts[index]] = {};
+      }
+      target = target[parts[index]];
+    }
+    target[parts[parts.length - 1]] = value;
+  }
   return result;
 };
