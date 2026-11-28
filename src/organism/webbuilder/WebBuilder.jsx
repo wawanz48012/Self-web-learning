@@ -40,6 +40,7 @@ const COLOR_FAMILIES = [
   { label: "Biru", color: "#2563eb", shades: ["#93c5fd", "#38bdf8", "#2563eb", "#14b8a6", "#1e3a8a"] },
   { label: "Ungu", color: "#8b5cf6", shades: ["#ddd6fe", "#a78bfa", "#8b5cf6", "#7c3aed", "#4c1d95"] },
   { label: "Pink", color: "#ff1493", shades: ["#fbcfe8", "#f472b6", "#ff1493", "#db2777", "#9d174d"] },
+  { label: "Neon", color: "#ff2ea6", shades: ["#ffb25e", "#22d3ee", "#ff2ea6", "#a3e635", "#faff00", "#c084fc"] },
   { label: "Netral", color: "#4b5563", shades: ["#ffffff", "#d1d5db", "#9ca3af", "#4b5563", "#26262f", "#111111"] },
 ];
 

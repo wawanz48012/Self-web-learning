@@ -45,7 +45,16 @@
   box-sizing: border-box;
 }
 
-.webbuilder__swatch--selected {
+.webbuilder__swatch:hover {
+  background-color: color-mix(in srgb, var(--button-bg-color, #2563eb) calc(var(--button-bg-alpha, 1) * 100%), transparent);
+}
+
+.webbuilder__swatch:focus {
+  box-shadow: none;
+}
+
+.webbuilder__swatch--selected,
+.webbuilder__swatch--selected:focus {
   box-shadow: 0 0 0 2px #111118, 0 0 0 4px var(--webbuilder-accent-color, #f97316);
 }
 
