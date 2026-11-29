@@ -64,14 +64,20 @@ const BuilderCanvas = ({
   };
 
   const renderCells = () => {
-    if (isPreview) {
+    if (isPreview || !armedComponent) {
       return null;
     }
+    const armedEntry = entryFor(armedComponent);
+    if (!armedEntry) {
+      return null;
+    }
+    const armedWidth = clampNumber(armedEntry.defaultCols, 1, 24, 4);
     const cells = [];
     for (let row = 1; row <= lastRow + 1; row += 1) {
       const occupied = occupiedByRow[row] || [];
       for (let col = 1; col <= 24; col += 1) {
-        const taken = occupied.some(([from, to]) => col >= from && col <= to);
+        const end = col + armedWidth - 1;
+        const taken = end > 24 || occupied.some(([from, to]) => col <= to && end >= from);
         if (!taken) {
           cells.push(
             <button

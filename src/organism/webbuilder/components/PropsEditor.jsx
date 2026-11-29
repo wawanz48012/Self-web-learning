@@ -23,6 +23,8 @@ const COLOR_FAMILIES = [
 const PropsEditor = ({
   selectedItem,
   selectedEntry,
+  items = [],
+  rowById = {},
   chessLabel,
   updateItem,
   updateItemProps,
@@ -48,6 +50,38 @@ const PropsEditor = ({
   const width = clampNumber(selectedItem.colWidth, 1, 24, 4);
   const minCols = selectedEntry ? selectedEntry.minCols : 1;
   const maxCols = selectedEntry ? selectedEntry.maxCols : 24;
+  const start = clampNumber(selectedItem.colStart, 1, 24, 1);
+  const end = start + width - 1;
+  const selectedRow = rowById[selectedItem.id] || 1;
+  const neighbors = items
+    .filter((item) => item.id !== selectedItem.id && (rowById[item.id] || 1) === selectedRow)
+    .map((item) => {
+      const neighborStart = clampNumber(item.colStart, 1, 24, 1);
+      const neighborWidth = clampNumber(item.colWidth, 1, 25 - neighborStart, 4);
+      return [neighborStart, neighborStart + neighborWidth - 1];
+    });
+  const hasOverlap = neighbors.some(([from, to]) => start <= to && end >= from);
+  let minStart = 1;
+  let maxStart = 25 - width;
+  let maxWidth = Math.min(maxCols, 25 - start);
+  if (!hasOverlap) {
+    neighbors.forEach(([from, to]) => {
+      if (to < start) {
+        minStart = Math.max(minStart, to + 1);
+      }
+      if (from > end) {
+        maxStart = Math.min(maxStart, from - width);
+        maxWidth = Math.min(maxWidth, from - start);
+      }
+    });
+  }
+  if (minStart > maxStart) {
+    minStart = 1;
+    maxStart = 25 - width;
+  }
+  if (maxWidth < minCols) {
+    maxWidth = minCols;
+  }
   return (
     <div className="webbuilder__group">
       <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
@@ -58,9 +92,9 @@ const PropsEditor = ({
           Kolom Mulai
         </Text>
         <Slider
-          value={clampNumber(selectedItem.colStart, 1, 24, 1)}
-          min={1}
-          max={25 - width}
+          value={start}
+          min={minStart}
+          max={maxStart}
           onChange={(event) => updateItem(selectedItem.id, { colStart: Number(event.target.value) })}
           disabled={disabled}
           {...panelSliderProps}
@@ -73,7 +107,7 @@ const PropsEditor = ({
         <Slider
           value={width}
           min={minCols}
-          max={Math.min(maxCols, 25 - clampNumber(selectedItem.colStart, 1, 24, 1))}
+          max={maxWidth}
           onChange={(event) => updateItem(selectedItem.id, { colWidth: Number(event.target.value) })}
           disabled={disabled}
           {...panelSliderProps}

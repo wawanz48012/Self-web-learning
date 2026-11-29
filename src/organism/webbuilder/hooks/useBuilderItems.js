@@ -12,14 +12,51 @@ const useBuilderItems = ({
   onPanelTabChange,
   entryFor,
   rowById,
+  occupiedByRow,
   isPreview,
   disabled,
   onModeChange,
 }) => {
+  const intervalOf = (item) => {
+    const start = clampNumber(item.colStart, 1, 24, 1);
+    const width = clampNumber(item.colWidth, 1, 25 - start, 4);
+    return [start, start + width - 1];
+  };
+
+  const overlapsRow = (row, start, end, excludeId) =>
+    items.some((item) => {
+      if (item.id === excludeId || (rowById[item.id] || 1) !== row) {
+        return false;
+      }
+      const [from, to] = intervalOf(item);
+      return start <= to && end >= from;
+    });
+
   const updateItem = (id, changes) => {
-    if (onItemsChange) {
-      onItemsChange(items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+    if (!onItemsChange) {
+      return;
     }
+    if (changes && (changes.colStart !== undefined || changes.colWidth !== undefined)) {
+      const target = items.find((item) => item.id === id);
+      if (target) {
+        const start = clampNumber(
+          changes.colStart !== undefined ? changes.colStart : target.colStart,
+          1,
+          24,
+          1
+        );
+        const width = clampNumber(
+          changes.colWidth !== undefined ? changes.colWidth : target.colWidth,
+          1,
+          25 - start,
+          4
+        );
+        if (overlapsRow(rowById[id] || 1, start, start + width - 1, id)) {
+          return;
+        }
+      }
+    }
+    onItemsChange(items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
   };
 
   const updateItemProps = (id, changes) => {
@@ -70,6 +107,13 @@ const useBuilderItems = ({
     }
     const width = clampNumber(entry.defaultCols, 1, 24, 4);
     if (col + width - 1 > 24) {
+      return;
+    }
+    const occupied = (occupiedByRow && occupiedByRow[row]) || [];
+    if (occupied.some(([from, to]) => col <= to && col + width - 1 >= from)) {
+      return;
+    }
+    if (overlapsRow(row, col, col + width - 1, "")) {
       return;
     }
     const newItem = {

@@ -157,8 +157,8 @@
 }
 
 .webbuilder--edit .webbuilder__grid {
-  background-image: linear-gradient(to right, color-mix(in srgb, var(--webbuilder-text-color) 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--webbuilder-text-color) 6%, transparent) 1px, transparent 1px);
-  background-size: calc(100% / 24) 52px;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--webbuilder-text-color) 20%, transparent) 1px, transparent 1.5px);
+  background-size: calc(100% / 72) calc(52px / 3);
 }
 
 .webbuilder__grid--frame {
@@ -166,7 +166,7 @@
 }
 
 .webbuilder--edit .webbuilder__grid--frame {
-  background-size: calc((100% - 52px) / 24) 52px;
+  background-size: calc((100% - 52px) / 72) calc(52px / 3);
   background-position: 40px 12px;
 }
 
@@ -182,7 +182,7 @@
 
 .webbuilder__cell {
   min-height: 44px;
-  border: 1px dashed var(--webbuilder-border-color);
+  border: 1px dashed color-mix(in srgb, var(--webbuilder-border-color) 55%, transparent);
   border-radius: 6px;
   background-color: transparent;
   color: var(--webbuilder-muted-color);

@@ -116,6 +116,7 @@ const WebBuilder = forwardRef(
       onPanelTabChange,
       entryFor,
       rowById,
+      occupiedByRow,
       isPreview,
       disabled,
       onModeChange,
@@ -243,6 +244,8 @@ const WebBuilder = forwardRef(
             propsEditorProps={{
               selectedItem,
               selectedEntry,
+              items,
+              rowById,
               chessLabel,
               updateItem,
               updateItemProps,
