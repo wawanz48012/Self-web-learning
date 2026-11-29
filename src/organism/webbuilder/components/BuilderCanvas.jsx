@@ -21,7 +21,12 @@ const BuilderCanvas = ({
   base,
   textProps,
   buttonProps,
+  maxRows = 0,
+  gridClassName = "",
+  gridStyle = {},
+  onActivate,
 }) => {
+  const rowLimit = maxRows > 0 ? maxRows : lastRow + 1;
   const renderDefaultPlaced = (item) => {
     const entry = entryFor(item.component);
     return (
@@ -49,7 +54,7 @@ const BuilderCanvas = ({
         </span>
       );
     }
-    for (let row = 1; row <= lastRow + 1; row += 1) {
+    for (let row = 1; row <= rowLimit; row += 1) {
       frame.push(
         <span
           key={`number-${row}`}
@@ -73,7 +78,7 @@ const BuilderCanvas = ({
     }
     const armedWidth = clampNumber(armedEntry.defaultCols, 1, 24, 4);
     const cells = [];
-    for (let row = 1; row <= lastRow + 1; row += 1) {
+    for (let row = 1; row <= rowLimit; row += 1) {
       const occupied = occupiedByRow[row] || [];
       for (let col = 1; col <= 24; col += 1) {
         const end = col + armedWidth - 1;
@@ -99,8 +104,11 @@ const BuilderCanvas = ({
   };
 
   return (
-    <section className="webbuilder__canvas">
-      <div className={isPreview ? "webbuilder__grid" : "webbuilder__grid webbuilder__grid--frame"}>
+    <section className="webbuilder__canvas" onClick={onActivate}>
+      <div
+        className={`${isPreview ? "webbuilder__grid" : "webbuilder__grid webbuilder__grid--frame"} ${gridClassName}`.trim()}
+        style={gridStyle}
+      >
         {renderFrame()}
         {items.map((item) => {
           const start = clampNumber(item.colStart, 1, 24, 1);

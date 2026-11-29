@@ -262,4 +262,5 @@ const PropsEditor = ({
   );
 };
 
+export { COLOR_FAMILIES };
 export default PropsEditor;

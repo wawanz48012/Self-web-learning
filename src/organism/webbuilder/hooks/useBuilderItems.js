@@ -16,6 +16,7 @@ const useBuilderItems = ({
   isPreview,
   disabled,
   onModeChange,
+  maxRows = 0,
 }) => {
   const intervalOf = (item) => {
     const start = clampNumber(item.colStart, 1, 24, 1);
@@ -107,6 +108,9 @@ const useBuilderItems = ({
     }
     const width = clampNumber(entry.defaultCols, 1, 24, 4);
     if (col + width - 1 > 24) {
+      return;
+    }
+    if (maxRows > 0 && row > maxRows) {
       return;
     }
     const occupied = (occupiedByRow && occupiedByRow[row]) || [];
