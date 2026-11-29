@@ -1,4 +1,5 @@
 import React, { forwardRef } from "react";
+import Spinner from "../spinner/Spinner.jsx";
 import "./Button.css";
 
 const Button = forwardRef(
@@ -65,12 +66,7 @@ const Button = forwardRef(
         aria-busy={isLoading}
         {...props}
       >
-        {isLoading && (
-          <svg className="button__spinner" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" opacity="0.25" />
-            <path fill="currentColor" opacity="0.75" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-          </svg>
-        )}
+        {isLoading && <Spinner size="sm" />}
         {!isLoading && iconSvg && (
           <img className="button__icon-img" src={iconSvg} alt={iconAlt} />
         )}

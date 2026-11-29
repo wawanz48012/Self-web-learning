@@ -1,0 +1,25 @@
+.spinner {
+  width: var(--spinner-diameter, 1.5rem);
+  height: var(--spinner-diameter, 1.5rem);
+  color: var(--spinner-color, currentColor);
+  animation: spinner-spin var(--spinner-duration, 1000ms) linear infinite;
+  flex-shrink: 0;
+}
+
+.spinner--sm {
+  --spinner-diameter: 1rem;
+}
+
+.spinner--md {
+  --spinner-diameter: 1.5rem;
+}
+
+.spinner--lg {
+  --spinner-diameter: 2rem;
+}
+
+@keyframes spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

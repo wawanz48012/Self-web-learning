@@ -134,15 +134,3 @@
   height: 1.5rem;
   max-width: 8rem;
 }
-
-.button__spinner {
-  width: 1rem;
-  height: 1rem;
-  animation: button-spin 1s linear infinite;
-}
-
-@keyframes button-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}

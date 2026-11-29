@@ -1,7 +1,8 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useEffect, useState } from "react";
 import PortalBox from "../../molecule/portalbox/PortalBox.jsx";
 import Text from "../../atom/text/Text.jsx";
 import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
+import Spinner from "../../atom/spinner/Spinner.jsx";
 import { CYRA_AVATAR_DATA_URI } from "./cyraAvatar.js";
 import "./PortalTemplate.css";
 
@@ -57,6 +58,12 @@ const PortalTemplate = forwardRef(
       firstColor = "#e40883",
       secondColor = "#ffffff",
       subtitle = "Muse AI agent from Meta with persona named Cyra",
+      showBackendWake = true,
+      backendPingUrl = "",
+      backendWakeText = "Sedang membangunkan backend, mohon bersabar. Sebagian fungsi mungkin belum dapat diaktifkan",
+      backendWakeDelayMs = 800,
+      backendWakeTimeoutMs = 60000,
+      backendWakeSimulatedMs = 5000,
       copyrightText = "© 2026 Wawan Wijanarko — Portal Developer",
       bgColor = "",
       motifColor = "",
@@ -65,6 +72,8 @@ const PortalTemplate = forwardRef(
       avatarProps = {},
       titleProps = {},
       subtitleProps = {},
+      backendWakeProps = {},
+      backendWakeTextProps = {},
       boxProps = {},
       copyrightProps = {},
       className = "",
@@ -74,6 +83,51 @@ const PortalTemplate = forwardRef(
     ref
   ) => {
     const clampedGap = Math.min(64, Math.max(0, Number(gap) || 0));
+    const clampedWakeDelay = Math.min(10000, Math.max(0, Number(backendWakeDelayMs) || 0));
+    const clampedWakeTimeout = Math.min(120000, Math.max(1000, Number(backendWakeTimeoutMs) || 60000));
+    const clampedWakeSimulated = Math.min(120000, Math.max(0, Number(backendWakeSimulatedMs) || 0));
+
+    const [backendWakeVisible, setBackendWakeVisible] = useState(false);
+
+    useEffect(() => {
+      if (!showBackendWake) {
+        return undefined;
+      }
+      let cancelled = false;
+      const controller = new AbortController();
+      const showTimer = setTimeout(() => {
+        if (!cancelled) {
+          setBackendWakeVisible(true);
+        }
+      }, clampedWakeDelay);
+      const hideWake = () => {
+        clearTimeout(showTimer);
+        if (!cancelled) {
+          setBackendWakeVisible(false);
+        }
+      };
+      let hideTimer = null;
+      let timeoutTimer = null;
+      if (backendPingUrl) {
+        timeoutTimer = setTimeout(() => controller.abort(), clampedWakeTimeout);
+        fetch(backendPingUrl, { signal: controller.signal })
+          .then(() => hideWake())
+          .catch(() => hideWake());
+      } else {
+        hideTimer = setTimeout(hideWake, clampedWakeDelay + clampedWakeSimulated);
+      }
+      return () => {
+        cancelled = true;
+        clearTimeout(showTimer);
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+        }
+        if (timeoutTimer) {
+          clearTimeout(timeoutTimer);
+        }
+        controller.abort();
+      };
+    }, [showBackendWake, backendPingUrl, clampedWakeDelay, clampedWakeTimeout, clampedWakeSimulated]);
 
     const pageStyle = {
       "--portal-gap": `${clampedGap}px`,
@@ -106,6 +160,12 @@ const PortalTemplate = forwardRef(
             ) : null}
           </div>
         </header>
+        {backendWakeVisible ? (
+          <div className="portal__backend-wake" role="status" aria-live="polite" {...backendWakeProps}>
+            <Spinner size="lg" color="#e40883" />
+            <Text as="p" size="sm" content={backendWakeText} textColor="#9ca3af" {...backendWakeTextProps} />
+          </div>
+        ) : null}
         <div className="portal__grid">
           {boxes.map((box) => (
             <PortalBox
