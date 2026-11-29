@@ -25,6 +25,28 @@ const choiceProp = (key, label, options, defaultValue) => ({
   default: defaultValue,
 });
 
+const textProp = (key, label, defaultValue = "") => ({
+  key,
+  label,
+  type: "text",
+  default: defaultValue,
+});
+
+const objectProp = (key, label, fields) => ({
+  key,
+  label,
+  type: "object",
+  fields,
+});
+
+const arrayProp = (key, label, itemFields, defaultValue = []) => ({
+  key,
+  label,
+  type: "array",
+  itemFields,
+  default: defaultValue,
+});
+
 export const COMPONENT_REGISTRY = {
   atoms: [
     {
@@ -182,6 +204,29 @@ export const COMPONENT_REGISTRY = {
         colorProp("textColor", "Warna Teks"),
         sliderProp("size", "Ukuran Lingkaran", 12, 28, 18),
         choiceProp("layout", "Susunan", ["vertical", "horizontal"], "vertical"),
+        arrayProp(
+          "options",
+          "Pilihan",
+          [textProp("value", "Nilai"), textProp("label", "Label")],
+          [
+            { value: "pilihan-1", label: "Pilihan 1" },
+            { value: "pilihan-2", label: "Pilihan 2" },
+          ]
+        ),
+      ],
+    },
+    {
+      value: "box",
+      label: "Box",
+      defaultCols: 12,
+      minCols: 4,
+      maxCols: 24,
+      props: [
+        colorProp("bgColor", "Warna Background"),
+        sliderProp("radius", "Radius", 0, 24, 8),
+        sliderProp("bgTransparency", "Transparansi Background", 0, 100, 0),
+        sliderProp("padding", "Padding", 0, 32, 8),
+        sliderProp("gap", "Jarak", 0, 32, 8),
       ],
     },
   ],
@@ -193,12 +238,16 @@ export const COMPONENT_REGISTRY = {
       minCols: 6,
       maxCols: 24,
       props: [
-        colorProp("inputProps.bgColor", "Warna Background Input"),
-        colorProp("inputProps.textColor", "Warna Teks Input"),
-        colorProp("inputProps.borderColor", "Warna Border Input"),
-        sliderProp("inputProps.radius", "Radius Input", 0, 24, 8),
-        colorProp("buttonProps.bgColor", "Warna Tombol"),
-        colorProp("buttonProps.textColor", "Warna Teks Tombol"),
+        objectProp("inputProps", "Input", [
+          colorProp("bgColor", "Warna Background"),
+          colorProp("textColor", "Warna Teks"),
+          colorProp("borderColor", "Warna Border"),
+          sliderProp("radius", "Radius", 0, 24, 8),
+        ]),
+        objectProp("buttonProps", "Tombol", [
+          colorProp("bgColor", "Warna Background"),
+          colorProp("textColor", "Warna Teks"),
+        ]),
         sliderProp("gap", "Jarak", 0, 24, 8),
       ],
     },
@@ -209,11 +258,13 @@ export const COMPONENT_REGISTRY = {
       minCols: 4,
       maxCols: 24,
       props: [
-        colorProp("labelProps.textColor", "Warna Label"),
-        colorProp("inputProps.bgColor", "Warna Background Input"),
-        colorProp("inputProps.textColor", "Warna Teks Input"),
-        colorProp("inputProps.borderColor", "Warna Border Input"),
-        sliderProp("inputProps.radius", "Radius Input", 0, 24, 8),
+        objectProp("labelProps", "Label", [colorProp("textColor", "Warna Teks")]),
+        objectProp("inputProps", "Input", [
+          colorProp("bgColor", "Warna Background"),
+          colorProp("textColor", "Warna Teks"),
+          colorProp("borderColor", "Warna Border"),
+          sliderProp("radius", "Radius", 0, 24, 8),
+        ]),
         sliderProp("gap", "Jarak", 0, 24, 6),
       ],
     },
@@ -225,10 +276,10 @@ export const COMPONENT_REGISTRY = {
       maxCols: 24,
       props: [
         choiceProp("layout", "Tata Letak", ["card", "row"], "card"),
-        sliderProp("photoProps.radius", "Radius Cover", 0, 24, 8),
-        colorProp("titleProps.textColor", "Warna Judul"),
-        colorProp("infoProps.textColor", "Warna Info Chapter"),
-        colorProp("badgeProps.bgColor", "Warna Badge"),
+        objectProp("photoProps", "Cover", [sliderProp("radius", "Radius", 0, 24, 8)]),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
+        objectProp("infoProps", "Info Chapter", [colorProp("textColor", "Warna Teks")]),
+        objectProp("badgeProps", "Badge", [colorProp("bgColor", "Warna Background")]),
         sliderProp("gap", "Jarak", 0, 24, 8),
       ],
     },
@@ -239,11 +290,11 @@ export const COMPONENT_REGISTRY = {
       minCols: 6,
       maxCols: 24,
       props: [
-        sliderProp("photoProps.radius", "Radius Foto", 0, 24, 8),
-        colorProp("titleProps.textColor", "Warna Nama Produk"),
-        colorProp("specProps.textColor", "Warna Spesifikasi"),
-        colorProp("priceProps.textColor", "Warna Harga"),
-        colorProp("badgeProps.bgColor", "Warna Badge"),
+        objectProp("photoProps", "Foto", [sliderProp("radius", "Radius", 0, 24, 8)]),
+        objectProp("titleProps", "Nama Produk", [colorProp("textColor", "Warna Teks")]),
+        objectProp("specProps", "Spesifikasi", [colorProp("textColor", "Warna Teks")]),
+        objectProp("priceProps", "Harga", [colorProp("textColor", "Warna Teks")]),
+        objectProp("badgeProps", "Badge", [colorProp("bgColor", "Warna Background")]),
         sliderProp("gap", "Jarak", 0, 32, 12),
       ],
     },
@@ -260,8 +311,10 @@ export const COMPONENT_REGISTRY = {
         colorProp("firstColor", "Warna Judul 1"),
         colorProp("secondColor", "Warna Judul 2"),
         toggleProp("showDivider", "Tampilkan Divider", true),
-        colorProp("dividerProps.color", "Warna Divider"),
-        sliderProp("dividerProps.thickness", "Ketebalan Divider", 1, 8, 2),
+        objectProp("dividerProps", "Divider", [
+          colorProp("color", "Warna Garis"),
+          sliderProp("thickness", "Ketebalan", 1, 8, 2),
+        ]),
         sliderProp("gap", "Jarak", 0, 32, 16),
       ],
     },
@@ -275,10 +328,10 @@ export const COMPONENT_REGISTRY = {
         colorProp("bgColor", "Warna Background"),
         colorProp("firstColor", "Warna Judul 1"),
         colorProp("secondColor", "Warna Judul 2"),
-        colorProp("descriptionProps.textColor", "Warna Deskripsi"),
-        colorProp("copyrightProps.textColor", "Warna Copyright"),
+        objectProp("descriptionProps", "Deskripsi", [colorProp("textColor", "Warna Teks")]),
+        objectProp("copyrightProps", "Copyright", [colorProp("textColor", "Warna Teks")]),
         toggleProp("showDivider", "Tampilkan Divider", true),
-        colorProp("dividerProps.color", "Warna Divider"),
+        objectProp("dividerProps", "Divider", [colorProp("color", "Warna Garis")]),
         sliderProp("gap", "Jarak", 0, 32, 16),
       ],
     },
@@ -290,7 +343,7 @@ export const COMPONENT_REGISTRY = {
       maxCols: 24,
       props: [
         sliderProp("columns", "Jumlah Kolom", 1, 6, 3),
-        colorProp("titleProps.textColor", "Warna Judul"),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
         sliderProp("gap", "Jarak", 0, 32, 16),
       ],
     },
@@ -301,7 +354,7 @@ export const COMPONENT_REGISTRY = {
       minCols: 12,
       maxCols: 24,
       props: [
-        colorProp("titleProps.textColor", "Warna Judul"),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
         sliderProp("gap", "Jarak", 0, 32, 12),
       ],
     },
@@ -312,9 +365,9 @@ export const COMPONENT_REGISTRY = {
       minCols: 8,
       maxCols: 24,
       props: [
-        colorProp("titleProps.textColor", "Warna Judul"),
-        colorProp("countProps.textColor", "Warna Jumlah Komentar"),
-        colorProp("dividerProps.color", "Warna Divider"),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
+        objectProp("countProps", "Jumlah Komentar", [colorProp("textColor", "Warna Teks")]),
+        objectProp("dividerProps", "Divider", [colorProp("color", "Warna Garis")]),
         sliderProp("gap", "Jarak", 0, 32, 16),
       ],
     },
@@ -332,10 +385,42 @@ export const getComponentEntry = (registry, value) => {
   return null;
 };
 
+export const defaultValueForField = (field) => {
+  if (!field) {
+    return "";
+  }
+  if (field.type === "object") {
+    const result = {};
+    (field.fields || []).forEach((subField) => {
+      result[subField.key] = defaultValueForField(subField);
+    });
+    return result;
+  }
+  if (field.type === "array") {
+    return (field.default || []).map((item) => {
+      const nextItem = {};
+      (field.itemFields || []).forEach((itemField) => {
+        nextItem[itemField.key] =
+          item && item[itemField.key] !== undefined ? item[itemField.key] : defaultValueForField(itemField);
+      });
+      return nextItem;
+    });
+  }
+  return field.default;
+};
+
+export const defaultItemForField = (field) => {
+  const result = {};
+  ((field && field.itemFields) || []).forEach((itemField) => {
+    result[itemField.key] = defaultValueForField(itemField);
+  });
+  return result;
+};
+
 export const defaultPropsFor = (entry) => {
   const result = {};
   (entry && entry.props ? entry.props : []).forEach((prop) => {
-    result[prop.key] = prop.default;
+    result[prop.key] = defaultValueForField(prop);
   });
   return result;
 };

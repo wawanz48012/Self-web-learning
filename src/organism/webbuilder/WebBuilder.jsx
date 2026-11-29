@@ -9,8 +9,10 @@ import { FEATURE_REGISTRY } from "../../registry/featureRegistry.js";
 import BuilderCanvas from "./components/BuilderCanvas.jsx";
 import BuilderPanel from "./components/BuilderPanel.jsx";
 import PageManager from "./components/PageManager.jsx";
+import PageRenderer from "./PageRenderer.jsx";
+import { buildPageDocument } from "./pageDocument.js";
 import useBuilderItems from "./hooks/useBuilderItems.js";
-import useBuilderLayout from "./hooks/useBuilderLayout.js";
+import useBuilderLayout, { clampNumber } from "./hooks/useBuilderLayout.js";
 import useBuilderRegions, { regionBackgroundStyle } from "./hooks/useBuilderRegions.js";
 import "./WebBuilder.css";
 
@@ -103,9 +105,14 @@ const WebBuilder = forwardRef(
     const pendingPage = pages.find((page) => page.id === pendingDeletePageId) || null;
     const { regions: effectiveRegions, handleRegionsChange } = useBuilderRegions({ regions, onRegionsChange, web });
     const [activeRegion, setActiveRegion] = useState("body");
+    const [activeBoxId, setActiveBoxId] = useState("");
     useEffect(() => {
       setActiveRegion("body");
+      setActiveBoxId("");
     }, [web]);
+    useEffect(() => {
+      setActiveBoxId("");
+    }, [activePageId]);
     const headerRegion = effectiveRegions.header;
     const footerRegion = effectiveRegions.footer;
     const bodyLayout = useBuilderLayout(items);
@@ -122,7 +129,27 @@ const WebBuilder = forwardRef(
         onItemsChange(next);
       }
     };
-    const selectedItem = activeItems.find((item) => item.id === selectedItemId) || null;
+    const activeBox = activeBoxId
+      ? activeItems.find((item) => item.id === activeBoxId && item.component === "box") || null
+      : null;
+    const activeList = activeBox ? activeBox.children || [] : activeItems;
+    const listLayout = useBuilderLayout(activeList);
+    const handleActiveListChange = (next) => {
+      if (activeBox) {
+        handleActiveItemsChange(
+          activeItems.map((item) => (item.id === activeBox.id ? { ...item, children: next } : item))
+        );
+      } else {
+        handleActiveItemsChange(next);
+      }
+    };
+    const selectedItem =
+      activeList.find((item) => item.id === selectedItemId) ||
+      (activeBox && activeBox.id === selectedItemId ? activeBox : null);
+    const selectedIsBox = Boolean(activeBox && selectedItem && selectedItem.id === activeBox.id);
+    const selectedList = selectedIsBox ? activeItems : activeList;
+    const selectedLayout = selectedIsBox ? activeLayout : listLayout;
+    const pageDocument = buildPageDocument({ page: activePage, items, regions: effectiveRegions });
     const allEntries = [
       ...(registry.atoms || []),
       ...(registry.molecules || []),
@@ -132,26 +159,55 @@ const WebBuilder = forwardRef(
     const selectedEntry = selectedItem ? entryFor(selectedItem.component) : null;
     const { rowById, occupiedByRow, lastRow } = bodyLayout;
     const { updateItem, updateItemProps, deleteItem, handleCellClick } = useBuilderItems({
-      items: activeItems,
-      onItemsChange: handleActiveItemsChange,
+      items: activeList,
+      onItemsChange: handleActiveListChange,
       selectedItemId,
       onSelectItem,
       armedComponent,
       onArmComponent,
       onPanelTabChange,
       entryFor,
-      rowById: activeLayout.rowById,
-      occupiedByRow: activeLayout.occupiedByRow,
+      rowById: listLayout.rowById,
+      occupiedByRow: listLayout.occupiedByRow,
       isPreview,
       disabled,
       onModeChange,
-      maxRows: activeRegion === "header" ? headerRegion.settings.rows : 0,
+      maxRows: activeBox ? 0 : activeRegion === "header" ? headerRegion.settings.rows : 0,
+      columnLimit: activeBox ? clampNumber(activeBox.colWidth, 1, 24, 12) : 24,
+      insideBox: Boolean(activeBox),
     });
     const handleSelectInRegion = (regionKey) => (id) => {
       setActiveRegion(regionKey);
+      setActiveBoxId("");
       if (onSelectItem) {
         onSelectItem(id);
       }
+    };
+    const handleEnterBox = (regionKey) => (boxId) => {
+      setActiveRegion(regionKey);
+      setActiveBoxId(boxId);
+      if (onSelectItem) {
+        onSelectItem(boxId);
+      }
+    };
+    const handleSelectPlain = (id) => {
+      if (onSelectItem) {
+        onSelectItem(id);
+      }
+    };
+    const handleExitBox = () => {
+      setActiveBoxId("");
+    };
+    const handleDeleteItem = (id) => {
+      if (activeBox && id === activeBox.id) {
+        handleActiveItemsChange(activeItems.filter((item) => item.id !== id));
+        setActiveBoxId("");
+        if (onSelectItem) {
+          onSelectItem("");
+        }
+        return;
+      }
+      deleteItem(id);
     };
     const renderRegionBlock = (regionKey) => {
       const region = effectiveRegions[regionKey];
@@ -163,7 +219,13 @@ const WebBuilder = forwardRef(
           return null;
         }
         return (
-          <div className="webbuilder__region-off" onClick={() => setActiveRegion(regionKey)}>
+          <div
+            className="webbuilder__region-off"
+            onClick={() => {
+              setActiveRegion(regionKey);
+              setActiveBoxId("");
+            }}
+          >
             <Text as="span" size="sm" bold textColor={base.muted} {...textProps}>
               {regionLabel} nonaktif
             </Text>
@@ -203,7 +265,10 @@ const WebBuilder = forwardRef(
         <section
           className={regionClasses}
           style={regionBackgroundStyle(region.settings, base)}
-          onClick={() => setActiveRegion(regionKey)}
+          onClick={() => {
+            setActiveRegion(regionKey);
+            setActiveBoxId("");
+          }}
         >
           {!isPreview ? (
             <div className="webbuilder__region-head">
@@ -231,7 +296,7 @@ const WebBuilder = forwardRef(
             onCellClick={handleCellClick}
             renderPlaced={renderPlaced}
             entryFor={entryFor}
-            onDeleteItem={deleteItem}
+            onDeleteItem={handleDeleteItem}
             dangerColor={dangerColor}
             base={base}
             textProps={textProps}
@@ -239,6 +304,12 @@ const WebBuilder = forwardRef(
             maxRows={regionKey === "header" ? region.settings.rows : 0}
             gridClassName={`webbuilder__grid--region webbuilder__grid--align-${region.settings.align}`}
             gridStyle={{ gap: `${region.settings.gap}px` }}
+            activeBoxId={isActive ? activeBoxId : ""}
+            onEnterBox={handleEnterBox(regionKey)}
+            onSelectBox={handleSelectPlain}
+            onBoxCellClick={handleCellClick}
+            onSelectChild={handleSelectPlain}
+            onDeleteChild={deleteItem}
           />
           {regionKey === "header" ? regionDivider : null}
         </section>
@@ -328,30 +399,66 @@ const WebBuilder = forwardRef(
             textProps={textProps}
             buttonProps={buttonProps}
           />
-          <div className="webbuilder__regions">
-            {renderRegionBlock("header")}
-            <BuilderCanvas
-              isPreview={isPreview}
-              items={items}
-              rowById={rowById}
-              occupiedByRow={occupiedByRow}
-              lastRow={lastRow}
-              armedComponent={activeRegion === "body" ? armedComponent : ""}
-              disabled={disabled}
-              selectedItemId={activeRegion === "body" ? selectedItemId : ""}
-              onSelectItem={handleSelectInRegion("body")}
-              onCellClick={handleCellClick}
-              renderPlaced={renderPlaced}
+          {isPreview ? (
+            <PageRenderer
+              document={pageDocument}
+              renderItem={renderPlaced}
               entryFor={entryFor}
-              onDeleteItem={deleteItem}
-              dangerColor={dangerColor}
               base={base}
               textProps={textProps}
-              buttonProps={buttonProps}
-              onActivate={() => setActiveRegion("body")}
             />
-            {renderRegionBlock("footer")}
-          </div>
+          ) : (
+            <div className="webbuilder__regions">
+              {activeBox ? (
+                <div className="webbuilder__box-bar">
+                  <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
+                    Mengedit isi Box
+                  </Text>
+                  <Button
+                    size="sm"
+                    bgColor={base.surface}
+                    textColor={base.text}
+                    onClick={handleExitBox}
+                    disabled={disabled}
+                    {...buttonProps}
+                  >
+                    Kembali
+                  </Button>
+                </div>
+              ) : null}
+              {renderRegionBlock("header")}
+              <BuilderCanvas
+                isPreview={isPreview}
+                items={items}
+                rowById={rowById}
+                occupiedByRow={occupiedByRow}
+                lastRow={lastRow}
+                armedComponent={activeRegion === "body" ? armedComponent : ""}
+                disabled={disabled}
+                selectedItemId={activeRegion === "body" ? selectedItemId : ""}
+                onSelectItem={handleSelectInRegion("body")}
+                onCellClick={handleCellClick}
+                renderPlaced={renderPlaced}
+                entryFor={entryFor}
+                onDeleteItem={handleDeleteItem}
+                dangerColor={dangerColor}
+                base={base}
+                textProps={textProps}
+                buttonProps={buttonProps}
+                onActivate={() => {
+                  setActiveRegion("body");
+                  setActiveBoxId("");
+                }}
+                activeBoxId={activeRegion === "body" ? activeBoxId : ""}
+                onEnterBox={handleEnterBox("body")}
+                onSelectBox={handleSelectPlain}
+                onBoxCellClick={handleCellClick}
+                onSelectChild={handleSelectPlain}
+                onDeleteChild={deleteItem}
+              />
+              {renderRegionBlock("footer")}
+            </div>
+          )}
           <BuilderPanel
             activePanelTab={activePanelTab}
             onPanelTabChange={onPanelTabChange}
@@ -368,16 +475,17 @@ const WebBuilder = forwardRef(
               base,
               accentColor,
               textProps,
+              hideBox: Boolean(activeBox),
             }}
             propsEditorProps={{
               selectedItem,
               selectedEntry,
-              items: activeItems,
-              rowById: activeLayout.rowById,
-              chessLabel: activeLayout.chessLabel,
+              items: selectedList,
+              rowById: selectedLayout.rowById,
+              chessLabel: selectedLayout.chessLabel,
               updateItem,
               updateItemProps,
-              deleteItem,
+              deleteItem: handleDeleteItem,
               panelSliderProps,
               base,
               accentColor,
@@ -385,11 +493,12 @@ const WebBuilder = forwardRef(
               disabled,
               textProps,
               buttonProps,
+              columnLimit: selectedIsBox ? 24 : activeBox ? clampNumber(activeBox.colWidth, 1, 24, 12) : 24,
             }}
             functionEditorProps={{
               selectedItem,
               selectedEntry,
-              chessLabel: activeLayout.chessLabel,
+              chessLabel: selectedLayout.chessLabel,
               functions,
               web,
               updateItem,

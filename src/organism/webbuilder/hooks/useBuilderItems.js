@@ -17,10 +17,12 @@ const useBuilderItems = ({
   disabled,
   onModeChange,
   maxRows = 0,
+  columnLimit = 24,
+  insideBox = false,
 }) => {
   const intervalOf = (item) => {
-    const start = clampNumber(item.colStart, 1, 24, 1);
-    const width = clampNumber(item.colWidth, 1, 25 - start, 4);
+    const start = clampNumber(item.colStart, 1, columnLimit, 1);
+    const width = clampNumber(item.colWidth, 1, columnLimit + 1 - start, 4);
     return [start, start + width - 1];
   };
 
@@ -43,13 +45,13 @@ const useBuilderItems = ({
         const start = clampNumber(
           changes.colStart !== undefined ? changes.colStart : target.colStart,
           1,
-          24,
+          columnLimit,
           1
         );
         const width = clampNumber(
           changes.colWidth !== undefined ? changes.colWidth : target.colWidth,
           1,
-          25 - start,
+          columnLimit + 1 - start,
           4
         );
         if (overlapsRow(rowById[id] || 1, start, start + width - 1, id)) {
@@ -102,12 +104,15 @@ const useBuilderItems = ({
     if (isPreview || disabled || !armedComponent || !onItemsChange) {
       return;
     }
+    if (insideBox && armedComponent === "box") {
+      return;
+    }
     const entry = entryFor(armedComponent);
     if (!entry) {
       return;
     }
-    const width = clampNumber(entry.defaultCols, 1, 24, 4);
-    if (col + width - 1 > 24) {
+    const width = clampNumber(entry.defaultCols, 1, columnLimit, 4);
+    if (col + width - 1 > columnLimit) {
       return;
     }
     if (maxRows > 0 && row > maxRows) {
@@ -127,6 +132,7 @@ const useBuilderItems = ({
       colWidth: width,
       props: defaultPropsFor(entry),
       functionValue: "",
+      ...(armedComponent === "box" ? { children: [] } : {}),
     };
     const insertAt = items.findIndex((item) => (rowById[item.id] || 1) > row);
     const next = [...items];

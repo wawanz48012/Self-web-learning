@@ -1,7 +1,8 @@
 import React from "react";
 import Button from "../../../atom/button/Button.jsx";
 import Text from "../../../atom/text/Text.jsx";
-import { COLUMN_LETTERS, clampNumber } from "../hooks/useBuilderLayout.js";
+import { COLUMN_LETTERS, clampNumber, computeRows } from "../hooks/useBuilderLayout.js";
+import { boxBackgroundStyle } from "../pageDocument.js";
 
 const BuilderCanvas = ({
   isPreview,
@@ -25,6 +26,12 @@ const BuilderCanvas = ({
   gridClassName = "",
   gridStyle = {},
   onActivate,
+  activeBoxId = "",
+  onEnterBox,
+  onSelectBox,
+  onBoxCellClick,
+  onSelectChild,
+  onDeleteChild,
 }) => {
   const rowLimit = maxRows > 0 ? maxRows : lastRow + 1;
   const renderDefaultPlaced = (item) => {
@@ -37,6 +44,8 @@ const BuilderCanvas = ({
       </div>
     );
   };
+
+  const renderLeaf = (item) => (renderPlaced ? renderPlaced(item) : renderDefaultPlaced(item));
 
   const renderFrame = () => {
     if (isPreview) {
@@ -69,7 +78,7 @@ const BuilderCanvas = ({
   };
 
   const renderCells = () => {
-    if (isPreview || !armedComponent) {
+    if (isPreview || !armedComponent || activeBoxId) {
       return null;
     }
     const armedEntry = entryFor(armedComponent);
@@ -103,6 +112,134 @@ const BuilderCanvas = ({
     return cells;
   };
 
+  const renderBoxCells = (box, boxCols, boxOccupiedByRow, boxLastRow) => {
+    if (isPreview || !armedComponent || armedComponent === "box") {
+      return null;
+    }
+    const armedEntry = entryFor(armedComponent);
+    if (!armedEntry) {
+      return null;
+    }
+    const armedWidth = clampNumber(armedEntry.defaultCols, 1, boxCols, 4);
+    const cells = [];
+    for (let row = 1; row <= boxLastRow + 1; row += 1) {
+      const occupied = boxOccupiedByRow[row] || [];
+      for (let col = 1; col <= boxCols; col += 1) {
+        const end = col + armedWidth - 1;
+        const taken = end > boxCols || occupied.some(([from, to]) => col <= to && end >= from);
+        if (!taken) {
+          cells.push(
+            <button
+              key={`box-cell-${box.id}-${row}-${col}`}
+              type="button"
+              className="webbuilder__cell webbuilder__cell--armed"
+              style={{ gridColumn: `${col} / span 1`, gridRow: row }}
+              disabled={disabled}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (onBoxCellClick) {
+                  onBoxCellClick(row, col);
+                }
+              }}
+              aria-label={`Petak Box ${row}${COLUMN_LETTERS[col - 1]}`}
+            >
+              +
+            </button>
+          );
+        }
+      }
+    }
+    return cells;
+  };
+
+  const renderBox = (item) => {
+    const boxCols = clampNumber(item.colWidth, 1, 24, 12);
+    const children = item.children || [];
+    const isActiveBox = item.id === activeBoxId;
+    const { rowById: childRowById, occupiedByRow: childOccupiedByRow, lastRow: childLastRow } = computeRows(children);
+    const gap = Math.min(32, Math.max(0, Number(item.props && item.props.gap) || 0));
+    return (
+      <div
+        className={isActiveBox && !isPreview ? "webbuilder__box webbuilder__box--active" : "webbuilder__box"}
+        style={boxBackgroundStyle(item.props)}
+        onClick={(event) => {
+          if (isPreview) {
+            return;
+          }
+          event.stopPropagation();
+          if (isActiveBox) {
+            if (onSelectBox) {
+              onSelectBox(item.id);
+            }
+          } else if (onEnterBox) {
+            onEnterBox(item.id);
+          }
+        }}
+      >
+        <div
+          className="webbuilder__box-grid"
+          style={{ gridTemplateColumns: `repeat(${boxCols}, minmax(0, 1fr))`, gap: `${gap}px` }}
+        >
+          {children.map((child) => {
+            const start = clampNumber(child.colStart, 1, boxCols, 1);
+            const width = clampNumber(child.colWidth, 1, boxCols + 1 - start, 4);
+            const isSelected = child.id === selectedItemId;
+            return (
+              <div
+                key={child.id}
+                className={isSelected && !isPreview ? "webbuilder__item webbuilder__item--selected" : "webbuilder__item"}
+                style={{
+                  gridColumn: `${start} / span ${width}`,
+                  ...(isPreview ? {} : { gridRow: childRowById[child.id] || 1 }),
+                }}
+                onClick={(event) => {
+                  if (isPreview) {
+                    return;
+                  }
+                  event.stopPropagation();
+                  if (isActiveBox && onSelectChild) {
+                    onSelectChild(child.id);
+                  } else if (onEnterBox) {
+                    onEnterBox(item.id);
+                  }
+                }}
+              >
+                {renderLeaf(child)}
+                {!isPreview && isSelected && isActiveBox ? (
+                  <span className="webbuilder__item-tools">
+                    <Button
+                      size="sm"
+                      shape="circle"
+                      variant="danger"
+                      bgColor={dangerColor}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        if (onDeleteChild) {
+                          onDeleteChild(child.id);
+                        }
+                      }}
+                      disabled={disabled}
+                      aria-label="Hapus komponen"
+                      {...buttonProps}
+                    >
+                      ×
+                    </Button>
+                  </span>
+                ) : null}
+              </div>
+            );
+          })}
+          {isActiveBox ? renderBoxCells(item, boxCols, childOccupiedByRow, childLastRow) : null}
+        </div>
+        {children.length === 0 && !isPreview ? (
+          <Text as="span" size="sm" textColor={base.muted} {...textProps}>
+            {isActiveBox ? "Box aktif. Pilih komponen lalu klik petak (+) di dalam Box." : "Box kosong. Klik untuk mengisi."}
+          </Text>
+        ) : null}
+      </div>
+    );
+  };
+
   return (
     <section className="webbuilder__canvas" onClick={onActivate}>
       <div
@@ -114,6 +251,7 @@ const BuilderCanvas = ({
           const start = clampNumber(item.colStart, 1, 24, 1);
           const width = clampNumber(item.colWidth, 1, 25 - start, 4);
           const isSelected = item.id === selectedItemId;
+          const isBox = item.component === "box";
           return (
             <div
               key={item.id}
@@ -122,9 +260,9 @@ const BuilderCanvas = ({
                 gridColumn: isPreview ? `${start} / span ${width}` : `${start + 1} / span ${width}`,
                 ...(isPreview ? {} : { gridRow: (rowById[item.id] || 1) + 1 }),
               }}
-              onClick={() => !isPreview && onSelectItem && onSelectItem(item.id)}
+              onClick={() => !isPreview && !isBox && onSelectItem && onSelectItem(item.id)}
             >
-              {renderPlaced ? renderPlaced(item) : renderDefaultPlaced(item)}
+              {isBox ? renderBox(item) : renderLeaf(item)}
               {!isPreview && isSelected ? (
                 <span className="webbuilder__item-tools">
                   <Button

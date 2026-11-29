@@ -19,6 +19,7 @@ const ComponentLibrary = ({
   base,
   accentColor,
   textProps,
+  hideBox = false,
 }) => {
   const renderPreviewMini = (entry) => {
     const noop = () => {};
@@ -49,6 +50,13 @@ const ComponentLibrary = ({
         return <PhotoPlace shape="circle" diameter={36} alt="" />;
       case "radio":
         return <Radio options={[{ value: "a", label: "Pilihan" }]} value="a" accentColor="#f97316" textColor={base.text} onChange={noop} />;
+      case "box":
+        return (
+          <span className="webbuilder__mini-box">
+            <span className="webbuilder__mini-button" />
+            <span className="webbuilder__mini-line" />
+          </span>
+        );
       case "searchbar":
         return (
           <span className="webbuilder__mini-row">
@@ -136,6 +144,7 @@ const ComponentLibrary = ({
   };
 
   const renderRegistryGroup = (title, entries, groupKey) => {
+    const visibleEntries = (entries || []).filter((entry) => !(hideBox && entry.value === "box"));
     const isOpen = Boolean(effectiveOpenGroups[groupKey]);
     return (
       <div className="webbuilder__group">
@@ -155,7 +164,7 @@ const ComponentLibrary = ({
         </button>
         {isOpen ? (
           <div className="webbuilder__cards">
-            {(entries || []).map((entry) => (
+            {visibleEntries.map((entry) => (
               <button
                 key={entry.value}
                 type="button"
