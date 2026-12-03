@@ -1,0 +1,93 @@
+import { query } from "./db.js";
+import { hashPassword } from "./auth.js";
+import pool from "./db.js";
+
+const adminPasswordHash = await hashPassword("admin123");
+await query(
+  `INSERT INTO admin_users (username, password_hash) VALUES ($1, $2)
+   ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+  ["admin", adminPasswordHash]
+);
+
+const novelResult = await query(
+  `INSERT INTO novels (title, slug, synopsis, cover_url, tags) VALUES ($1, $2, $3, $4, $5)
+   ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, synopsis = EXCLUDED.synopsis, tags = EXCLUDED.tags
+   RETURNING id`,
+  [
+    "Bloom on Snowfield",
+    "bloom-on-snowfield",
+    "Historical fantasy romance tentang Archduchy of Nivengarde, benteng utara Kekaisaran di perbatasan Frozen Lands. Placeholder sinopsis untuk tes lokal.",
+    "",
+    "Historical Fantasy, Romance, Aristocracy, Political Drama, Military Fantasy",
+  ]
+);
+const novelId = novelResult.rows[0].id;
+
+await query(
+  `INSERT INTO chapters (novel_id, number, title, content) VALUES ($1, $2, $3, $4)
+   ON CONFLICT (novel_id, number) DO UPDATE SET title = EXCLUDED.title, content = EXCLUDED.content`,
+  [
+    novelId,
+    1,
+    "Chapter 1 - Placeholder",
+    "Isi chapter placeholder untuk tes lokal. Salju turun di Nivengarde, dan bunga Fleurmont yang layu di salju menunggu musimnya untuk mekar.",
+  ]
+);
+await query(
+  `INSERT INTO chapters (novel_id, number, title, content) VALUES ($1, $2, $3, $4)
+   ON CONFLICT (novel_id, number) DO UPDATE SET title = EXCLUDED.title, content = EXCLUDED.content`,
+  [
+    novelId,
+    2,
+    "Chapter 2 - Placeholder",
+    "Isi chapter placeholder untuk tes lokal. Di taman labirin istana, dua anak pernah bertemu; yang satu mengingatnya, yang satu tidak.",
+  ]
+);
+
+const product1 = await query(
+  `INSERT INTO products (name, slug, photo_url, stock, price, length_cm, width_cm, height_cm)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, stock = EXCLUDED.stock, price = EXCLUDED.price
+   RETURNING id`,
+  ["Peti Kayu Contoh 1", "peti-kayu-contoh-1", "", 10, 50000, 40, 30, 25]
+);
+const product2 = await query(
+  `INSERT INTO products (name, slug, photo_url, stock, price, length_cm, width_cm, height_cm)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, stock = EXCLUDED.stock, price = EXCLUDED.price
+   RETURNING id`,
+  ["Peti Kayu Contoh 2", "peti-kayu-contoh-2", "", 5, 75000, 60, 40, 35]
+);
+
+for (const productId of [product1.rows[0].id, product2.rows[0].id]) {
+  await query("DELETE FROM product_contacts WHERE product_id = $1", [productId]);
+  await query("INSERT INTO product_contacts (product_id, type, value) VALUES ($1, $2, $3)", [
+    productId,
+    "WhatsApp",
+    "08xx-xxxx-xxxx (contoh)",
+  ]);
+  await query("INSERT INTO product_contacts (product_id, type, value) VALUES ($1, $2, $3)", [
+    productId,
+    "Alamat",
+    "Alamat contoh untuk tes lokal",
+  ]);
+}
+
+for (const slug of ["beranda", "profil-novel", "baca-novel"]) {
+  await query(
+    `INSERT INTO pages (web, slug, title, config) VALUES ('nananovel', $1, $2, '{}'::jsonb)
+     ON CONFLICT (web, slug) DO NOTHING`,
+    [slug, slug]
+  );
+}
+
+for (const web of ["nananovel", "bakulpeti", "profiladmin"]) {
+  await query(
+    `INSERT INTO themes (web, accent, base) VALUES ($1, '#f97316', 'hitam')
+     ON CONFLICT (web) DO NOTHING`,
+    [web]
+  );
+}
+
+console.log("seed selesai");
+await pool.end();
