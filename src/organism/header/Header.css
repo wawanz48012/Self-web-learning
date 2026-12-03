@@ -25,6 +25,11 @@
   align-items: baseline;
 }
 
+.header__title .title-suffix {
+  font-size: 0.625rem;
+  opacity: 0.45;
+}
+
 .header__search {
   flex: 1;
   min-width: 160px;

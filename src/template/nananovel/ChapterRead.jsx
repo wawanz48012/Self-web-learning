@@ -71,6 +71,7 @@ const ChapterRead = forwardRef(
         <Header
           titleFirst="Nana"
           titleSecond="Novel"
+          titleSuffix=".ette"
           firstColor={accentColor}
           secondColor={textColor}
           searchValue={effectiveSearchValue}
@@ -150,6 +151,7 @@ const ChapterRead = forwardRef(
         <Footer
           titleFirst="Nana"
           titleSecond="Novel"
+          titleSuffix=".ette"
           firstColor={accentColor}
           secondColor={textColor}
           description="Web novel — baca Bloom on Snowfield, login untuk berkomentar & bookmark."

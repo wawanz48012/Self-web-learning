@@ -14,6 +14,7 @@ const Header = forwardRef(
       logoAlt = "",
       titleFirst = "",
       titleSecond = "",
+      titleSuffix = "",
       firstColor = "",
       secondColor = "",
       onLogoClick,
@@ -34,6 +35,7 @@ const Header = forwardRef(
       logoProps = {},
       firstTitleProps = {},
       secondTitleProps = {},
+      suffixProps = {},
       searchProps = {},
       buttonProps = {},
       avatarProps = {},
@@ -70,6 +72,9 @@ const Header = forwardRef(
             <div className="header__title">
               <Text as="span" size="lg" bold={true} content={titleFirst} textColor={firstColor} {...firstTitleProps} />
               <Text as="span" size="lg" bold={true} content={titleSecond} textColor={secondColor} {...secondTitleProps} />
+              {titleSuffix ? (
+                <Text as="span" size="lg" bold={true} content={titleSuffix} textColor={secondColor} className="title-suffix" {...suffixProps} />
+              ) : null}
             </div>
           </div>
           {navigation}

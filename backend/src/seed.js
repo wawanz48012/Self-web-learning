@@ -49,6 +49,23 @@ await query(
   ]
 );
 
+await query(
+  `INSERT INTO novels (title, slug, synopsis, cover_url, tags, status, author, release_year)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+   ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, synopsis = EXCLUDED.synopsis, tags = EXCLUDED.tags,
+     status = EXCLUDED.status, author = EXCLUDED.author, release_year = EXCLUDED.release_year`,
+  [
+    "My Highschool Crush's Pages",
+    "my-highschool-crush-s-pages",
+    "Wisa, siswa Jawa yang pendiam, jatuh hati pada Feline, siswi Tionghoa kelahiran Indonesia yang rumahnya dipenuhi percakapan Mandarin dan aturan keluarga yang ketat. Kisah mereka diceritakan bergantian dari dua sudut pandang, menabrakkan perbedaan agama, etnis, dan budaya yang tak selalu bisa dijembatani oleh rasa suka. Ini adalah halaman-halaman yang ditulis ulang bertahun-tahun kemudian, tentang cinta pertama yang tak pernah benar-benar selesai.",
+    "",
+    "Romance, School, Drama",
+    "Ongoing",
+    "Wawan Wijanarko",
+    2026,
+  ]
+);
+
 const product1 = await query(
   `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm)
    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)

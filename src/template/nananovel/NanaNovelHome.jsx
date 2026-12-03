@@ -66,6 +66,7 @@ const NanaNovelHome = forwardRef(
         <Header
           titleFirst="Nana"
           titleSecond="Novel"
+          titleSuffix=".ette"
           firstColor={accentColor}
           secondColor={textColor}
           searchValue={searchValue}
@@ -164,6 +165,7 @@ const NanaNovelHome = forwardRef(
         <Footer
           titleFirst="Nana"
           titleSecond="Novel"
+          titleSuffix=".ette"
           firstColor={accentColor}
           secondColor={textColor}
           description="Web novel — baca Bloom on Snowfield, login untuk berkomentar & bookmark."
