@@ -147,9 +147,9 @@ await query(
         title: "Keahlian",
         type: "tags",
         items: [
-          { label: "Quality Control", period: "", description: "Deskripsi keahlian placeholder." },
-          { label: "Production", period: "", description: "Deskripsi keahlian placeholder." },
-          { label: "Document Control", period: "", description: "Deskripsi keahlian placeholder." },
+          { label: "Quality Control", period: "", description: "Deskripsi keahlian placeholder.", percent: 80 },
+          { label: "Production", period: "", description: "Deskripsi keahlian placeholder.", percent: 75 },
+          { label: "Document Control", period: "", description: "Deskripsi keahlian placeholder.", percent: 70 },
         ],
       },
     ]),

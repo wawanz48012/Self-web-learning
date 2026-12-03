@@ -1,9 +1,9 @@
 import React, { forwardRef } from "react";
 import Badge from "../../atom/badge/Badge.jsx";
+import ProgressRing from "../../atom/progressring/ProgressRing.jsx";
 import Text from "../../atom/text/Text.jsx";
 import PhotoStack from "../../molecule/photostack/PhotoStack.jsx";
 import CvContact from "../../organism/cvcontact/CvContact.jsx";
-import CvSkillTags from "../../organism/cvskilltags/CvSkillTags.jsx";
 import CvTimeline from "../../organism/cvtimeline/CvTimeline.jsx";
 import Footer from "../../organism/footer/Footer.jsx";
 import "./ProfilAdminTemplate.css";
@@ -52,6 +52,17 @@ const ProfilAdminTemplate = forwardRef(
 
     const combinedClasses = ["profiladmin", className].filter(Boolean).join(" ");
 
+    const skillRingProps = {
+      size: skillProps.size,
+      strokeWidth: skillProps.strokeWidth,
+      fontSize: skillProps.fontSize,
+      textColor: skillProps.textColor || "#111827",
+      labelColor: skillProps.labelColor || "#374151",
+      showValue: skillProps.showValue,
+      primaryColor: skillProps.primaryColor || "#00f2fe",
+      secondaryColor: skillProps.secondaryColor || "#a855f7",
+    };
+
     return (
       <main ref={ref} className={combinedClasses} style={pageStyle} {...props}>
         <section className="profiladmin__hero">
@@ -97,16 +108,35 @@ const ProfilAdminTemplate = forwardRef(
         </section>
         {sections.map((section, index) =>
           section.type === "tags" ? (
-            <CvSkillTags
-              key={index}
-              title={section.title}
-              skills={(section.items || []).map((item) => ({
-                label: item.label,
-                descriptionText: item.description,
-                segments: item.segments || [],
-              }))}
-              {...skillProps}
-            />
+            <section key={index} className="profiladmin__skills">
+              {section.title ? (
+                <Text as="h3" size="lg" bold {...(skillProps.titleProps || {})}>
+                  {section.title}
+                </Text>
+              ) : null}
+              <div className="profiladmin__skills-grid">
+                {(section.items || []).map((item, itemIndex) => (
+                  <div key={itemIndex} className="profiladmin__skill">
+                    <ProgressRing
+                      label={item.label}
+                      progress={item.percent}
+                      {...skillRingProps}
+                    />
+                    {item.description ? (
+                      <Text
+                        as="p"
+                        size="sm"
+                        align="center"
+                        segments={item.segments || []}
+                        {...(skillProps.descriptionProps || {})}
+                      >
+                        {item.description}
+                      </Text>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </section>
           ) : (
             <CvTimeline
               key={index}

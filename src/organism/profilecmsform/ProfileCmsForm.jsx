@@ -107,7 +107,7 @@ const ProfileCmsForm = forwardRef(
       const section = sections[sectionIndex];
       const items = [
         ...(section.items || []),
-        { label: "", period: "", description: "" },
+        { label: "", period: "", description: "", percent: 0 },
       ];
       updateSection(sectionIndex, { items });
     };
@@ -344,6 +344,26 @@ const ProfileCmsForm = forwardRef(
                   disabled={disabled}
                   {...inputProps}
                 />
+                {section.type === "tags" ? (
+                  <div className="profilecmsform__slider">
+                    <Text as="span" size="sm" bold>
+                      {`Persen Keahlian: ${Math.min(100, Math.max(0, Number(item.percent) || 0))}%`}
+                    </Text>
+                    <Slider
+                      value={Math.min(100, Math.max(0, Number(item.percent) || 0))}
+                      min={0}
+                      max={100}
+                      step={1}
+                      onChange={(event) =>
+                        updateSectionItem(sectionIndex, itemIndex, {
+                          percent: Number(event.target.value),
+                        })
+                      }
+                      disabled={disabled}
+                      {...sliderProps}
+                    />
+                  </div>
+                ) : null}
               </div>
             ))}
             <Button

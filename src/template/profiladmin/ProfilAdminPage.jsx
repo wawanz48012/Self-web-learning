@@ -33,9 +33,9 @@ const PLACEHOLDER_SECTIONS = [
     type: "tags",
     title: "Keahlian",
     items: [
-      { label: "Quality Control", description: "Deskripsi keahlian placeholder." },
-      { label: "Production", description: "Deskripsi keahlian placeholder." },
-      { label: "Document Control", description: "Deskripsi keahlian placeholder." },
+      { label: "Quality Control", description: "Deskripsi keahlian placeholder.", percent: 80 },
+      { label: "Production", description: "Deskripsi keahlian placeholder.", percent: 75 },
+      { label: "Document Control", description: "Deskripsi keahlian placeholder.", percent: 70 },
     ],
   },
 ];

@@ -1,0 +1,60 @@
+.progressring {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--progressring-gap, 14px);
+}
+
+.progressring--has-bg {
+  background-color: color-mix(
+    in srgb,
+    var(--progressring-bg-color, transparent) calc(var(--progressring-bg-alpha, 1) * 100%),
+    transparent
+  );
+}
+
+.progressring__label {
+  color: var(--progressring-label-color, #e2e8f0);
+  letter-spacing: 0.3px;
+}
+
+.progressring__container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progressring__svg {
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.progressring__track {
+  fill: transparent;
+  stroke: color-mix(in srgb, var(--progressring-primary, #00f2fe) 12%, transparent);
+}
+
+.progressring__bar {
+  fill: transparent;
+  stroke-linecap: round;
+  filter:
+    drop-shadow(0 0 6px var(--progressring-primary, #00f2fe))
+    drop-shadow(
+      0 0 14px color-mix(in srgb, var(--progressring-primary, #00f2fe) 45%, transparent)
+    );
+}
+
+.progressring__center {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.progressring__value {
+  color: var(--progressring-text-color, #ffffff);
+  text-shadow: 0 0 12px
+    color-mix(in srgb, var(--progressring-primary, #00f2fe) 60%, transparent);
+}
