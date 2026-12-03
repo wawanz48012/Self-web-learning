@@ -250,6 +250,20 @@ export const COMPONENT_REGISTRY = {
         sliderProp("gap", "Jarak", 0, 32, 8),
       ],
     },
+    {
+      value: "dropdownzone",
+      label: "Dropdown Zone",
+      defaultCols: 12,
+      minCols: 4,
+      maxCols: 24,
+      props: [
+        colorProp("bgColor", "Warna Background"),
+        sliderProp("radius", "Radius", 0, 24, 8),
+        sliderProp("bgTransparency", "Transparansi Background", 0, 100, 0),
+        sliderProp("padding", "Padding", 0, 32, 8),
+        sliderProp("gap", "Jarak", 0, 32, 8),
+      ],
+    },
   ],
   molecules: [
     {

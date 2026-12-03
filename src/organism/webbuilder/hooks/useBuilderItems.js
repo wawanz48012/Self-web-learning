@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { defaultPropsFor } from "../../../registry/componentRegistry.js";
 import { clampNumber } from "./useBuilderLayout.js";
 
+const CONTAINER_COMPONENTS = ["box", "dropdownzone"];
+
 const useBuilderItems = ({
   items,
   onItemsChange,
@@ -104,7 +106,7 @@ const useBuilderItems = ({
     if (isPreview || disabled || !armedComponent || !onItemsChange) {
       return;
     }
-    if (insideBox && armedComponent === "box") {
+    if (insideBox && CONTAINER_COMPONENTS.includes(armedComponent)) {
       return;
     }
     const entry = entryFor(armedComponent);
@@ -132,7 +134,7 @@ const useBuilderItems = ({
       colWidth: width,
       props: defaultPropsFor(entry),
       functionValue: "",
-      ...(armedComponent === "box" ? { children: [] } : {}),
+      ...(CONTAINER_COMPONENTS.includes(armedComponent) ? { children: [] } : {}),
     };
     const insertAt = items.findIndex((item) => (rowById[item.id] || 1) > row);
     const next = [...items];

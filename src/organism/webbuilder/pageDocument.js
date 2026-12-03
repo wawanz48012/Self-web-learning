@@ -3,6 +3,10 @@ import { normalizeRegions } from "./hooks/useBuilderRegions.js";
 
 const PAGE_DOCUMENT_VERSION = 1;
 
+const CONTAINER_COMPONENTS = ["box", "dropdownzone"];
+
+const isContainerComponent = (value) => CONTAINER_COMPONENTS.includes(value);
+
 const normalizeItem = (item) => {
   const normalized = {
     id: item.id,
@@ -12,7 +16,7 @@ const normalizeItem = (item) => {
     props: expandProps(item.props || {}),
     functionValue: item.functionValue || "",
   };
-  if (item.component === "box") {
+  if (isContainerComponent(item.component)) {
     normalized.children = (item.children || []).map((child) => normalizeItem(child));
   }
   return normalized;
@@ -75,4 +79,4 @@ const boxBackgroundStyle = (props) => {
   return style;
 };
 
-export { PAGE_DOCUMENT_VERSION, normalizeItem, normalizeItems, buildPageDocument, documentToState, boxBackgroundStyle };
+export { PAGE_DOCUMENT_VERSION, CONTAINER_COMPONENTS, isContainerComponent, normalizeItem, normalizeItems, buildPageDocument, documentToState, boxBackgroundStyle };

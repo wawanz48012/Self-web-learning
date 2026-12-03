@@ -10,7 +10,7 @@ import BuilderCanvas from "./components/BuilderCanvas.jsx";
 import BuilderPanel from "./components/BuilderPanel.jsx";
 import PageManager from "./components/PageManager.jsx";
 import PageRenderer from "./PageRenderer.jsx";
-import { buildPageDocument } from "./pageDocument.js";
+import { buildPageDocument, isContainerComponent } from "./pageDocument.js";
 import useBuilderItems from "./hooks/useBuilderItems.js";
 import useBuilderLayout, { clampNumber } from "./hooks/useBuilderLayout.js";
 import useBuilderRegions, { regionBackgroundStyle } from "./hooks/useBuilderRegions.js";
@@ -145,7 +145,7 @@ const WebBuilder = forwardRef(
       }
     };
     const activeBox = activeBoxId
-      ? activeItems.find((item) => item.id === activeBoxId && item.component === "box") || null
+      ? activeItems.find((item) => item.id === activeBoxId && isContainerComponent(item.component)) || null
       : null;
     const activeList = activeBox ? activeBox.children || [] : activeItems;
     const listLayout = useBuilderLayout(activeList);
@@ -469,7 +469,7 @@ const WebBuilder = forwardRef(
               {activeBox ? (
                 <div className="webbuilder__box-bar">
                   <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
-                    Mengedit isi Box
+                    {activeBox.component === "dropdownzone" ? "Mengedit isi Dropdown Zone" : "Mengedit isi Box"}
                   </Text>
                   <Button
                     size="sm"

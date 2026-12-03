@@ -57,6 +57,13 @@ const ComponentLibrary = ({
             <span className="webbuilder__mini-line" />
           </span>
         );
+      case "dropdownzone":
+        return (
+          <span className="webbuilder__mini-box">
+            <span className="webbuilder__mini-line webbuilder__mini-line--short" />
+            <span className="webbuilder__mini-menu">≡</span>
+          </span>
+        );
       case "searchbar":
         return (
           <span className="webbuilder__mini-row">
@@ -144,7 +151,7 @@ const ComponentLibrary = ({
   };
 
   const renderRegistryGroup = (title, entries, groupKey) => {
-    const visibleEntries = (entries || []).filter((entry) => !(hideBox && entry.value === "box"));
+    const visibleEntries = (entries || []).filter((entry) => !(hideBox && (entry.value === "box" || entry.value === "dropdownzone")));
     const isOpen = Boolean(effectiveOpenGroups[groupKey]);
     return (
       <div className="webbuilder__group">

@@ -666,3 +666,161 @@
     grid-column: 1 / -1 !important;
   }
 }
+
+.webbuilder__dropdownzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.webbuilder__dropdownzone-button {
+  display: none;
+}
+
+.webbuilder__dropdownzone-panel {
+  display: block;
+  box-sizing: border-box;
+}
+
+.webbuilder__zone-marker {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid var(--webbuilder-accent-color);
+  border-radius: 999px;
+  color: var(--webbuilder-accent-color);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.webbuilder__mini-menu {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.webbuilder--edit .webbuilder__dropdownzone-edit {
+  outline: 1px dashed var(--webbuilder-accent-color);
+  outline-offset: 2px;
+}
+
+.webbuilder--mobile .webbuilder__dropdownzone-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 1px solid var(--webbuilder-border-color);
+  border-radius: 10px;
+  background-color: var(--webbuilder-panel-color);
+  color: var(--webbuilder-text-color);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.webbuilder--mobile .webbuilder__dropdownzone-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: min(320px, 85vw);
+  border: 1px solid var(--webbuilder-border-color);
+  background-color: var(--webbuilder-panel-color);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.webbuilder--mobile .webbuilder__dropdownzone-panel--open {
+  display: block;
+}
+
+.webbuilder--mobile .webbuilder__dropdownzone--header .webbuilder__dropdownzone-panel {
+  left: auto;
+  right: 0;
+}
+
+.webbuilder--mobile .webbuilder__dropdownzone-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.webbuilder--mobile .webbuilder__dropdownzone-grid .webbuilder__item {
+  grid-column: 1 / -1 !important;
+}
+
+.webbuilder--mobile .webbuilder__region--header .webbuilder__grid--region:not(.webbuilder__grid--frame) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.webbuilder--mobile .webbuilder__region--header .webbuilder__grid--region:not(.webbuilder__grid--frame) .webbuilder__item {
+  flex: 0 1 auto;
+}
+
+.webbuilder--mobile .webbuilder__region--header .webbuilder__grid--region:not(.webbuilder__grid--frame) .webbuilder__item--dropdownzone {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+@media (max-width: 768px) {
+  .webbuilder__regions .webbuilder__dropdownzone-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-width: 44px;
+    min-height: 44px;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    border: 1px solid var(--webbuilder-border-color, #d1d5db);
+    border-radius: 10px;
+    background-color: var(--webbuilder-panel-color, #ffffff);
+    color: var(--webbuilder-text-color, #111827);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+
+  .webbuilder__regions .webbuilder__dropdownzone-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    width: min(320px, 85vw);
+    border: 1px solid var(--webbuilder-border-color, #d1d5db);
+    background-color: var(--webbuilder-panel-color, #ffffff);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .webbuilder__regions .webbuilder__dropdownzone-panel--open {
+    display: block;
+  }
+
+  .webbuilder__regions .webbuilder__dropdownzone--header .webbuilder__dropdownzone-panel {
+    left: auto;
+    right: 0;
+  }
+
+  .webbuilder__regions .webbuilder__region--header .webbuilder__grid--region:not(.webbuilder__grid--frame) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .webbuilder__regions .webbuilder__region--header .webbuilder__grid--region:not(.webbuilder__grid--frame) .webbuilder__item {
+    flex: 0 1 auto;
+  }
+
+  .webbuilder__regions .webbuilder__region--header .webbuilder__grid--region:not(.webbuilder__grid--frame) .webbuilder__item--dropdownzone {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+}

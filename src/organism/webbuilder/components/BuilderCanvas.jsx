@@ -2,7 +2,7 @@ import React from "react";
 import Button from "../../../atom/button/Button.jsx";
 import Text from "../../../atom/text/Text.jsx";
 import { COLUMN_LETTERS, clampNumber, computeRows } from "../hooks/useBuilderLayout.js";
-import { boxBackgroundStyle } from "../pageDocument.js";
+import { boxBackgroundStyle, isContainerComponent } from "../pageDocument.js";
 
 const BuilderCanvas = ({
   isPreview,
@@ -113,7 +113,7 @@ const BuilderCanvas = ({
   };
 
   const renderBoxCells = (box, boxCols, boxOccupiedByRow, boxLastRow) => {
-    if (isPreview || !armedComponent || armedComponent === "box") {
+    if (isPreview || !armedComponent || isContainerComponent(armedComponent)) {
       return null;
     }
     const armedEntry = entryFor(armedComponent);
@@ -141,7 +141,7 @@ const BuilderCanvas = ({
                   onBoxCellClick(row, col);
                 }
               }}
-              aria-label={`Petak Box ${row}${COLUMN_LETTERS[col - 1]}`}
+              aria-label={`Petak ${box.component === "dropdownzone" ? "Dropdown Zone" : "Box"} ${row}${COLUMN_LETTERS[col - 1]}`}
             >
               +
             </button>
@@ -153,6 +153,7 @@ const BuilderCanvas = ({
   };
 
   const renderBox = (item) => {
+    const isDropdownZone = item.component === "dropdownzone";
     const boxCols = clampNumber(item.colWidth, 1, 24, 12);
     const children = item.children || [];
     const isActiveBox = item.id === activeBoxId;
@@ -160,7 +161,7 @@ const BuilderCanvas = ({
     const gap = Math.min(32, Math.max(0, Number(item.props && item.props.gap) || 0));
     return (
       <div
-        className={isActiveBox && !isPreview ? "webbuilder__box webbuilder__box--active" : "webbuilder__box"}
+        className={`${isActiveBox && !isPreview ? "webbuilder__box webbuilder__box--active" : "webbuilder__box"}${isDropdownZone ? " webbuilder__dropdownzone-edit" : ""}`}
         style={boxBackgroundStyle(item.props)}
         onClick={(event) => {
           if (isPreview) {
@@ -176,6 +177,7 @@ const BuilderCanvas = ({
           }
         }}
       >
+        {isDropdownZone && !isPreview ? <span className="webbuilder__zone-marker">≡ Dropdown Zone</span> : null}
         <div
           className="webbuilder__box-grid"
           style={{ gridTemplateColumns: `repeat(${boxCols}, minmax(0, 1fr))`, gap: `${gap}px` }}
@@ -233,7 +235,13 @@ const BuilderCanvas = ({
         </div>
         {children.length === 0 && !isPreview ? (
           <Text as="span" size="sm" textColor={base.muted} {...textProps}>
-            {isActiveBox ? "Box aktif. Pilih komponen lalu klik petak (+) di dalam Box." : "Box kosong. Klik untuk mengisi."}
+            {isDropdownZone
+              ? isActiveBox
+                ? "Dropdown Zone aktif. Pilih komponen lalu klik petak (+) di dalam Dropdown Zone."
+                : "Dropdown Zone kosong. Klik untuk mengisi."
+              : isActiveBox
+                ? "Box aktif. Pilih komponen lalu klik petak (+) di dalam Box."
+                : "Box kosong. Klik untuk mengisi."}
           </Text>
         ) : null}
       </div>
@@ -251,7 +259,7 @@ const BuilderCanvas = ({
           const start = clampNumber(item.colStart, 1, 24, 1);
           const width = clampNumber(item.colWidth, 1, 25 - start, 4);
           const isSelected = item.id === selectedItemId;
-          const isBox = item.component === "box";
+          const isBox = isContainerComponent(item.component);
           return (
             <div
               key={item.id}
