@@ -1,0 +1,19 @@
+.bakulpetihome {
+  --bakulpetihome-gap: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bakulpetihome-gap);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+.bakulpetihome__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bakulpetihome-gap);
+  width: 100%;
+}

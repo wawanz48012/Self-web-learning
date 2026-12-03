@@ -106,6 +106,19 @@ const WebBuilder = forwardRef(
     const { regions: effectiveRegions, handleRegionsChange } = useBuilderRegions({ regions, onRegionsChange, web });
     const [activeRegion, setActiveRegion] = useState("body");
     const [activeBoxId, setActiveBoxId] = useState("");
+    const [openDrawer, setOpenDrawer] = useState("");
+    const handleDrawerPageChange = (id) => {
+      setOpenDrawer("");
+      if (onPageChange) {
+        onPageChange(id);
+      }
+    };
+    const handleDrawerArmComponent = (value) => {
+      setOpenDrawer("");
+      if (onArmComponent) {
+        onArmComponent(value);
+      }
+    };
     useEffect(() => {
       setActiveRegion("body");
       setActiveBoxId("");
@@ -348,6 +361,30 @@ const WebBuilder = forwardRef(
           </Text>
           <div className="webbuilder__canvas-tools">
             {!isPreview ? (
+              <span className="webbuilder__drawer-openers">
+                <Button
+                  size="sm"
+                  bgColor={openDrawer === "pages" ? accentColor : base.surface}
+                  textColor={openDrawer === "pages" ? "#ffffff" : base.text}
+                  onClick={() => setOpenDrawer(openDrawer === "pages" ? "" : "pages")}
+                  disabled={disabled}
+                  {...buttonProps}
+                >
+                  Halaman
+                </Button>
+                <Button
+                  size="sm"
+                  bgColor={openDrawer === "panel" ? accentColor : base.surface}
+                  textColor={openDrawer === "panel" ? "#ffffff" : base.text}
+                  onClick={() => setOpenDrawer(openDrawer === "panel" ? "" : "panel")}
+                  disabled={disabled}
+                  {...buttonProps}
+                >
+                  Komponen
+                </Button>
+              </span>
+            ) : null}
+            {!isPreview ? (
               <span className="webbuilder__save">
                 <Text as="span" size="sm" textColor={hasUnsavedChanges ? accentColor : base.muted} {...textProps}>
                   {isSaving ? "Menyimpan..." : hasUnsavedChanges ? "Belum disimpan" : "Tersimpan"}
@@ -387,18 +424,34 @@ const WebBuilder = forwardRef(
           </div>
         </div>
         <div className="webbuilder__body">
-          <PageManager
-            pages={pages}
-            activePageId={activePageId}
-            onPageChange={onPageChange}
-            onAddPage={onAddPage}
-            onRequestDeletePage={onRequestDeletePage}
-            disabled={disabled}
-            base={base}
-            dangerColor={dangerColor}
-            textProps={textProps}
-            buttonProps={buttonProps}
-          />
+          {openDrawer ? (
+            <button
+              type="button"
+              className="webbuilder__drawer-backdrop"
+              aria-label="Tutup panel"
+              onClick={() => setOpenDrawer("")}
+            />
+          ) : null}
+          <div
+            className={
+              openDrawer === "pages"
+                ? "webbuilder__drawer webbuilder__drawer--left webbuilder__drawer--open"
+                : "webbuilder__drawer webbuilder__drawer--left"
+            }
+          >
+            <PageManager
+              pages={pages}
+              activePageId={activePageId}
+              onPageChange={handleDrawerPageChange}
+              onAddPage={onAddPage}
+              onRequestDeletePage={onRequestDeletePage}
+              disabled={disabled}
+              base={base}
+              dangerColor={dangerColor}
+              textProps={textProps}
+              buttonProps={buttonProps}
+            />
+          </div>
           {isPreview ? (
             <PageRenderer
               document={pageDocument}
@@ -459,6 +512,13 @@ const WebBuilder = forwardRef(
               {renderRegionBlock("footer")}
             </div>
           )}
+          <div
+            className={
+              openDrawer === "panel"
+                ? "webbuilder__drawer webbuilder__drawer--right webbuilder__drawer--open"
+                : "webbuilder__drawer webbuilder__drawer--right"
+            }
+          >
           <BuilderPanel
             activePanelTab={activePanelTab}
             onPanelTabChange={onPanelTabChange}
@@ -470,7 +530,7 @@ const WebBuilder = forwardRef(
               effectiveOpenGroups,
               onToggleGroup: handleToggleGroup,
               armedComponent,
-              onArmComponent,
+              onArmComponent: handleDrawerArmComponent,
               disabled,
               base,
               accentColor,
@@ -521,6 +581,7 @@ const WebBuilder = forwardRef(
               buttonProps,
             }}
           />
+          </div>
         </div>
         <Modal
           isOpen={Boolean(pendingPage)}

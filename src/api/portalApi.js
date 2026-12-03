@@ -52,6 +52,57 @@ const applyTheme = (web, accent, base) =>
     body: JSON.stringify({ accent, base }),
   });
 
+const buildQuery = (params) => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params || {})) {
+    if (value !== undefined && value !== null && value !== "") {
+      search.set(key, value);
+    }
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+};
+
+const listNovels = ({ q, page, limit } = {}) =>
+  request(`/api/novels${buildQuery({ q, page, limit })}`);
+
+const getNovel = (slug) => request(`/api/novels/${slug}`);
+
+const listChapters = (slug) => request(`/api/novels/${slug}/chapters`);
+
+const getChapter = (slug, number) => request(`/api/novels/${slug}/chapters/${number}`);
+
+const listProducts = ({ q, page, limit } = {}) =>
+  request(`/api/products${buildQuery({ q, page, limit })}`);
+
+const getProduct = (slug) => request(`/api/products/${slug}`);
+
+const getProductContacts = (slug) => request(`/api/products/${slug}/contacts`);
+
+const listComments = (slug) => request(`/api/novels/${slug}/comments`);
+
+const postComment = (slug, body, chapterId) =>
+  request(`/api/novels/${slug}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ body, chapterId }),
+  });
+
+const webRegister = (web, username, password) =>
+  request(`/api/${web}/register`, {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
+
+const webLogin = (web, username, password) =>
+  request(`/api/${web}/login`, {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
+
+const webLogout = (web) => request(`/api/${web}/logout`, { method: "POST" });
+
+const webMe = (web) => request(`/api/${web}/me`);
+
 export {
   adminLogin,
   adminLogout,
@@ -63,4 +114,17 @@ export {
   deletePage,
   getTheme,
   applyTheme,
+  listNovels,
+  getNovel,
+  listChapters,
+  getChapter,
+  listProducts,
+  getProduct,
+  getProductContacts,
+  listComments,
+  postComment,
+  webRegister,
+  webLogin,
+  webLogout,
+  webMe,
 };

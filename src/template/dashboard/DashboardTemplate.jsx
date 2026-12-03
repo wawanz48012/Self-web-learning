@@ -1,4 +1,4 @@
-import React, { forwardRef, useState } from "react";
+import React, { forwardRef, useEffect, useState } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Divider from "../../atom/divider/Divider.jsx";
 import Text from "../../atom/text/Text.jsx";
@@ -75,6 +75,34 @@ const DashboardTemplate = forwardRef(
     const [themeOpen, setThemeOpen] = useState(false);
     const [pendingTheme, setPendingTheme] = useState(themeColor);
     const [pendingBase, setPendingBase] = useState(baseColor);
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    useEffect(() => {
+      if (!menuOpen) {
+        return undefined;
+      }
+      const handleOutside = (event) => {
+        if (!event.target.closest(".dashboard__nav-wrap") && !event.target.closest(".dashboard__menu-button")) {
+          setMenuOpen(false);
+        }
+      };
+      document.addEventListener("click", handleOutside);
+      return () => document.removeEventListener("click", handleOutside);
+    }, [menuOpen]);
+
+    const handleWebChange = (value) => {
+      setMenuOpen(false);
+      if (onWebChange) {
+        onWebChange(value);
+      }
+    };
+
+    const handleLogout = () => {
+      setMenuOpen(false);
+      if (onLogout) {
+        onLogout();
+      }
+    };
 
     const basePreset = baseThemes.find((entry) => entry.value === baseColor) || baseThemes[0] || BASE_THEMES[0];
     const pendingPreset = baseThemes.find((entry) => entry.value === pendingBase) || basePreset;
@@ -124,26 +152,41 @@ const DashboardTemplate = forwardRef(
               {title}
             </Text>
           </div>
-          <Navigation
-            links={WEB_LINKS}
-            activeValue={activeWeb}
-            onNavigate={onWebChange}
-            buttonProps={{ size: "lg", bgTransparency: 0, bgColor: basePreset.surface, textColor: basePreset.text, radius: 999 }}
-            activeButtonProps={{ size: "lg", bgTransparency: 0, bgColor: themeColor, textColor: "#ffffff", radius: 999 }}
-            {...navigationProps}
-          />
           <Button
-            shape="rectangle"
-            radius={999}
-            bgColor="#dc2626"
-            textColor="#ffffff"
-            leftIcon={logoutIcon}
-            onClick={onLogout}
-            aria-label={logoutText}
-            {...logoutProps}
+            className="dashboard__menu-button"
+            shape="circle"
+            size="lg"
+            bgColor={basePreset.surface}
+            textColor={basePreset.text}
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Menu navigasi"
+            aria-expanded={menuOpen}
           >
-            {logoutIcon ? null : logoutText}
+            ≡
           </Button>
+          <div className={menuOpen ? "dashboard__nav-wrap dashboard__nav-wrap--open" : "dashboard__nav-wrap"}>
+            <Navigation
+              links={WEB_LINKS}
+              activeValue={activeWeb}
+              onNavigate={handleWebChange}
+              buttonProps={{ size: "lg", bgTransparency: 0, bgColor: basePreset.surface, textColor: basePreset.text, radius: 999 }}
+              activeButtonProps={{ size: "lg", bgTransparency: 0, bgColor: themeColor, textColor: "#ffffff", radius: 999 }}
+              {...navigationProps}
+            />
+            <span className="dashboard__nav-divider" />
+            <Button
+              shape="rectangle"
+              radius={999}
+              bgColor="#dc2626"
+              textColor="#ffffff"
+              leftIcon={logoutIcon}
+              onClick={handleLogout}
+              aria-label={logoutText}
+              {...logoutProps}
+            >
+              {logoutIcon ? null : logoutText}
+            </Button>
+          </div>
         </header>
         <Divider thickness={2} color={basePreset.border} {...dividerProps} />
         <div className="dashboard__tabs-row">

@@ -1,0 +1,30 @@
+.chapterread {
+  --chapterread-gap: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--chapterread-gap);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+.chapterread__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--chapterread-gap);
+  width: 100%;
+}
+
+.chapterread__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.chapterread .header__auth .text {
+  color: inherit;
+}

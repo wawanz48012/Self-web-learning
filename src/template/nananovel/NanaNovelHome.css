@@ -1,0 +1,23 @@
+.nananovelhome {
+  --nananovelhome-gap: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nananovelhome-gap);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+.nananovelhome__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nananovelhome-gap);
+  width: 100%;
+}
+
+.nananovelhome .header__auth .text {
+  color: inherit;
+}

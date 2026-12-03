@@ -1,0 +1,23 @@
+.webauthpage {
+  --webauthpage-gap: 16px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.webauthpage__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--webauthpage-gap);
+  width: 100%;
+  max-width: 420px;
+  margin-top: 3rem;
+  align-items: stretch;
+}
+
+.webauthpage__card > .button {
+  align-self: flex-start;
+}

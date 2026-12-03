@@ -81,11 +81,17 @@ for (const slug of ["beranda", "profil-novel", "baca-novel"]) {
   );
 }
 
-for (const web of ["nananovel", "bakulpeti", "profiladmin"]) {
+const DEFAULT_THEMES = {
+  nananovel: { accent: "#facc15", base: "hitam" },
+  bakulpeti: { accent: "#38bdf8", base: "putih" },
+  profiladmin: { accent: "#8b5cf6", base: "hitam" },
+};
+
+for (const [web, theme] of Object.entries(DEFAULT_THEMES)) {
   await query(
-    `INSERT INTO themes (web, accent, base) VALUES ($1, '#f97316', 'hitam')
+    `INSERT INTO themes (web, accent, base) VALUES ($1, $2, $3)
      ON CONFLICT (web) DO NOTHING`,
-    [web]
+    [web, theme.accent, theme.base]
   );
 }
 
