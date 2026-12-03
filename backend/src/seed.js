@@ -83,7 +83,7 @@ const BUILTIN_PAGES = [
 
 for (const [web, slug] of BUILTIN_PAGES) {
   await query(
-    `INSERT INTO pages (web, slug, title, config, is_builtin, enabled) VALUES ($1, $2, $3, '{}'::jsonb, true, true)
+    `INSERT INTO pages (web, slug, title, config, is_builtin, mode) VALUES ($1, $2, $3, '{}'::jsonb, true, 'template')
      ON CONFLICT (web, slug) DO UPDATE SET is_builtin = true`,
     [web, slug, slug]
   );

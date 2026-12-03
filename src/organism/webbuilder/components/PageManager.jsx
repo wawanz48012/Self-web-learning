@@ -9,7 +9,7 @@ const PageManager = ({
   onPageChange,
   onAddPage,
   onRequestDeletePage,
-  onTogglePageEnabled,
+  onSetPageMode,
   disabled,
   base,
   accentColor = "#f97316",
@@ -17,6 +17,7 @@ const PageManager = ({
   textProps,
   buttonProps,
 }) => {
+  const replacementOptions = pages.filter((page) => !page.isBuiltin);
   return (
     <aside className="webbuilder__pages">
       <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
@@ -27,39 +28,61 @@ const PageManager = ({
       </Button>
       {pages.map((page) => {
         const isBuiltin = Boolean(page.isBuiltin);
-        const isEnabled = page.enabled !== false;
+        const pageMode = page.mode === "webbuilder" ? "webbuilder" : "template";
+        const replacementSlug = page.replacementSlug || "";
         return (
           <div
             key={page.id}
             className={page.id === activePageId ? "webbuilder__page-row webbuilder__page-row--active" : "webbuilder__page-row"}
           >
-            <Button
-              fullWidth
-              size="sm"
-              bgColor={base.surface}
-              textColor={base.text}
-              onClick={() => onPageChange && onPageChange(page.id)}
-              disabled={disabled}
-              {...buttonProps}
-            >
-              <span className="webbuilder__page-label">
-                <span>{page.label}</span>
-                <span className="webbuilder__page-sub">
-                  {isBuiltin ? "Bawaan" : page.id === activePageId ? "terpilih" : "template page"}
-                  {isBuiltin ? (isEnabled ? " · aktif" : " · nonaktif") : ""}
+            <div className="webbuilder__page-main">
+              <Button
+                fullWidth
+                size="sm"
+                bgColor={base.surface}
+                textColor={base.text}
+                onClick={() => onPageChange && onPageChange(page.id)}
+                disabled={disabled}
+                {...buttonProps}
+              >
+                <span className="webbuilder__page-label">
+                  <span>{page.label}</span>
+                  <span className="webbuilder__page-sub">
+                    {isBuiltin ? "Bawaan" : page.id === activePageId ? "terpilih" : "template page"}
+                    {isBuiltin ? (pageMode === "webbuilder" ? " · WebBuilder" : " · Template") : ""}
+                  </span>
                 </span>
-              </span>
-            </Button>
+              </Button>
+              {isBuiltin && pageMode === "webbuilder" ? (
+                <select
+                  className="webbuilder__page-replacement"
+                  value={replacementSlug}
+                  disabled={disabled || replacementOptions.length === 0}
+                  onChange={(event) => onSetPageMode && onSetPageMode(page.id, "webbuilder", event.target.value)}
+                  aria-label={`Halaman pengganti untuk ${page.label}`}
+                >
+                  <option value="">Pilih halaman pengganti</option>
+                  {replacementOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+            </div>
             {isBuiltin ? (
               <span className="webbuilder__page-toggle">
                 <Toggle
-                  checked={isEnabled}
-                  onChange={(next) => onTogglePageEnabled && onTogglePageEnabled(page.id, next)}
+                  checked={pageMode === "webbuilder"}
+                  onChange={(next) =>
+                    onSetPageMode &&
+                    onSetPageMode(page.id, next ? "webbuilder" : "template", next ? replacementSlug : "")
+                  }
                   onColor={accentColor}
                   offColor={base.border}
                   thumbColor="#ffffff"
                   disabled={disabled}
-                  aria-label={`Aktifkan halaman ${page.label}`}
+                  aria-label={`Pakai halaman WebBuilder untuk ${page.label}`}
                 />
               </span>
             ) : (

@@ -44,10 +44,10 @@ const savePage = (web, slug, title, config) =>
 const deletePage = (web, slug) =>
   request(`/api/admin/pages/${web}/${slug}`, { method: "DELETE" });
 
-const togglePageEnabled = (web, slug, enabled) =>
-  request(`/api/admin/pages/${web}/${slug}/enabled`, {
+const setPageMode = (web, slug, mode, replacementSlug = "") =>
+  request(`/api/admin/pages/${web}/${slug}/mode`, {
     method: "PUT",
-    body: JSON.stringify({ enabled }),
+    body: JSON.stringify({ mode, replacementSlug }),
   });
 
 const getTheme = (web) => request(`/api/themes/${web}`);
@@ -149,7 +149,7 @@ export {
   createPage,
   savePage,
   deletePage,
-  togglePageEnabled,
+  setPageMode,
   getTheme,
   applyTheme,
   listNovels,

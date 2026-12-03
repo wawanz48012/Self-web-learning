@@ -219,7 +219,7 @@ app.get("/api/pages/:web", async (req, res) => {
   const { web } = req.params;
   if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
   const result = await query(
-    "SELECT id, web, slug, title, config, is_builtin, enabled, updated_at FROM pages WHERE web = $1 ORDER BY id",
+    "SELECT id, web, slug, title, config, is_builtin, mode, replacement_slug, updated_at FROM pages WHERE web = $1 ORDER BY id",
     [web]
   );
   res.json({ pages: result.rows });
@@ -272,24 +272,56 @@ app.delete("/api/admin/pages/:web/:slug", requireAdmin, async (req, res) => {
   if (existing.rows[0].is_builtin) {
     return res.status(403).json({ error: "Halaman bawaan tidak bisa dihapus" });
   }
+  const usedAsReplacement = await query(
+    "SELECT slug FROM pages WHERE web = $1 AND is_builtin = true AND mode = 'webbuilder' AND replacement_slug = $2",
+    [web, slug]
+  );
+  if (usedAsReplacement.rows[0]) {
+    return res.status(403).json({
+      error: `Halaman sedang dipakai sebagai pengganti halaman bawaan "${usedAsReplacement.rows[0].slug}", switch dulu ke template sebelum menghapus`,
+    });
+  }
   await query("DELETE FROM pages WHERE web = $1 AND slug = $2", [web, slug]);
   res.json({ ok: true });
 });
 
-app.put("/api/admin/pages/:web/:slug/enabled", requireAdmin, async (req, res) => {
+app.put("/api/admin/pages/:web/:slug/mode", requireAdmin, async (req, res) => {
   const { web, slug } = req.params;
   if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
-  const { enabled } = req.body || {};
-  if (typeof enabled !== "boolean") {
-    return res.status(400).json({ error: "enabled harus boolean" });
+  const { mode, replacementSlug } = req.body || {};
+  if (mode !== "template" && mode !== "webbuilder") {
+    return res.status(400).json({ error: "mode harus 'template' atau 'webbuilder'" });
+  }
+  const target = await query("SELECT is_builtin FROM pages WHERE web = $1 AND slug = $2", [
+    web,
+    slug,
+  ]);
+  if (!target.rows[0]) return res.status(404).json({ error: "Page tidak ditemukan" });
+  if (!target.rows[0].is_builtin) {
+    return res.status(400).json({ error: "Mode hanya bisa diatur untuk halaman bawaan" });
+  }
+  let finalReplacement = "";
+  if (mode === "webbuilder") {
+    if (!replacementSlug || typeof replacementSlug !== "string") {
+      return res.status(400).json({ error: "replacementSlug wajib diisi untuk mode webbuilder" });
+    }
+    const replacement = await query(
+      "SELECT is_builtin FROM pages WHERE web = $1 AND slug = $2",
+      [web, replacementSlug]
+    );
+    if (!replacement.rows[0]) {
+      return res.status(400).json({ error: "Halaman pengganti tidak ditemukan di web ini" });
+    }
+    if (replacement.rows[0].is_builtin) {
+      return res.status(400).json({ error: "Halaman pengganti harus halaman buatan WebBuilder, bukan halaman bawaan" });
+    }
+    finalReplacement = replacementSlug;
   }
   const updated = await query(
-    "UPDATE pages SET enabled = $1, updated_at = now() WHERE web = $2 AND slug = $3 RETURNING *",
-    [enabled, web, slug]
+    "UPDATE pages SET mode = $1, replacement_slug = $2, updated_at = now() WHERE web = $3 AND slug = $4 RETURNING *",
+    [mode, finalReplacement, web, slug]
   );
-  const page = updated.rows[0];
-  if (!page) return res.status(404).json({ error: "Page tidak ditemukan" });
-  res.json({ page });
+  res.json({ page: updated.rows[0] });
 });
 
 app.get("/api/themes/:web", async (req, res) => {

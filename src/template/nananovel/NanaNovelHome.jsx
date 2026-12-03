@@ -5,15 +5,11 @@ import NovelGrid from "../../organism/novelgrid/NovelGrid.jsx";
 import Pagination from "../../organism/pagination/Pagination.jsx";
 import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
-import PageRenderer from "../../organism/webbuilder/PageRenderer.jsx";
 import "./NanaNovelHome.css";
 
 const NanaNovelHome = forwardRef(
   (
     {
-      pageDocument = null,
-      renderItem,
-      entryFor,
       base = {},
       novels = [],
       isLoading = false,
@@ -50,11 +46,6 @@ const NanaNovelHome = forwardRef(
     ref
   ) => {
     const clampedGap = Math.min(64, Math.max(0, Number(gap) || 0));
-    const hasDocument =
-      pageDocument &&
-      ((pageDocument.body && pageDocument.body.items && pageDocument.body.items.length > 0) ||
-        (pageDocument.header && pageDocument.header.items && pageDocument.header.items.length > 0) ||
-        (pageDocument.footer && pageDocument.footer.items && pageDocument.footer.items.length > 0));
 
     const pageStyle = {
       "--nananovelhome-gap": `${clampedGap}px`,
@@ -84,9 +75,6 @@ const NanaNovelHome = forwardRef(
           {...headerProps}
         />
         <main className="nananovelhome__main">
-          {hasDocument ? (
-            <PageRenderer document={pageDocument} renderItem={renderItem} entryFor={entryFor} base={base} />
-          ) : null}
           {categories.length > 0 ? (
             <div className="nananovelhome__categories">
               <TabNavigation

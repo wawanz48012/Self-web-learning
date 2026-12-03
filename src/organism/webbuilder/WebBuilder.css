@@ -146,6 +146,25 @@
   flex-shrink: 0;
 }
 
+.webbuilder__page-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.webbuilder__page-replacement {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.375rem;
+  border: 1px solid var(--webbuilder-border-color);
+  border-radius: 8px;
+  background-color: var(--webbuilder-panel-color);
+  color: var(--webbuilder-text-color);
+  font-size: 0.75rem;
+}
+
 .webbuilder__upload-input {
   width: 100%;
   box-sizing: border-box;

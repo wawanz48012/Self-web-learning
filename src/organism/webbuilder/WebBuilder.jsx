@@ -37,7 +37,7 @@ const WebBuilder = forwardRef(
       pendingDeletePageId = "",
       onConfirmDeletePage,
       onCancelDeletePage,
-      onTogglePageEnabled,
+      onSetPageMode,
       onUploadImage,
       items = [],
       onItemsChange,
@@ -447,7 +447,7 @@ const WebBuilder = forwardRef(
               onPageChange={handleDrawerPageChange}
               onAddPage={onAddPage}
               onRequestDeletePage={onRequestDeletePage}
-              onTogglePageEnabled={onTogglePageEnabled}
+              onSetPageMode={onSetPageMode}
               disabled={disabled}
               base={base}
               accentColor={accentColor}

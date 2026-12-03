@@ -5,15 +5,11 @@ import ProductList from "../../organism/productlist/ProductList.jsx";
 import Pagination from "../../organism/pagination/Pagination.jsx";
 import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
-import PageRenderer from "../../organism/webbuilder/PageRenderer.jsx";
 import "./BakulPetiHome.css";
 
 const BakulPetiHome = forwardRef(
   (
     {
-      pageDocument = null,
-      renderItem,
-      entryFor,
       base = {},
       products = [],
       isLoading = false,
@@ -46,11 +42,6 @@ const BakulPetiHome = forwardRef(
     ref
   ) => {
     const clampedGap = Math.min(64, Math.max(0, Number(gap) || 0));
-    const hasDocument =
-      pageDocument &&
-      ((pageDocument.body && pageDocument.body.items && pageDocument.body.items.length > 0) ||
-        (pageDocument.header && pageDocument.header.items && pageDocument.header.items.length > 0) ||
-        (pageDocument.footer && pageDocument.footer.items && pageDocument.footer.items.length > 0));
 
     const pageStyle = {
       "--bakulpetihome-gap": `${clampedGap}px`,
@@ -80,9 +71,6 @@ const BakulPetiHome = forwardRef(
           {...headerProps}
         />
         <main className="bakulpetihome__main">
-          {hasDocument ? (
-            <PageRenderer document={pageDocument} renderItem={renderItem} entryFor={entryFor} base={base} />
-          ) : null}
           {categories.length > 0 ? (
             <div className="bakulpetihome__categories">
               <TabNavigation
