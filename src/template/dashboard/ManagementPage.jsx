@@ -30,6 +30,7 @@ const EMPTY_PRODUCT_DRAFT = {
   category: "",
   material: "",
   description: "",
+  featured: false,
   photoUrl: "",
   priceText: "",
   stockText: "",
@@ -263,6 +264,7 @@ const ManagementPage = forwardRef(
         category: product.category || "",
         material: product.material || "",
         description: product.description || "",
+        featured: Boolean(product.featured),
         photoUrl: product.photoUrl || "",
         priceText: formatRupiah(product.price),
         stockText: String(product.stock ?? ""),
@@ -309,6 +311,7 @@ const ManagementPage = forwardRef(
           lengthCm: parseNumber(productDraft.length),
           widthCm: parseNumber(productDraft.width),
           heightCm: parseNumber(productDraft.height),
+          featured: Boolean(productDraft.featured),
           contacts: contactsDraft.filter((contact) => contact.type.trim() && contact.value.trim()),
         };
         await onSaveProduct(payload, isNewProduct, selectedProductSlug);
@@ -535,6 +538,8 @@ const ManagementPage = forwardRef(
           onMaterialChange={(input) => setProductDraft({ ...productDraft, material: fieldValue(input) })}
           description={productDraft.description}
           onDescriptionChange={(input) => setProductDraft({ ...productDraft, description: fieldValue(input) })}
+          featured={productDraft.featured}
+          onFeaturedChange={(value) => setProductDraft({ ...productDraft, featured: Boolean(value) })}
           photos={productDraft.photoUrl ? [productDraft.photoUrl] : []}
           onAddPhoto={() => productPhotoInputRef.current && productPhotoInputRef.current.click()}
           onRemovePhoto={() => setProductDraft({ ...productDraft, photoUrl: "" })}

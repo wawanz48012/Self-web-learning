@@ -1,6 +1,7 @@
 import React, { forwardRef } from "react";
 import Header from "../../organism/header/Header.jsx";
 import Footer from "../../organism/footer/Footer.jsx";
+import ProductCarousel from "../../molecule/productcarousel/ProductCarousel.jsx";
 import ProductList from "../../organism/productlist/ProductList.jsx";
 import Pagination from "../../organism/pagination/Pagination.jsx";
 import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
@@ -12,6 +13,8 @@ const BakulPetiHome = forwardRef(
     {
       base = {},
       products = [],
+      featuredProducts = [],
+      onFeaturedClick,
       isLoading = false,
       searchValue = "",
       onSearchChange,
@@ -73,6 +76,16 @@ const BakulPetiHome = forwardRef(
           {...headerProps}
         />
         <main className="bakulpetihome__main">
+          {featuredProducts.length > 0 ? (
+            <ProductCarousel
+              products={featuredProducts}
+              onProductClick={onFeaturedClick || onProductClick}
+              accentColor={accentColor}
+              surfaceColor={base.surface || "#f3f4f6"}
+              textColor={textColor}
+              badgeProps={{ bgColor: accentColor, textColor: "#ffffff" }}
+            />
+          ) : null}
           {categories.length > 0 ? (
             <div className="bakulpetihome__categories">
               <TabNavigation

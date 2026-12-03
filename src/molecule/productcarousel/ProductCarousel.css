@@ -1,0 +1,87 @@
+.productcarousel {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--productcarousel-radius, 16px);
+  background: var(--productcarousel-surface, #f3f4f6);
+}
+
+.productcarousel__track {
+  display: flex;
+  transition: transform 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productcarousel__track {
+    transition: none;
+  }
+}
+
+.productcarousel__slide {
+  flex: 0 0 100%;
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.productcarousel__photo {
+  width: 140px;
+  flex-shrink: 0;
+}
+
+.productcarousel__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.productcarousel__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.productcarousel__controls {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.productcarousel__dots {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.375rem;
+}
+
+.productcarousel__dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--productcarousel-accent, #38bdf8) 35%, transparent);
+  cursor: pointer;
+}
+
+.productcarousel__dot--active {
+  background: var(--productcarousel-accent, #38bdf8);
+}
+
+@media (max-width: 640px) {
+  .productcarousel__photo {
+    width: 96px;
+  }
+
+  .productcarousel__slide {
+    padding: 1rem;
+    gap: 1rem;
+  }
+}

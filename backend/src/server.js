@@ -629,6 +629,7 @@ app.get("/api/products", async (req, res) => {
   const { page, limit, offset } = paginationParams(req);
   const q = (req.query.q || "").trim();
   const category = (req.query.category || req.query.tag || "").trim();
+  const featuredOnly = req.query.featured === "1" || req.query.featured === "true";
   const conditions = [];
   const params = [];
   if (q) {
@@ -638,6 +639,9 @@ app.get("/api/products", async (req, res) => {
   if (category) {
     params.push(category);
     conditions.push(`category ILIKE $${params.length}`);
+  }
+  if (featuredOnly) {
+    conditions.push("featured = true");
   }
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const totalResult = await query(`SELECT COUNT(*)::int AS total FROM products ${where}`, params);
@@ -688,11 +692,11 @@ app.get("/api/admin/products/:slug/contacts", requireAdmin, async (req, res) => 
 });
 
 app.post("/api/admin/products", requireAdmin, async (req, res) => {
-  const { name, slug, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
+  const { name, slug, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, featured, contacts } = req.body || {};
   if (!name) return res.status(400).json({ error: "Nama produk wajib diisi" });
   const inserted = await query(
-    `INSERT INTO products (name, slug, category, material, description, photo_url, stock, price, length_cm, width_cm, height_cm)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+    `INSERT INTO products (name, slug, category, material, description, photo_url, stock, price, length_cm, width_cm, height_cm, featured)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
     [
       name,
       slugify(slug || name),
@@ -705,6 +709,7 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
       Number(lengthCm) || 0,
       Number(widthCm) || 0,
       Number(heightCm) || 0,
+      featured === true || featured === "true",
     ]
   );
   const product = inserted.rows[0];
@@ -723,13 +728,14 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
 });
 
 app.put("/api/admin/products/:slug", requireAdmin, async (req, res) => {
-  const { name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
+  const { name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, featured, contacts } = req.body || {};
   const updated = await query(
     `UPDATE products SET name = COALESCE($1, name), category = COALESCE($2, category), material = COALESCE($3, material),
      description = COALESCE($4, description), photo_url = COALESCE($5, photo_url),
      stock = COALESCE($6, stock), price = COALESCE($7, price),
-     length_cm = COALESCE($8, length_cm), width_cm = COALESCE($9, width_cm), height_cm = COALESCE($10, height_cm)
-     WHERE slug = $11 RETURNING *`,
+     length_cm = COALESCE($8, length_cm), width_cm = COALESCE($9, width_cm), height_cm = COALESCE($10, height_cm),
+     featured = COALESCE($11, featured)
+     WHERE slug = $12 RETURNING *`,
     [
       name || null,
       category ?? null,
@@ -741,6 +747,7 @@ app.put("/api/admin/products/:slug", requireAdmin, async (req, res) => {
       lengthCm === undefined ? null : Number(lengthCm),
       widthCm === undefined ? null : Number(widthCm),
       heightCm === undefined ? null : Number(heightCm),
+      featured === undefined ? null : featured === true || featured === "true",
       req.params.slug,
     ]
   );

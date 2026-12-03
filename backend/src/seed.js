@@ -67,11 +67,11 @@ await query(
 );
 
 const product1 = await query(
-  `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm)
-   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category, stock = EXCLUDED.stock, price = EXCLUDED.price
+  `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm, featured)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category, stock = EXCLUDED.stock, price = EXCLUDED.price, featured = EXCLUDED.featured
    RETURNING id`,
-  ["Peti Kayu Contoh 1", "peti-kayu-contoh-1", "Peti Kecil", "", 10, 50000, 40, 30, 25]
+  ["Peti Kayu Contoh 1", "peti-kayu-contoh-1", "Peti Kecil", "", 10, 50000, 40, 30, 25, true]
 );
 const product2 = await query(
   `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm)

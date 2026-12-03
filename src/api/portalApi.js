@@ -87,8 +87,8 @@ const listChapters = (slug) => request(`/api/novels/${slug}/chapters`);
 
 const getChapter = (slug, number) => request(`/api/novels/${slug}/chapters/${number}`);
 
-const listProducts = ({ q, page, limit, category, tag } = {}) =>
-  request(`/api/products${buildQuery({ q, page, limit, category, tag })}`);
+const listProducts = ({ q, page, limit, category, tag, featured } = {}) =>
+  request(`/api/products${buildQuery({ q, page, limit, category, tag, featured })}`);
 
 const listProductCategories = () => request("/api/products/categories");
 
@@ -169,16 +169,16 @@ const adminUpdateChapter = (slug, number, { title, content }) =>
 const adminDeleteChapter = (slug, number) =>
   request(`/api/admin/novels/${slug}/chapters/${number}`, { method: "DELETE" });
 
-const adminCreateProduct = ({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }) =>
+const adminCreateProduct = ({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, featured, contacts }) =>
   request("/api/admin/products", {
     method: "POST",
-    body: JSON.stringify({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }),
+    body: JSON.stringify({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, featured, contacts }),
   });
 
-const adminUpdateProduct = (slug, { name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }) =>
+const adminUpdateProduct = (slug, { name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, featured, contacts }) =>
   request(`/api/admin/products/${slug}`, {
     method: "PUT",
-    body: JSON.stringify({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }),
+    body: JSON.stringify({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, featured, contacts }),
   });
 
 const adminDeleteProduct = (slug) =>
