@@ -458,7 +458,7 @@ const ProfileCmsForm = forwardRef(
             value={appearance.fontSize || 16}
             min={10}
             max={32}
-            onChange={(value) => updateAppearance({ fontSize: value })}
+            onChange={(event) => updateAppearance({ fontSize: Number(event.target.value) })}
             disabled={disabled}
             {...sliderProps}
           />
@@ -482,7 +482,7 @@ const ProfileCmsForm = forwardRef(
             value={appearance.bgSize || 80}
             min={16}
             max={320}
-            onChange={(value) => updateAppearance({ bgSize: value })}
+            onChange={(event) => updateAppearance({ bgSize: Number(event.target.value) })}
             disabled={disabled}
             {...sliderProps}
           />
@@ -495,7 +495,7 @@ const ProfileCmsForm = forwardRef(
             value={appearance.bgSpacing || 24}
             min={0}
             max={160}
-            onChange={(value) => updateAppearance({ bgSpacing: value })}
+            onChange={(event) => updateAppearance({ bgSpacing: Number(event.target.value) })}
             disabled={disabled}
             {...sliderProps}
           />
@@ -508,7 +508,7 @@ const ProfileCmsForm = forwardRef(
             value={appearance.bgRotation || 0}
             min={0}
             max={360}
-            onChange={(value) => updateAppearance({ bgRotation: value })}
+            onChange={(event) => updateAppearance({ bgRotation: Number(event.target.value) })}
             disabled={disabled}
             {...sliderProps}
           />
@@ -521,7 +521,7 @@ const ProfileCmsForm = forwardRef(
             value={appearance.bgTransparency || 0}
             min={0}
             max={100}
-            onChange={(value) => updateAppearance({ bgTransparency: value })}
+            onChange={(event) => updateAppearance({ bgTransparency: Number(event.target.value) })}
             disabled={disabled}
             {...sliderProps}
           />

@@ -1,12 +1,42 @@
+body:has(.profiladmin) {
+  background-color: #0b0b10;
+}
+
 .profiladmin {
   display: flex;
   flex-direction: column;
   gap: var(--profiladmin-gap, 32px);
   width: 100%;
   max-width: 960px;
+  min-height: 100vh;
   margin: 0 auto;
   padding: 2rem 1rem;
   box-sizing: border-box;
+  color: var(--profiladmin-text, #f9fafb);
+  overflow-x: clip;
+}
+
+.profiladmin__parallax {
+  transform: translateY(var(--profiladmin-parallax-y, 0px));
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  will-change: transform, opacity;
+}
+
+.profiladmin__parallax--revealed {
+  opacity: 1;
+}
+
+.profiladmin__divider {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profiladmin__parallax {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
 }
 
 .profiladmin__hero {

@@ -79,6 +79,7 @@ const BUILTIN_PAGES = [
   ["nananovel", "baca-novel"],
   ["bakulpeti", "beranda"],
   ["bakulpeti", "profil-produk"],
+  ["profiladmin", "beranda"],
 ];
 
 for (const [web, slug] of BUILTIN_PAGES) {
