@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useState } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Divider from "../../atom/divider/Divider.jsx";
+import Slider from "../../atom/slider/Slider.jsx";
 import Text from "../../atom/text/Text.jsx";
 import Navigation from "../../organism/navigation/Navigation.jsx";
 import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
@@ -48,6 +49,8 @@ const DashboardTemplate = forwardRef(
       onTabChange,
       themeColor = "#f97316",
       baseColor = "hitam",
+      pageSize = 6,
+      showPageSize = true,
       onApplyTheme,
       themeColors = THEME_COLORS,
       baseThemes = BASE_THEMES,
@@ -75,6 +78,8 @@ const DashboardTemplate = forwardRef(
     const [themeOpen, setThemeOpen] = useState(false);
     const [pendingTheme, setPendingTheme] = useState(themeColor);
     const [pendingBase, setPendingBase] = useState(baseColor);
+    const clampedPageSize = Math.min(24, Math.max(1, Math.round(Number(pageSize) || 6)));
+    const [pendingPageSize, setPendingPageSize] = useState(clampedPageSize);
     const [menuOpen, setMenuOpen] = useState(false);
 
     useEffect(() => {
@@ -111,13 +116,14 @@ const DashboardTemplate = forwardRef(
       if (!themeOpen) {
         setPendingTheme(themeColor);
         setPendingBase(baseColor);
+        setPendingPageSize(clampedPageSize);
       }
       setThemeOpen(!themeOpen);
     };
 
     const handleApplyTheme = () => {
       if (onApplyTheme) {
-        onApplyTheme(pendingTheme, pendingBase);
+        onApplyTheme(pendingTheme, pendingBase, pendingPageSize);
       }
       setThemeOpen(false);
     };
@@ -261,6 +267,24 @@ const DashboardTemplate = forwardRef(
                   <Text as="span" size="sm" textColor={basePreset.muted}>
                     {pendingTheme}
                   </Text>
+                  {showPageSize ? (
+                    <>
+                      <Text as="span" size="sm" bold textColor={basePreset.text}>
+                        Item per Halaman
+                      </Text>
+                      <Slider
+                        value={pendingPageSize}
+                        min={1}
+                        max={24}
+                        step={1}
+                        onChange={(event) => setPendingPageSize(Number(event.target.value))}
+                        aria-label="Item per Halaman"
+                      />
+                      <Text as="span" size="sm" textColor={basePreset.muted}>
+                        {pendingPageSize}
+                      </Text>
+                    </>
+                  ) : null}
                   <Button fullWidth bgColor={pendingTheme} textColor="#ffffff" onClick={handleApplyTheme}>
                     Apply
                   </Button>

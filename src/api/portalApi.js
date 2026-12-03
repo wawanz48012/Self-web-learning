@@ -58,10 +58,10 @@ const setPageMode = (web, slug, mode, replacementSlug = "") =>
 
 const getTheme = (web) => request(`/api/themes/${web}`);
 
-const applyTheme = (web, accent, base) =>
+const applyTheme = (web, accent, base, pageSize) =>
   request(`/api/admin/themes/${web}`, {
     method: "PUT",
-    body: JSON.stringify({ accent, base }),
+    body: JSON.stringify({ accent, base, pageSize }),
   });
 
 const buildQuery = (params) => {

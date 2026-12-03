@@ -378,27 +378,48 @@ app.put("/api/admin/pages/:web/:slug/mode", requireAdmin, async (req, res) => {
   res.json({ page: updated.rows[0] });
 });
 
+const DEFAULT_PAGE_SIZES = { nananovel: 6, bakulpeti: 5, profiladmin: 6 };
+
+const clampPageSize = (value, web) => {
+  const fallback = DEFAULT_PAGE_SIZES[web] || 6;
+  if (value === null || value === undefined || value === "") return fallback;
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return fallback;
+  return Math.min(24, Math.max(1, Math.round(numeric)));
+};
+
+const withPageSize = (row, web) => ({
+  web: row.web,
+  accent: row.accent,
+  base: row.base,
+  pageSize: clampPageSize(row.page_size, web),
+  updated_at: row.updated_at,
+});
+
 app.get("/api/themes/:web", async (req, res) => {
   const { web } = req.params;
   if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
-  const result = await query("SELECT web, accent, base, updated_at FROM themes WHERE web = $1", [
+  const result = await query("SELECT web, accent, base, page_size, updated_at FROM themes WHERE web = $1", [
     web,
   ]);
-  const theme = result.rows[0] || { web, accent: "#f97316", base: "hitam" };
-  res.json({ theme });
+  const row = result.rows[0] || { web, accent: "#f97316", base: "hitam", page_size: null };
+  res.json({ theme: withPageSize(row, web) });
 });
 
 app.put("/api/admin/themes/:web", requireAdmin, async (req, res) => {
   const { web } = req.params;
   if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
-  const { accent, base } = req.body || {};
+  const { accent, base, pageSize } = req.body || {};
+  const hasPageSize = pageSize !== undefined && pageSize !== null && pageSize !== "";
+  const clampedPageSize = hasPageSize ? clampPageSize(pageSize, web) : null;
   const upserted = await query(
-    `INSERT INTO themes (web, accent, base) VALUES ($1, $2, $3)
-     ON CONFLICT (web) DO UPDATE SET accent = EXCLUDED.accent, base = EXCLUDED.base, updated_at = now()
-     RETURNING web, accent, base, updated_at`,
-    [web, accent || "#f97316", base || "hitam"]
+    `INSERT INTO themes (web, accent, base, page_size) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (web) DO UPDATE SET accent = EXCLUDED.accent, base = EXCLUDED.base,
+       page_size = COALESCE(EXCLUDED.page_size, themes.page_size), updated_at = now()
+     RETURNING web, accent, base, page_size, updated_at`,
+    [web, accent || "#f97316", base || "hitam", clampedPageSize]
   );
-  res.json({ theme: upserted.rows[0] });
+  res.json({ theme: withPageSize(upserted.rows[0], web) });
 });
 
 const NOVEL_LIST_SELECT = `SELECT n.*,

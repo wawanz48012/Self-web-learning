@@ -113,16 +113,16 @@ for (const [web, slug] of BUILTIN_PAGES) {
 }
 
 const DEFAULT_THEMES = {
-  nananovel: { accent: "#facc15", base: "hitam" },
-  bakulpeti: { accent: "#38bdf8", base: "putih" },
-  profiladmin: { accent: "#8b5cf6", base: "hitam" },
+  nananovel: { accent: "#facc15", base: "hitam", pageSize: 6 },
+  bakulpeti: { accent: "#38bdf8", base: "putih", pageSize: 5 },
+  profiladmin: { accent: "#8b5cf6", base: "hitam", pageSize: 6 },
 };
 
 for (const [web, theme] of Object.entries(DEFAULT_THEMES)) {
   await query(
-    `INSERT INTO themes (web, accent, base) VALUES ($1, $2, $3)
+    `INSERT INTO themes (web, accent, base, page_size) VALUES ($1, $2, $3, $4)
      ON CONFLICT (web) DO NOTHING`,
-    [web, theme.accent, theme.base]
+    [web, theme.accent, theme.base, theme.pageSize]
   );
 }
 
