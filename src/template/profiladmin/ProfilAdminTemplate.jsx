@@ -139,7 +139,7 @@ const ProfilAdminTemplate = forwardRef(
       "--profiladmin-muted": "#9ca3af",
       backgroundColor: bgColor,
       backgroundImage: motifImage,
-      backgroundSize: bgImage ? undefined : `${motifTile}px ${motifTile}px, ${motifTile}px ${motifTile}px, ${motifTile}px ${motifTile}px`,
+      backgroundSize: `${motifTile}px ${motifTile}px, ${motifTile}px ${motifTile}px, ${motifTile}px ${motifTile}px`,
       color: "#f9fafb",
       fontFamily,
       fontSize: `${baseFontSize}px`,

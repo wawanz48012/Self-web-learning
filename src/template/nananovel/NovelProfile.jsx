@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useState } from "react";
 import Header from "../../organism/header/Header.jsx";
 import Footer from "../../organism/footer/Footer.jsx";
 import NovelHeader from "../../organism/novelheader/NovelHeader.jsx";
@@ -32,6 +32,8 @@ const NovelProfile = forwardRef(
       onLogout,
       onLogoClick,
       onSearch,
+      searchValue,
+      onSearchChange,
       accentColor = "#facc15",
       bgColor = "#0b0b0f",
       textColor = "#f9fafb",
@@ -48,6 +50,15 @@ const NovelProfile = forwardRef(
     ref
   ) => {
     const clampedGap = Math.min(64, Math.max(0, Number(gap) || 0));
+    const [localSearchValue, setLocalSearchValue] = useState("");
+    const effectiveSearchValue = searchValue !== undefined ? searchValue : localSearchValue;
+    const handleSearchChange = (input) => {
+      const nextValue = typeof input === "string" ? input : input && input.target ? input.target.value : "";
+      setLocalSearchValue(nextValue);
+      if (onSearchChange) {
+        onSearchChange(input);
+      }
+    };
 
     const pageStyle = {
       "--novelprofile-gap": `${clampedGap}px`,
@@ -65,6 +76,8 @@ const NovelProfile = forwardRef(
           titleSecond="Novel"
           firstColor={accentColor}
           secondColor={textColor}
+          searchValue={effectiveSearchValue}
+          onSearchChange={handleSearchChange}
           onSearch={onSearch}
           searchPlaceholder="Cari novel..."
           isLoggedIn={isLoggedIn}
@@ -72,6 +85,8 @@ const NovelProfile = forwardRef(
           onLogin={onLogin}
           onLogout={onLogout}
           onLogoClick={onLogoClick}
+          searchProps={{ buttonProps: { bgColor: accentColor, textColor: "#111827" } }}
+          buttonProps={{ bgColor: accentColor, textColor: "#111827" }}
           {...headerProps}
         />
         <main className="novelprofile__main">
@@ -91,6 +106,7 @@ const NovelProfile = forwardRef(
                 infoProps={{ textColor }}
                 synopsisTitleProps={{ textColor }}
                 synopsisProps={{ textColor }}
+                badgeProps={{ bgColor: accentColor, textColor: "#111827" }}
                 {...novelHeaderProps}
               />
               <div className="novelprofile__bookmark">
@@ -127,6 +143,8 @@ const NovelProfile = forwardRef(
                 guestTextProps={{ textColor }}
                 emptyProps={{ textColor }}
                 itemProps={{ nameProps: { textColor }, timeProps: { textColor }, commentProps: { textColor } }}
+                formProps={{ buttonProps: { bgColor: accentColor, textColor: "#111827" } }}
+                guestButtonProps={{ bgColor: accentColor, textColor: "#111827" }}
                 {...commentProps}
               />
             </>

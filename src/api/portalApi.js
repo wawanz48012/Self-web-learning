@@ -25,6 +25,12 @@ const adminLogout = () => request("/api/admin/logout", { method: "POST" });
 
 const adminMe = () => request("/api/admin/me");
 
+const adminChangePassword = (currentPassword, newPassword) =>
+  request("/api/admin/change-password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+
 const listPages = (web) => request(`/api/pages/${web}`);
 
 const getPage = (web, slug) => request(`/api/pages/${web}/${slug}`);
@@ -200,6 +206,7 @@ export {
   adminLogin,
   adminLogout,
   adminMe,
+  adminChangePassword,
   listPages,
   getPage,
   createPage,

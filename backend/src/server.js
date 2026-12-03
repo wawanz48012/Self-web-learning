@@ -45,7 +45,36 @@ mkdirSync(uploadsDir, { recursive: true });
 app.use("/uploads", express.static(uploadsDir));
 
 const UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
-const UPLOAD_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
+const UPLOAD_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".svg"];
+
+const matchesMagicBytes = (extension, buffer) => {
+  if (extension === ".png") {
+    return buffer.length >= 4 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+  }
+  if (extension === ".jpg" || extension === ".jpeg") {
+    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (extension === ".webp") {
+    return (
+      buffer.length >= 12 &&
+      buffer.toString("ascii", 0, 4) === "RIFF" &&
+      buffer.toString("ascii", 8, 12) === "WEBP"
+    );
+  }
+  if (extension === ".svg") {
+    const text = buffer.toString("utf8").trimStart().toLowerCase();
+    return text.startsWith("<svg") || text.startsWith("<?xml");
+  }
+  return false;
+};
+
+const isSafeSvg = (buffer) => {
+  const text = buffer.toString("utf8").toLowerCase();
+  if (text.includes("<script")) return false;
+  if (text.includes("javascript:")) return false;
+  if (/\son\w+\s*=/.test(text)) return false;
+  return true;
+};
 
 app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, async (req, res) => {
   const { filename, dataBase64 } = req.body || {};
@@ -54,7 +83,7 @@ app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, asyn
   }
   const extension = String(filename).toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || "";
   if (!UPLOAD_EXTENSIONS.includes(extension)) {
-    return res.status(400).json({ error: "Tipe file tidak didukung, pakai png/jpg/webp" });
+    return res.status(400).json({ error: "Tipe file tidak didukung, pakai png/jpg/webp/svg" });
   }
   const base64Text = String(dataBase64).replace(/^data:[^;]+;base64,/, "");
   const buffer = Buffer.from(base64Text, "base64");
@@ -63,6 +92,12 @@ app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, asyn
   }
   if (buffer.length > UPLOAD_MAX_BYTES) {
     return res.status(413).json({ error: "Ukuran gambar melebihi batas 2MB" });
+  }
+  if (!matchesMagicBytes(extension, buffer)) {
+    return res.status(400).json({ error: "Isi file tidak cocok dengan ekstensinya" });
+  }
+  if (extension === ".svg" && !isSafeSvg(buffer)) {
+    return res.status(400).json({ error: "File SVG mengandung konten berbahaya" });
   }
   const baseName = String(filename)
     .toLowerCase()
@@ -151,6 +186,25 @@ app.get("/api/admin/me", async (req, res) => {
   const user = await currentUser(req, "dashboard");
   if (!user) return res.status(401).json({ error: "Belum login" });
   res.json({ user });
+});
+
+app.post("/api/admin/change-password", requireAdmin, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: "Password lama dan password baru wajib diisi" });
+  }
+  if (String(newPassword).length < 6) {
+    return res.status(400).json({ error: "Password baru minimal 6 karakter" });
+  }
+  const user = await currentUser(req, "dashboard");
+  const result = await query("SELECT * FROM admin_users WHERE id = $1", [user.id]);
+  const admin = result.rows[0];
+  if (!admin || !(await verifyPassword(currentPassword, admin.password_hash))) {
+    return res.status(401).json({ error: "Password lama salah" });
+  }
+  const newHash = await hashPassword(newPassword);
+  await query("UPDATE admin_users SET password_hash = $1 WHERE id = $2", [newHash, admin.id]);
+  res.json({ ok: true });
 });
 
 app.post("/api/:web/register", async (req, res) => {
@@ -826,6 +880,7 @@ const profilAdminRowToProfile = (row) => {
       bgSpacing: Number(display.bgSpacing) || 24,
       bgRotation: Number(display.bgRotation) || 0,
       bgTransparency: Number(display.bgTransparency) || 0,
+      bgSvgUrl: display.bgSvgUrl || "",
     },
   };
 };

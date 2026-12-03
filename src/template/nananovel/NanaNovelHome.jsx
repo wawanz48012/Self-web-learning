@@ -72,6 +72,8 @@ const NanaNovelHome = forwardRef(
           onLogin={onLogin}
           onLogout={onLogout}
           onLogoClick={onLogoClick}
+          searchProps={{ buttonProps: { bgColor: accentColor, textColor: "#111827" } }}
+          buttonProps={{ bgColor: accentColor, textColor: "#111827" }}
           {...headerProps}
         />
         <main className="nananovelhome__main">
@@ -96,7 +98,7 @@ const NanaNovelHome = forwardRef(
               novels={continueReading}
               onNovelClick={onContinueClick}
               titleProps={{ textColor }}
-              novelProps={{ titleProps: { textColor }, infoProps: { textColor } }}
+              novelProps={{ titleProps: { textColor }, infoProps: { textColor }, badgeProps: { bgColor: accentColor, textColor: "#111827" } }}
               {...gridProps}
             />
           ) : null}
@@ -106,7 +108,7 @@ const NanaNovelHome = forwardRef(
               novels={bookmarks}
               onNovelClick={onBookmarkClick}
               titleProps={{ textColor }}
-              novelProps={{ titleProps: { textColor }, infoProps: { textColor } }}
+              novelProps={{ titleProps: { textColor }, infoProps: { textColor }, badgeProps: { bgColor: accentColor, textColor: "#111827" } }}
               {...gridProps}
             />
           ) : null}
@@ -120,7 +122,7 @@ const NanaNovelHome = forwardRef(
               emptyTitle="Belum ada novel"
               emptyDescription="Novel yang dicari tidak ditemukan."
               titleProps={{ textColor }}
-              novelProps={{ titleProps: { textColor }, infoProps: { textColor } }}
+              novelProps={{ titleProps: { textColor }, infoProps: { textColor }, badgeProps: { bgColor: accentColor, textColor: "#111827" } }}
               emptyProps={{ titleProps: { textColor }, descriptionProps: { textColor } }}
               pagination={
                 <Pagination

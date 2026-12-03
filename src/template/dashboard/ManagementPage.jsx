@@ -55,6 +55,7 @@ const ManagementPage = forwardRef(
       profile = {},
       onSaveProfile,
       onUploadImage,
+      onChangePassword,
       accentColor = "#f97316",
       baseTheme = null,
       gap = 16,
@@ -80,9 +81,13 @@ const ManagementPage = forwardRef(
     const [isSaving, setIsSaving] = useState(false);
     const [statusText, setStatusText] = useState("");
     const [uploadStatus, setUploadStatus] = useState("");
+    const [passwordForm, setPasswordForm] = useState({ currentPassword: "", newPassword: "" });
+    const [passwordStatus, setPasswordStatus] = useState("");
+    const [isChangingPassword, setIsChangingPassword] = useState(false);
     const coverInputRef = useRef(null);
     const productPhotoInputRef = useRef(null);
     const profilePhotoInputRef = useRef(null);
+    const profileBgInputRef = useRef(null);
 
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
     const base = {
@@ -576,6 +581,7 @@ const ManagementPage = forwardRef(
               photos: (profileDraft.photos || []).filter((photo, i) => i !== index),
             })
           }
+          onUploadBackground={() => profileBgInputRef.current && profileBgInputRef.current.click()}
           onSave={handleSaveProfile}
           isSaving={isSaving}
           disabled={isSaving}
@@ -596,11 +602,80 @@ const ManagementPage = forwardRef(
             )
           }
         />
+        <input
+          ref={profileBgInputRef}
+          type="file"
+          accept=".svg,image/svg+xml"
+          aria-label="Upload background SVG"
+          className="management__file-input"
+          onChange={(event) =>
+            handleFileUpload(event, (url) =>
+              setProfileDraft((previous) => ({
+                ...previous,
+                appearance: { ...(previous.appearance || {}), bgSvgUrl: url },
+              }))
+            )
+          }
+        />
       </div>
     );
 
+    const handleChangePassword = async () => {
+      if (!onChangePassword) {
+        return;
+      }
+      setIsChangingPassword(true);
+      setPasswordStatus("");
+      try {
+        await onChangePassword(passwordForm.currentPassword, passwordForm.newPassword);
+        setPasswordForm({ currentPassword: "", newPassword: "" });
+        setPasswordStatus("Password admin berhasil diganti.");
+      } catch (error) {
+        setPasswordStatus(`Gagal mengganti password: ${error.message}`);
+      } finally {
+        setIsChangingPassword(false);
+      }
+    };
+
     return (
       <section ref={ref} className={combinedClasses} style={pageStyle} {...props}>
+        {onChangePassword ? (
+          <div className="management__editor">
+            <Text as="h3" size="lg" bold textColor={base.text}>
+              Ganti Password Admin
+            </Text>
+            <FormField
+              label="Password Lama"
+              type="password"
+              placeholder="Password lama"
+              value={passwordForm.currentPassword}
+              onChange={(input) => setPasswordForm({ ...passwordForm, currentPassword: fieldValue(input) })}
+              labelProps={{ textColor: base.text }}
+            />
+            <FormField
+              label="Password Baru"
+              type="password"
+              placeholder="Password baru (minimal 6 karakter)"
+              value={passwordForm.newPassword}
+              onChange={(input) => setPasswordForm({ ...passwordForm, newPassword: fieldValue(input) })}
+              labelProps={{ textColor: base.text }}
+            />
+            <Button
+              bgColor={accentColor}
+              textColor="#111827"
+              isLoading={isChangingPassword}
+              disabled={isChangingPassword}
+              onClick={handleChangePassword}
+            >
+              Ganti Password
+            </Button>
+            {passwordStatus ? (
+              <Text as="p" size="sm" textColor={base.muted}>
+                {passwordStatus}
+              </Text>
+            ) : null}
+          </div>
+        ) : null}
         {statusText ? (
           <Text as="p" size="sm" textColor={base.muted}>
             {statusText}

@@ -77,6 +77,7 @@ const ProfilAdminPage = forwardRef(
       sections={sections}
       contacts={contacts}
       appearance={appearance}
+      bgImage={appearance.bgSvgUrl || ""}
       accentColor={accentColor}
       bgColor={bgColor}
       className={className}

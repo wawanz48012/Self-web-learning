@@ -68,6 +68,8 @@ const BakulPetiHome = forwardRef(
           onLogin={onLogin}
           onLogout={onLogout}
           onLogoClick={onLogoClick}
+          searchProps={{ buttonProps: { bgColor: accentColor, textColor: "#ffffff" } }}
+          buttonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
           {...headerProps}
         />
         <main className="bakulpetihome__main">
