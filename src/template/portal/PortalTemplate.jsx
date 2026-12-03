@@ -14,7 +14,7 @@ const DEFAULT_BOXES = [
     firstColor: "#facc15",
     secondColor: "#ffffff",
     logoLetter: "N",
-    description: "<deskripsi web>",
+    description: "Web novel — baca Bloom on Snowfield, login untuk berkomentar & bookmark.",
   },
   {
     key: "bakulpeti",
@@ -23,7 +23,7 @@ const DEFAULT_BOXES = [
     firstColor: "#38bdf8",
     secondColor: "#ffffff",
     logoLetter: "B",
-    description: "<deskripsi web>",
+    description: "Katalog peti kayu UMKM lokal — login untuk membuka kontak penjual.",
   },
   {
     key: "profiladmin",
@@ -32,7 +32,7 @@ const DEFAULT_BOXES = [
     firstColor: "#8b5cf6",
     secondColor: "#ffffff",
     logoLetter: "P",
-    description: "<deskripsi web>",
+    description: "CV publik Wawan Wijanarko — perjalanan karir, pendidikan, keahlian.",
   },
   {
     key: "dashboardadmin",
@@ -41,7 +41,7 @@ const DEFAULT_BOXES = [
     firstColor: "#f97316",
     secondColor: "#ffffff",
     logoLetter: "D",
-    description: "<deskripsi web>",
+    description: "Area privat admin — satu-satunya pintu login pengelola portal.",
   },
 ];
 
