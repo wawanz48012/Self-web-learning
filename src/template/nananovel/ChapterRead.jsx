@@ -15,6 +15,9 @@ const ChapterRead = forwardRef(
       content = "",
       prevChapter = null,
       nextChapter = null,
+      chapters = [],
+      currentChapterNumber = null,
+      onChapterSelect,
       isLoading = false,
       notFound = false,
       onPrev,
@@ -112,6 +115,25 @@ const ChapterRead = forwardRef(
                 >
                   ← Chapter Sebelumnya
                 </Button>
+                {chapters.length > 0 ? (
+                  <select
+                    className="chapterread__picker"
+                    aria-label="Pilih chapter"
+                    value={currentChapterNumber === null ? "" : String(currentChapterNumber)}
+                    onChange={(event) => onChapterSelect && onChapterSelect(Number(event.target.value))}
+                    style={{
+                      "--chapterread-picker-bg": "#26262f",
+                      "--chapterread-picker-text": textColor,
+                      "--chapterread-picker-border": accentColor,
+                    }}
+                  >
+                    {chapters.map((chapter) => (
+                      <option key={chapter.value} value={String(chapter.value)}>
+                        {chapter.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
                 <Button
                   bgColor={accentColor}
                   textColor="#111827"

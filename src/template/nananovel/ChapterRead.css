@@ -21,8 +21,20 @@
 .chapterread__nav {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+.chapterread__picker {
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--chapterread-picker-border, #facc15);
+  background: var(--chapterread-picker-bg, #26262f);
+  color: var(--chapterread-picker-text, #f9fafb);
+  font: inherit;
+  max-width: 100%;
 }
 
 .chapterread .header__auth .text {

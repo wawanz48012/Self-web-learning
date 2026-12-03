@@ -75,12 +75,13 @@ const buildQuery = (params) => {
   return text ? `?${text}` : "";
 };
 
-const listNovels = ({ q, page, limit, tag, category } = {}) =>
-  request(`/api/novels${buildQuery({ q, page, limit, tag, category })}`);
+const listNovels = ({ q, page, limit, tag, category, sort } = {}) =>
+  request(`/api/novels${buildQuery({ q, page, limit, tag, category, sort })}`);
 
 const listNovelCategories = () => request("/api/novels/categories");
 
-const getNovel = (slug) => request(`/api/novels/${slug}`);
+const getNovel = (slug, { countView = true } = {}) =>
+  request(`/api/novels/${slug}${countView ? "" : "?countView=0"}`);
 
 const listChapters = (slug) => request(`/api/novels/${slug}/chapters`);
 
@@ -138,16 +139,16 @@ const recordHistory = (novelSlug, chapterNumber) =>
     body: JSON.stringify({ novelSlug, chapterNumber }),
   });
 
-const adminCreateNovel = ({ title, synopsis, coverUrl, tags }) =>
+const adminCreateNovel = ({ title, synopsis, coverUrl, tags, status, author, releaseYear }) =>
   request("/api/admin/novels", {
     method: "POST",
-    body: JSON.stringify({ title, synopsis, coverUrl, tags }),
+    body: JSON.stringify({ title, synopsis, coverUrl, tags, status, author, releaseYear }),
   });
 
-const adminUpdateNovel = (slug, { title, synopsis, coverUrl, tags }) =>
+const adminUpdateNovel = (slug, { title, synopsis, coverUrl, tags, status, author, releaseYear }) =>
   request(`/api/admin/novels/${slug}`, {
     method: "PUT",
-    body: JSON.stringify({ title, synopsis, coverUrl, tags }),
+    body: JSON.stringify({ title, synopsis, coverUrl, tags, status, author, releaseYear }),
   });
 
 const adminDeleteNovel = (slug) =>

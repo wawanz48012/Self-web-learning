@@ -2,6 +2,7 @@ import React, { forwardRef } from "react";
 import Header from "../../organism/header/Header.jsx";
 import Footer from "../../organism/footer/Footer.jsx";
 import NovelGrid from "../../organism/novelgrid/NovelGrid.jsx";
+import NovelCarousel from "../../molecule/novelcarousel/NovelCarousel.jsx";
 import Pagination from "../../organism/pagination/Pagination.jsx";
 import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
@@ -23,6 +24,10 @@ const NanaNovelHome = forwardRef(
       onBookmarkClick,
       continueReading = [],
       onContinueClick,
+      carouselNovels = [],
+      onCarouselClick,
+      updatedNovels = [],
+      onUpdatedClick,
       currentPage = 1,
       totalPages = 1,
       onPageChange,
@@ -77,6 +82,16 @@ const NanaNovelHome = forwardRef(
           {...headerProps}
         />
         <main className="nananovelhome__main">
+          {carouselNovels.length > 0 ? (
+            <NovelCarousel
+              novels={carouselNovels}
+              onNovelClick={onCarouselClick || onNovelClick}
+              accentColor={accentColor}
+              surfaceColor={base.surface || "#26262f"}
+              textColor={textColor}
+              badgeProps={{ bgColor: accentColor, textColor: "#111827" }}
+            />
+          ) : null}
           {categories.length > 0 ? (
             <div className="nananovelhome__categories">
               <TabNavigation
@@ -107,6 +122,16 @@ const NanaNovelHome = forwardRef(
               title="Bookmark Saya"
               novels={bookmarks}
               onNovelClick={onBookmarkClick}
+              titleProps={{ textColor }}
+              novelProps={{ titleProps: { textColor }, infoProps: { textColor }, badgeProps: { bgColor: accentColor, textColor: "#111827" } }}
+              {...gridProps}
+            />
+          ) : null}
+          {updatedNovels.length > 0 ? (
+            <NovelGrid
+              title="Update Terbaru"
+              novels={updatedNovels}
+              onNovelClick={onUpdatedClick || onNovelClick}
               titleProps={{ textColor }}
               novelProps={{ titleProps: { textColor }, infoProps: { textColor }, badgeProps: { bgColor: accentColor, textColor: "#111827" } }}
               {...gridProps}

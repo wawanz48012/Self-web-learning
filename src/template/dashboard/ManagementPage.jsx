@@ -2,6 +2,7 @@ import React, { forwardRef, useEffect, useRef, useState } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Input from "../../atom/input/Input.jsx";
 import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
+import Radio from "../../atom/radio/Radio.jsx";
 import Text from "../../atom/text/Text.jsx";
 import FormField from "../../molecule/formfield/FormField.jsx";
 import ChapterEditor from "../../organism/chaptereditor/ChapterEditor.jsx";
@@ -22,7 +23,7 @@ const parseNumber = (value) => {
 
 const formatRupiah = (value) => `Rp${Number(value || 0).toLocaleString("id-ID")}`;
 
-const EMPTY_NOVEL_DRAFT = { title: "", synopsis: "", tags: "", coverUrl: "" };
+const EMPTY_NOVEL_DRAFT = { title: "", synopsis: "", tags: "", coverUrl: "", status: "Ongoing", author: "", releaseYear: "" };
 const EMPTY_CHAPTER_DRAFT = { number: 1, title: "", content: "" };
 const EMPTY_PRODUCT_DRAFT = {
   name: "",
@@ -173,6 +174,9 @@ const ManagementPage = forwardRef(
         synopsis: novel.synopsis || "",
         tags: novel.tags || "",
         coverUrl: novel.coverUrl || "",
+        status: novel.status || "Ongoing",
+        author: novel.author || "",
+        releaseYear: novel.releaseYear ? String(novel.releaseYear) : "",
       });
       setSelectedNovelSlug(novel.slug);
       setIsNewNovel(false);
@@ -409,6 +413,37 @@ const ManagementPage = forwardRef(
           placeholder="Fantasy, Romance"
           disabled={isSaving}
         />
+        <FormField
+          label="Penulis"
+          value={novelDraft.author}
+          onChange={(input) => setNovelDraft({ ...novelDraft, author: fieldValue(input) })}
+          placeholder="Nama penulis"
+          disabled={isSaving}
+        />
+        <FormField
+          label="Tahun Rilis"
+          value={novelDraft.releaseYear}
+          onChange={(input) => setNovelDraft({ ...novelDraft, releaseYear: fieldValue(input) })}
+          placeholder="2026"
+          disabled={isSaving}
+        />
+        <div className="management__field">
+          <Text as="span" size="sm" bold>
+            Status Novel
+          </Text>
+          <Radio
+            options={[
+              { label: "Ongoing", value: "Ongoing" },
+              { label: "Tamat", value: "Tamat" },
+            ]}
+            value={novelDraft.status}
+            onChange={(value) => setNovelDraft({ ...novelDraft, status: value })}
+            disabled={isSaving}
+            layout="horizontal"
+            accentColor={accentColor}
+            textColor={base.text}
+          />
+        </div>
         <div className="management__upload">
           <Text as="span" size="sm" bold>
             Cover Novel

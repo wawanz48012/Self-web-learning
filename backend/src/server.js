@@ -401,28 +401,51 @@ app.put("/api/admin/themes/:web", requireAdmin, async (req, res) => {
   res.json({ theme: upserted.rows[0] });
 });
 
+const NOVEL_LIST_SELECT = `SELECT n.*,
+  lc.number AS last_chapter_number, lc.created_at AS last_chapter_at,
+  COALESCE(cc.chapter_count, 0)::int AS chapter_count
+  FROM novels n
+  LEFT JOIN LATERAL (
+    SELECT number, created_at FROM chapters WHERE novel_id = n.id ORDER BY number DESC LIMIT 1
+  ) lc ON true
+  LEFT JOIN LATERAL (
+    SELECT COUNT(*) AS chapter_count FROM chapters WHERE novel_id = n.id
+  ) cc ON true`;
+
+const withLastChapter = (row) => ({
+  ...row,
+  last_chapter: row.last_chapter_number
+    ? { number: row.last_chapter_number, created_at: row.last_chapter_at }
+    : null,
+});
+
 app.get("/api/novels", async (req, res) => {
   const { page, limit, offset } = paginationParams(req);
   const q = (req.query.q || "").trim();
   const tag = (req.query.tag || req.query.category || "").trim();
+  const sort = (req.query.sort || "").trim();
   const conditions = [];
   const params = [];
   if (q) {
     params.push(`%${q}%`);
-    conditions.push(`(title ILIKE $${params.length} OR tags ILIKE $${params.length})`);
+    conditions.push(`(n.title ILIKE $${params.length} OR n.tags ILIKE $${params.length})`);
   }
   if (tag) {
     params.push(`%${tag}%`);
-    conditions.push(`tags ILIKE $${params.length}`);
+    conditions.push(`n.tags ILIKE $${params.length}`);
   }
   const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-  const totalResult = await query(`SELECT COUNT(*)::int AS total FROM novels ${where}`, params);
+  const orderBy =
+    sort === "updated"
+      ? "ORDER BY lc.created_at DESC NULLS LAST, n.created_at DESC"
+      : "ORDER BY n.created_at DESC";
+  const totalResult = await query(`SELECT COUNT(*)::int AS total FROM novels n ${where}`, params);
   const result = await query(
-    `SELECT * FROM novels ${where} ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    `${NOVEL_LIST_SELECT} ${where} ${orderBy} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
     [...params, limit, offset]
   );
   res.json({
-    novels: result.rows,
+    novels: result.rows.map(withLastChapter),
     pagination: { page, limit, total: totalResult.rows[0].total },
   });
 });
@@ -440,10 +463,29 @@ app.get("/api/novels/categories", async (req, res) => {
 });
 
 app.get("/api/novels/:slug", async (req, res) => {
-  const result = await query("SELECT * FROM novels WHERE slug = $1", [req.params.slug]);
+  const countView = req.query.countView !== "0";
+  const result = countView
+    ? await query("UPDATE novels SET views = views + 1 WHERE slug = $1 RETURNING *", [req.params.slug])
+    : await query("SELECT * FROM novels WHERE slug = $1", [req.params.slug]);
   const novel = result.rows[0];
   if (!novel) return res.status(404).json({ error: "Novel tidak ditemukan" });
-  res.json({ novel });
+  const chapterResult = await query(
+    `SELECT COUNT(*)::int AS chapter_count,
+     (SELECT number FROM chapters WHERE novel_id = $1 ORDER BY number DESC LIMIT 1) AS last_number,
+     (SELECT created_at FROM chapters WHERE novel_id = $1 ORDER BY number DESC LIMIT 1) AS last_at
+     FROM chapters WHERE novel_id = $1`,
+    [novel.id]
+  );
+  const chapterInfo = chapterResult.rows[0];
+  res.json({
+    novel: {
+      ...novel,
+      chapter_count: chapterInfo.chapter_count,
+      last_chapter: chapterInfo.last_number
+        ? { number: chapterInfo.last_number, created_at: chapterInfo.last_at }
+        : null,
+    },
+  });
 });
 
 app.get("/api/novels/:slug/chapters", async (req, res) => {
@@ -483,23 +525,54 @@ app.get("/api/novels/:slug/chapters/:number", async (req, res) => {
   });
 });
 
+const normalizeNovelStatus = (value) => (value === "Tamat" ? "Tamat" : "Ongoing");
+
+const normalizeReleaseYear = (value) => {
+  if (value === undefined || value === null || value === "") return null;
+  const year = Number(value);
+  if (!Number.isFinite(year)) return null;
+  return Math.min(2100, Math.max(1900, Math.trunc(year)));
+};
+
 app.post("/api/admin/novels", requireAdmin, async (req, res) => {
-  const { title, slug, synopsis, coverUrl, tags } = req.body || {};
+  const { title, slug, synopsis, coverUrl, tags, status, author, releaseYear } = req.body || {};
   if (!title) return res.status(400).json({ error: "Judul novel wajib diisi" });
   const inserted = await query(
-    `INSERT INTO novels (title, slug, synopsis, cover_url, tags) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-    [title, slugify(slug || title), synopsis || "", coverUrl || "", tags || ""]
+    `INSERT INTO novels (title, slug, synopsis, cover_url, tags, status, author, release_year)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+    [
+      title,
+      slugify(slug || title),
+      synopsis || "",
+      coverUrl || "",
+      tags || "",
+      normalizeNovelStatus(status),
+      author || "",
+      normalizeReleaseYear(releaseYear),
+    ]
   );
   res.status(201).json({ novel: inserted.rows[0] });
 });
 
 app.put("/api/admin/novels/:slug", requireAdmin, async (req, res) => {
-  const { title, synopsis, coverUrl, tags } = req.body || {};
+  const { title, synopsis, coverUrl, tags, status, author, releaseYear } = req.body || {};
   const updated = await query(
     `UPDATE novels SET title = COALESCE($1, title), synopsis = COALESCE($2, synopsis),
-     cover_url = COALESCE($3, cover_url), tags = COALESCE($4, tags)
-     WHERE slug = $5 RETURNING *`,
-    [title || null, synopsis ?? null, coverUrl ?? null, tags ?? null, req.params.slug]
+     cover_url = COALESCE($3, cover_url), tags = COALESCE($4, tags),
+     status = COALESCE($5, status), author = COALESCE($6, author),
+     release_year = CASE WHEN $7::boolean THEN $8 ELSE release_year END
+     WHERE slug = $9 RETURNING *`,
+    [
+      title || null,
+      synopsis ?? null,
+      coverUrl ?? null,
+      tags ?? null,
+      status === undefined ? null : normalizeNovelStatus(status),
+      author ?? null,
+      releaseYear !== undefined,
+      normalizeReleaseYear(releaseYear),
+      req.params.slug,
+    ]
   );
   const novel = updated.rows[0];
   if (!novel) return res.status(404).json({ error: "Novel tidak ditemukan" });
@@ -723,11 +796,19 @@ app.post("/api/novels/:slug/comments", requireAuth("nananovel"), async (req, res
 
 app.get("/api/nananovel/bookmarks", requireAuth("nananovel"), async (req, res) => {
   const result = await query(
-    `SELECT n.* FROM bookmarks b JOIN novels n ON n.id = b.novel_id
+    `SELECT n.*, lc.number AS last_chapter_number, lc.created_at AS last_chapter_at,
+     COALESCE(cc.chapter_count, 0)::int AS chapter_count
+     FROM bookmarks b JOIN novels n ON n.id = b.novel_id
+     LEFT JOIN LATERAL (
+       SELECT number, created_at FROM chapters WHERE novel_id = n.id ORDER BY number DESC LIMIT 1
+     ) lc ON true
+     LEFT JOIN LATERAL (
+       SELECT COUNT(*) AS chapter_count FROM chapters WHERE novel_id = n.id
+     ) cc ON true
      WHERE b.user_id = $1 ORDER BY b.created_at DESC`,
     [req.user.id]
   );
-  res.json({ novels: result.rows });
+  res.json({ novels: result.rows.map(withLastChapter) });
 });
 
 app.post("/api/nananovel/bookmarks", requireAuth("nananovel"), async (req, res) => {

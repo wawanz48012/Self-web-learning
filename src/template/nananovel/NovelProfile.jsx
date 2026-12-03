@@ -7,7 +7,10 @@ import CommentSection from "../../organism/commentsection/CommentSection.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
 import EmptyState from "../../organism/emptystate/EmptyState.jsx";
 import Button from "../../atom/button/Button.jsx";
+import Text from "../../atom/text/Text.jsx";
 import "./NovelProfile.css";
+
+const SYNOPSIS_LIMIT = 280;
 
 const NovelProfile = forwardRef(
   (
@@ -50,6 +53,7 @@ const NovelProfile = forwardRef(
     ref
   ) => {
     const clampedGap = Math.min(64, Math.max(0, Number(gap) || 0));
+    const [isSynopsisOpen, setIsSynopsisOpen] = useState(false);
     const [localSearchValue, setLocalSearchValue] = useState("");
     const effectiveSearchValue = searchValue !== undefined ? searchValue : localSearchValue;
     const handleSearchChange = (input) => {
@@ -68,6 +72,25 @@ const NovelProfile = forwardRef(
     };
 
     const combinedClasses = ["novelprofile", className].filter(Boolean).join(" ");
+
+    const fullSynopsis = novel ? novel.synopsis || "" : "";
+    const isSynopsisLong = fullSynopsis.length > SYNOPSIS_LIMIT;
+    const shownSynopsis =
+      isSynopsisLong && !isSynopsisOpen ? `${fullSynopsis.slice(0, SYNOPSIS_LIMIT).trimEnd()}…` : fullSynopsis;
+
+    const chapterNumbers = chapters.map((chapter) => Number(chapter.value)).filter((value) => Number.isFinite(value));
+    const firstChapterNumber = chapterNumbers.length > 0 ? Math.min(...chapterNumbers) : null;
+    const lastChapterNumber = chapterNumbers.length > 0 ? Math.max(...chapterNumbers) : null;
+
+    const metadataItems = novel
+      ? [
+          { label: "Penulis", value: novel.author || "-" },
+          { label: "Tahun Rilis", value: novel.releaseYear ? String(novel.releaseYear) : "-" },
+          { label: "Status", value: novel.status || "Ongoing" },
+          { label: "Jumlah Chapter", value: String(novel.chapterCount ?? chapters.length) },
+          { label: "Views", value: Number(novel.views || 0).toLocaleString("id-ID") },
+        ]
+      : [];
 
     return (
       <div ref={ref} className={combinedClasses} style={pageStyle} {...props}>
@@ -101,7 +124,7 @@ const NovelProfile = forwardRef(
                 title={novel.title}
                 badges={novel.badges}
                 chapterText={novel.chapterText}
-                synopsis={novel.synopsis}
+                synopsis={shownSynopsis}
                 titleProps={{ textColor }}
                 infoProps={{ textColor }}
                 synopsisTitleProps={{ textColor }}
@@ -109,7 +132,43 @@ const NovelProfile = forwardRef(
                 badgeProps={{ bgColor: accentColor, textColor: "#111827" }}
                 {...novelHeaderProps}
               />
-              <div className="novelprofile__bookmark">
+              {isSynopsisLong ? (
+                <div className="novelprofile__synopsis-toggle">
+                  <Button
+                    size="sm"
+                    bgTransparency={100}
+                    textColor={accentColor}
+                    onClick={() => setIsSynopsisOpen((current) => !current)}
+                  >
+                    {isSynopsisOpen ? "Tutup" : "Lihat Selengkapnya"}
+                  </Button>
+                </div>
+              ) : null}
+              <div className="novelprofile__metadata">
+                {metadataItems.map((item) => (
+                  <div key={item.label} className="novelprofile__metadata-item">
+                    <Text as="span" size="sm" content={item.label} textColor={textColor} />
+                    <Text as="span" size="md" bold={true} content={item.value} textColor={textColor} />
+                  </div>
+                ))}
+              </div>
+              <div className="novelprofile__actions">
+                <Button
+                  bgColor={accentColor}
+                  textColor="#111827"
+                  disabled={firstChapterNumber === null}
+                  onClick={() => onChapterSelect && onChapterSelect(firstChapterNumber)}
+                >
+                  Mulai dari Chapter 1
+                </Button>
+                <Button
+                  bgColor={accentColor}
+                  textColor="#111827"
+                  disabled={lastChapterNumber === null}
+                  onClick={() => onChapterSelect && onChapterSelect(lastChapterNumber)}
+                >
+                  Chapter Terakhir
+                </Button>
                 <Button
                   bgColor={isBookmarked ? accentColor : "#26262f"}
                   textColor={isBookmarked ? "#111827" : textColor}

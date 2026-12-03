@@ -10,8 +10,10 @@ await query(
 );
 
 const novelResult = await query(
-  `INSERT INTO novels (title, slug, synopsis, cover_url, tags) VALUES ($1, $2, $3, $4, $5)
-   ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, synopsis = EXCLUDED.synopsis, tags = EXCLUDED.tags
+  `INSERT INTO novels (title, slug, synopsis, cover_url, tags, status, author, release_year)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+   ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, synopsis = EXCLUDED.synopsis, tags = EXCLUDED.tags,
+     status = EXCLUDED.status, author = EXCLUDED.author, release_year = EXCLUDED.release_year
    RETURNING id`,
   [
     "Bloom on Snowfield",
@@ -19,6 +21,9 @@ const novelResult = await query(
     "Historical fantasy romance tentang Archduchy of Nivengarde, benteng utara Kekaisaran di perbatasan Frozen Lands. Placeholder sinopsis untuk tes lokal.",
     "",
     "Historical Fantasy, Romance, Aristocracy, Political Drama, Military Fantasy",
+    "Ongoing",
+    "Wawan Wijanarko",
+    2026,
   ]
 );
 const novelId = novelResult.rows[0].id;

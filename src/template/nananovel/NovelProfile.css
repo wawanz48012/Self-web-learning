@@ -26,3 +26,28 @@
   display: flex;
   width: 100%;
 }
+
+.novelprofile__synopsis-toggle {
+  display: flex;
+  width: 100%;
+}
+
+.novelprofile__metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  width: 100%;
+}
+
+.novelprofile__metadata-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.novelprofile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  width: 100%;
+}

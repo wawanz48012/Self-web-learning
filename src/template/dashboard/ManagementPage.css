@@ -22,6 +22,12 @@
   width: 100%;
 }
 
+.management__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .management__upload {
   display: flex;
   flex-direction: column;
