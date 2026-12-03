@@ -27,6 +27,7 @@ app.use(
         "http://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
+        "null",
       ];
       callback(null, allowed.includes(origin));
     },
@@ -179,7 +180,7 @@ app.get("/api/pages/:web", async (req, res) => {
   const { web } = req.params;
   if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
   const result = await query(
-    "SELECT id, web, slug, title, updated_at FROM pages WHERE web = $1 ORDER BY id",
+    "SELECT id, web, slug, title, config, updated_at FROM pages WHERE web = $1 ORDER BY id",
     [web]
   );
   res.json({ pages: result.rows });

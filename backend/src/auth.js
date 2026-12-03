@@ -29,9 +29,11 @@ export async function createSession(res, web, userId) {
     "INSERT INTO sessions (token_hash, web, user_id, expires_at) VALUES ($1, $2, $3, $4)",
     [hashToken(token), web, userId, expires]
   );
+  const sameSite = process.env.COOKIE_SAMESITE || "lax";
   res.cookie(SESSION_COOKIES[web], token, {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite,
+    secure: sameSite === "none",
     expires,
     path: "/",
   });
