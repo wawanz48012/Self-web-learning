@@ -6,6 +6,7 @@ import ChapterList from "../../organism/chapterlist/ChapterList.jsx";
 import CommentSection from "../../organism/commentsection/CommentSection.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
 import EmptyState from "../../organism/emptystate/EmptyState.jsx";
+import Button from "../../atom/button/Button.jsx";
 import "./NovelProfile.css";
 
 const NovelProfile = forwardRef(
@@ -17,6 +18,9 @@ const NovelProfile = forwardRef(
       isLoading = false,
       notFound = false,
       onChapterSelect,
+      isBookmarked = false,
+      isBookmarkLoading = false,
+      onToggleBookmark,
       isLoggedIn = false,
       userName = "",
       commentValue = "",
@@ -89,6 +93,16 @@ const NovelProfile = forwardRef(
                 synopsisProps={{ textColor }}
                 {...novelHeaderProps}
               />
+              <div className="novelprofile__bookmark">
+                <Button
+                  bgColor={isBookmarked ? accentColor : "#26262f"}
+                  textColor={isBookmarked ? "#111827" : textColor}
+                  onClick={onToggleBookmark}
+                  disabled={isBookmarkLoading}
+                >
+                  {isBookmarked ? "Hapus Bookmark" : "Bookmark"}
+                </Button>
+              </div>
               <ChapterList
                 title="Daftar Chapter"
                 chapters={chapters}

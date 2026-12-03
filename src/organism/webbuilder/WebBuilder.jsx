@@ -37,6 +37,8 @@ const WebBuilder = forwardRef(
       pendingDeletePageId = "",
       onConfirmDeletePage,
       onCancelDeletePage,
+      onTogglePageEnabled,
+      onUploadImage,
       items = [],
       onItemsChange,
       regions,
@@ -445,8 +447,10 @@ const WebBuilder = forwardRef(
               onPageChange={handleDrawerPageChange}
               onAddPage={onAddPage}
               onRequestDeletePage={onRequestDeletePage}
+              onTogglePageEnabled={onTogglePageEnabled}
               disabled={disabled}
               base={base}
+              accentColor={accentColor}
               dangerColor={dangerColor}
               textProps={textProps}
               buttonProps={buttonProps}
@@ -546,6 +550,7 @@ const WebBuilder = forwardRef(
               updateItem,
               updateItemProps,
               deleteItem: handleDeleteItem,
+              onUploadImage,
               panelSliderProps,
               base,
               accentColor,

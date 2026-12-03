@@ -21,3 +21,8 @@
 .novelprofile .header__auth .text {
   color: inherit;
 }
+
+.novelprofile__bookmark {
+  display: flex;
+  width: 100%;
+}

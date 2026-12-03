@@ -3,6 +3,7 @@ import Header from "../../organism/header/Header.jsx";
 import Footer from "../../organism/footer/Footer.jsx";
 import NovelGrid from "../../organism/novelgrid/NovelGrid.jsx";
 import Pagination from "../../organism/pagination/Pagination.jsx";
+import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
 import PageRenderer from "../../organism/webbuilder/PageRenderer.jsx";
 import "./NanaNovelHome.css";
@@ -19,6 +20,13 @@ const NanaNovelHome = forwardRef(
       searchValue = "",
       onSearchChange,
       onSearch,
+      categories = [],
+      activeCategory = "",
+      onCategoryChange,
+      bookmarks = [],
+      onBookmarkClick,
+      continueReading = [],
+      onContinueClick,
       currentPage = 1,
       totalPages = 1,
       onPageChange,
@@ -78,6 +86,41 @@ const NanaNovelHome = forwardRef(
         <main className="nananovelhome__main">
           {hasDocument ? (
             <PageRenderer document={pageDocument} renderItem={renderItem} entryFor={entryFor} base={base} />
+          ) : null}
+          {categories.length > 0 ? (
+            <div className="nananovelhome__categories">
+              <TabNavigation
+                tabs={[
+                  { label: "Semua", value: "" },
+                  ...categories.map((category) => ({ label: category, value: category })),
+                ]}
+                activeValue={activeCategory}
+                onChange={onCategoryChange}
+                size="sm"
+                buttonProps={{ bgColor: base.surface || "#26262f", textColor }}
+                activeButtonProps={{ bgColor: accentColor, textColor: "#111827" }}
+              />
+            </div>
+          ) : null}
+          {continueReading.length > 0 ? (
+            <NovelGrid
+              title="Lanjutkan Membaca"
+              novels={continueReading}
+              onNovelClick={onContinueClick}
+              titleProps={{ textColor }}
+              novelProps={{ titleProps: { textColor }, infoProps: { textColor } }}
+              {...gridProps}
+            />
+          ) : null}
+          {bookmarks.length > 0 ? (
+            <NovelGrid
+              title="Bookmark Saya"
+              novels={bookmarks}
+              onNovelClick={onBookmarkClick}
+              titleProps={{ textColor }}
+              novelProps={{ titleProps: { textColor }, infoProps: { textColor } }}
+              {...gridProps}
+            />
           ) : null}
           {isLoading ? (
             <LoadingState variant="grid" count={6} />

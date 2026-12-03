@@ -182,6 +182,8 @@ export const COMPONENT_REGISTRY = {
       minCols: 4,
       maxCols: 24,
       props: [
+        textProp("src", "Sumber Gambar (URL)"),
+        textProp("alt", "Teks Alternatif"),
         colorProp("bgColor", "Warna Background"),
         colorProp("fallbackColor", "Warna Cadangan"),
         colorProp("borderColor", "Warna Border"),

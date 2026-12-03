@@ -31,6 +31,7 @@ const PropsEditor = ({
   updateItem,
   updateItemProps,
   deleteItem,
+  onUploadImage,
   panelSliderProps,
   base,
   accentColor,
@@ -41,6 +42,7 @@ const PropsEditor = ({
   columnLimit = 24,
 }) => {
   const [openPalette, setOpenPalette] = useState("");
+  const [uploadStatus, setUploadStatus] = useState("");
 
   if (!selectedItem) {
     return (
@@ -351,6 +353,42 @@ const PropsEditor = ({
         <Text as="span" size="sm" textColor={base.text} {...textProps}>
           Belum ada pengaturan desain untuk komponen ini.
         </Text>
+      ) : null}
+      {selectedItem.component === "photoplace" && onUploadImage ? (
+        <div className="webbuilder__prop-group webbuilder__upload">
+          <Text as="span" size="sm" bold textColor={base.text} {...textProps}>
+            Upload Gambar
+          </Text>
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="webbuilder__upload-input"
+            disabled={disabled}
+            onChange={(event) => {
+              const file = event.target.files && event.target.files[0];
+              event.target.value = "";
+              if (!file) return;
+              setUploadStatus("Mengupload...");
+              const reader = new FileReader();
+              reader.onload = async () => {
+                try {
+                  const url = await onUploadImage(file.name, String(reader.result || ""));
+                  setPropValue(["src"], url);
+                  setUploadStatus("Gambar terupload.");
+                } catch (error) {
+                  setUploadStatus(`Upload gagal: ${error.message}`);
+                }
+              };
+              reader.onerror = () => setUploadStatus("Upload gagal: file tidak terbaca.");
+              reader.readAsDataURL(file);
+            }}
+          />
+          {uploadStatus ? (
+            <Text as="span" size="sm" textColor={base.muted} {...textProps}>
+              {uploadStatus}
+            </Text>
+          ) : null}
+        </div>
       ) : null}
       <Divider thickness={1} />
       <Button

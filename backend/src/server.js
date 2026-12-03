@@ -1,6 +1,9 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { mkdirSync, writeFileSync } from "fs";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 import { query } from "./db.js";
 import {
   createSession,
@@ -34,8 +37,44 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
 app.use(cookieParser());
+
+const here = dirname(fileURLToPath(import.meta.url));
+const uploadsDir = join(here, "..", "uploads");
+mkdirSync(uploadsDir, { recursive: true });
+app.use("/uploads", express.static(uploadsDir));
+
+const UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
+const UPLOAD_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
+
+app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, async (req, res) => {
+  const { filename, dataBase64 } = req.body || {};
+  if (!filename || !dataBase64) {
+    return res.status(400).json({ error: "filename dan dataBase64 wajib diisi" });
+  }
+  const extension = String(filename).toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || "";
+  if (!UPLOAD_EXTENSIONS.includes(extension)) {
+    return res.status(400).json({ error: "Tipe file tidak didukung, pakai png/jpg/webp" });
+  }
+  const base64Text = String(dataBase64).replace(/^data:[^;]+;base64,/, "");
+  const buffer = Buffer.from(base64Text, "base64");
+  if (buffer.length === 0) {
+    return res.status(400).json({ error: "Data gambar kosong atau tidak valid" });
+  }
+  if (buffer.length > UPLOAD_MAX_BYTES) {
+    return res.status(413).json({ error: "Ukuran gambar melebihi batas 2MB" });
+  }
+  const baseName = String(filename)
+    .toLowerCase()
+    .replace(/\.[a-z0-9]+$/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "gambar";
+  const storedName = `${Date.now()}-${baseName}${extension}`;
+  writeFileSync(join(uploadsDir, storedName), buffer);
+  res.status(201).json({ url: `/uploads/${storedName}` });
+});
+
+app.use(express.json());
 
 const adminLoginAttempts = new Map();
 const ADMIN_MAX_ATTEMPTS = 5;
@@ -180,7 +219,7 @@ app.get("/api/pages/:web", async (req, res) => {
   const { web } = req.params;
   if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
   const result = await query(
-    "SELECT id, web, slug, title, config, updated_at FROM pages WHERE web = $1 ORDER BY id",
+    "SELECT id, web, slug, title, config, is_builtin, enabled, updated_at FROM pages WHERE web = $1 ORDER BY id",
     [web]
   );
   res.json({ pages: result.rows });
@@ -225,12 +264,32 @@ app.put("/api/admin/pages/:web/:slug", requireAdmin, async (req, res) => {
 app.delete("/api/admin/pages/:web/:slug", requireAdmin, async (req, res) => {
   const { web, slug } = req.params;
   if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
-  const deleted = await query("DELETE FROM pages WHERE web = $1 AND slug = $2 RETURNING id", [
+  const existing = await query("SELECT is_builtin FROM pages WHERE web = $1 AND slug = $2", [
     web,
     slug,
   ]);
-  if (!deleted.rows[0]) return res.status(404).json({ error: "Page tidak ditemukan" });
+  if (!existing.rows[0]) return res.status(404).json({ error: "Page tidak ditemukan" });
+  if (existing.rows[0].is_builtin) {
+    return res.status(403).json({ error: "Halaman bawaan tidak bisa dihapus" });
+  }
+  await query("DELETE FROM pages WHERE web = $1 AND slug = $2", [web, slug]);
   res.json({ ok: true });
+});
+
+app.put("/api/admin/pages/:web/:slug/enabled", requireAdmin, async (req, res) => {
+  const { web, slug } = req.params;
+  if (!WEBS.includes(web)) return res.status(404).json({ error: "Web tidak dikenal" });
+  const { enabled } = req.body || {};
+  if (typeof enabled !== "boolean") {
+    return res.status(400).json({ error: "enabled harus boolean" });
+  }
+  const updated = await query(
+    "UPDATE pages SET enabled = $1, updated_at = now() WHERE web = $2 AND slug = $3 RETURNING *",
+    [enabled, web, slug]
+  );
+  const page = updated.rows[0];
+  if (!page) return res.status(404).json({ error: "Page tidak ditemukan" });
+  res.json({ page });
 });
 
 app.get("/api/themes/:web", async (req, res) => {
@@ -259,8 +318,18 @@ app.put("/api/admin/themes/:web", requireAdmin, async (req, res) => {
 app.get("/api/novels", async (req, res) => {
   const { page, limit, offset } = paginationParams(req);
   const q = (req.query.q || "").trim();
-  const where = q ? "WHERE title ILIKE $1 OR tags ILIKE $1" : "";
-  const params = q ? [`%${q}%`] : [];
+  const tag = (req.query.tag || req.query.category || "").trim();
+  const conditions = [];
+  const params = [];
+  if (q) {
+    params.push(`%${q}%`);
+    conditions.push(`(title ILIKE $${params.length} OR tags ILIKE $${params.length})`);
+  }
+  if (tag) {
+    params.push(`%${tag}%`);
+    conditions.push(`tags ILIKE $${params.length}`);
+  }
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const totalResult = await query(`SELECT COUNT(*)::int AS total FROM novels ${where}`, params);
   const result = await query(
     `SELECT * FROM novels ${where} ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
@@ -270,6 +339,18 @@ app.get("/api/novels", async (req, res) => {
     novels: result.rows,
     pagination: { page, limit, total: totalResult.rows[0].total },
   });
+});
+
+app.get("/api/novels/categories", async (req, res) => {
+  const result = await query("SELECT tags FROM novels WHERE tags <> ''");
+  const categories = new Set();
+  for (const row of result.rows) {
+    for (const tag of String(row.tags).split(",")) {
+      const trimmed = tag.trim();
+      if (trimmed) categories.add(trimmed);
+    }
+  }
+  res.json({ categories: [...categories].sort() });
 });
 
 app.get("/api/novels/:slug", async (req, res) => {
@@ -388,8 +469,18 @@ app.delete("/api/admin/novels/:slug/chapters/:number", requireAdmin, async (req,
 app.get("/api/products", async (req, res) => {
   const { page, limit, offset } = paginationParams(req);
   const q = (req.query.q || "").trim();
-  const where = q ? "WHERE name ILIKE $1" : "";
-  const params = q ? [`%${q}%`] : [];
+  const category = (req.query.category || req.query.tag || "").trim();
+  const conditions = [];
+  const params = [];
+  if (q) {
+    params.push(`%${q}%`);
+    conditions.push(`name ILIKE $${params.length}`);
+  }
+  if (category) {
+    params.push(category);
+    conditions.push(`category ILIKE $${params.length}`);
+  }
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
   const totalResult = await query(`SELECT COUNT(*)::int AS total FROM products ${where}`, params);
   const result = await query(
     `SELECT * FROM products ${where} ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
@@ -399,6 +490,13 @@ app.get("/api/products", async (req, res) => {
     products: result.rows,
     pagination: { page, limit, total: totalResult.rows[0].total },
   });
+});
+
+app.get("/api/products/categories", async (req, res) => {
+  const result = await query(
+    "SELECT DISTINCT category FROM products WHERE category <> '' ORDER BY category"
+  );
+  res.json({ categories: result.rows.map((row) => row.category) });
 });
 
 app.get("/api/products/:slug", async (req, res) => {
@@ -420,14 +518,15 @@ app.get("/api/products/:slug/contacts", requireAuth("bakulpeti"), async (req, re
 });
 
 app.post("/api/admin/products", requireAdmin, async (req, res) => {
-  const { name, slug, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
+  const { name, slug, category, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
   if (!name) return res.status(400).json({ error: "Nama produk wajib diisi" });
   const inserted = await query(
-    `INSERT INTO products (name, slug, photo_url, stock, price, length_cm, width_cm, height_cm)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+    `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
     [
       name,
       slugify(slug || name),
+      category || "",
       photoUrl || "",
       Number(stock) || 0,
       Number(price) || 0,
@@ -452,14 +551,15 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
 });
 
 app.put("/api/admin/products/:slug", requireAdmin, async (req, res) => {
-  const { name, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
+  const { name, category, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
   const updated = await query(
-    `UPDATE products SET name = COALESCE($1, name), photo_url = COALESCE($2, photo_url),
-     stock = COALESCE($3, stock), price = COALESCE($4, price),
-     length_cm = COALESCE($5, length_cm), width_cm = COALESCE($6, width_cm), height_cm = COALESCE($7, height_cm)
-     WHERE slug = $8 RETURNING *`,
+    `UPDATE products SET name = COALESCE($1, name), category = COALESCE($2, category), photo_url = COALESCE($3, photo_url),
+     stock = COALESCE($4, stock), price = COALESCE($5, price),
+     length_cm = COALESCE($6, length_cm), width_cm = COALESCE($7, width_cm), height_cm = COALESCE($8, height_cm)
+     WHERE slug = $9 RETURNING *`,
     [
       name || null,
+      category ?? null,
       photoUrl ?? null,
       stock === undefined ? null : Number(stock),
       price === undefined ? null : Number(price),
@@ -517,6 +617,75 @@ app.post("/api/novels/:slug/comments", requireAuth("nananovel"), async (req, res
     [novel.id, chapterId ? Number(chapterId) : null, req.user.id, req.user.username, String(body).trim()]
   );
   res.status(201).json({ comment: inserted.rows[0] });
+});
+
+app.get("/api/nananovel/bookmarks", requireAuth("nananovel"), async (req, res) => {
+  const result = await query(
+    `SELECT n.* FROM bookmarks b JOIN novels n ON n.id = b.novel_id
+     WHERE b.user_id = $1 ORDER BY b.created_at DESC`,
+    [req.user.id]
+  );
+  res.json({ novels: result.rows });
+});
+
+app.post("/api/nananovel/bookmarks", requireAuth("nananovel"), async (req, res) => {
+  const { novelSlug } = req.body || {};
+  if (!novelSlug) return res.status(400).json({ error: "novelSlug wajib diisi" });
+  const novelResult = await query("SELECT id FROM novels WHERE slug = $1", [novelSlug]);
+  const novel = novelResult.rows[0];
+  if (!novel) return res.status(404).json({ error: "Novel tidak ditemukan" });
+  await query(
+    "INSERT INTO bookmarks (user_id, novel_id) VALUES ($1, $2) ON CONFLICT (user_id, novel_id) DO NOTHING",
+    [req.user.id, novel.id]
+  );
+  res.status(201).json({ ok: true });
+});
+
+app.delete("/api/nananovel/bookmarks/:slug", requireAuth("nananovel"), async (req, res) => {
+  const novelResult = await query("SELECT id FROM novels WHERE slug = $1", [req.params.slug]);
+  const novel = novelResult.rows[0];
+  if (!novel) return res.status(404).json({ error: "Novel tidak ditemukan" });
+  await query("DELETE FROM bookmarks WHERE user_id = $1 AND novel_id = $2", [
+    req.user.id,
+    novel.id,
+  ]);
+  res.json({ ok: true });
+});
+
+app.get("/api/nananovel/history", requireAuth("nananovel"), async (req, res) => {
+  const result = await query(
+    `SELECT n.slug AS novel_slug, n.title AS novel_title, n.cover_url,
+            c.number AS chapter_number, c.title AS chapter_title, h.updated_at
+     FROM reading_history h
+     JOIN novels n ON n.id = h.novel_id
+     LEFT JOIN chapters c ON c.id = h.chapter_id
+     WHERE h.user_id = $1 ORDER BY h.updated_at DESC`,
+    [req.user.id]
+  );
+  res.json({ history: result.rows });
+});
+
+app.post("/api/nananovel/history", requireAuth("nananovel"), async (req, res) => {
+  const { novelSlug, chapterNumber } = req.body || {};
+  if (!novelSlug || !chapterNumber) {
+    return res.status(400).json({ error: "novelSlug dan chapterNumber wajib diisi" });
+  }
+  const novelResult = await query("SELECT id FROM novels WHERE slug = $1", [novelSlug]);
+  const novel = novelResult.rows[0];
+  if (!novel) return res.status(404).json({ error: "Novel tidak ditemukan" });
+  const chapterResult = await query(
+    "SELECT id FROM chapters WHERE novel_id = $1 AND number = $2",
+    [novel.id, Number(chapterNumber)]
+  );
+  const chapter = chapterResult.rows[0];
+  if (!chapter) return res.status(404).json({ error: "Chapter tidak ditemukan" });
+  await query(
+    `INSERT INTO reading_history (user_id, novel_id, chapter_id, updated_at)
+     VALUES ($1, $2, $3, now())
+     ON CONFLICT (user_id, novel_id) DO UPDATE SET chapter_id = EXCLUDED.chapter_id, updated_at = now()`,
+    [req.user.id, novel.id, chapter.id]
+  );
+  res.status(201).json({ ok: true });
 });
 
 app.use((err, req, res, next) => {

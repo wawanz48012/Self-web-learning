@@ -3,6 +3,7 @@ import Header from "../../organism/header/Header.jsx";
 import Footer from "../../organism/footer/Footer.jsx";
 import ProductList from "../../organism/productlist/ProductList.jsx";
 import Pagination from "../../organism/pagination/Pagination.jsx";
+import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
 import PageRenderer from "../../organism/webbuilder/PageRenderer.jsx";
 import "./BakulPetiHome.css";
@@ -19,6 +20,9 @@ const BakulPetiHome = forwardRef(
       searchValue = "",
       onSearchChange,
       onSearch,
+      categories = [],
+      activeCategory = "",
+      onCategoryChange,
       currentPage = 1,
       totalPages = 1,
       onPageChange,
@@ -78,6 +82,21 @@ const BakulPetiHome = forwardRef(
         <main className="bakulpetihome__main">
           {hasDocument ? (
             <PageRenderer document={pageDocument} renderItem={renderItem} entryFor={entryFor} base={base} />
+          ) : null}
+          {categories.length > 0 ? (
+            <div className="bakulpetihome__categories">
+              <TabNavigation
+                tabs={[
+                  { label: "Semua", value: "" },
+                  ...categories.map((category) => ({ label: category, value: category })),
+                ]}
+                activeValue={activeCategory}
+                onChange={onCategoryChange}
+                size="sm"
+                buttonProps={{ bgColor: base.surface || "#f3f4f6", textColor }}
+                activeButtonProps={{ bgColor: accentColor, textColor: "#ffffff" }}
+              />
+            </div>
           ) : null}
           {isLoading ? (
             <LoadingState variant="list" count={3} theme="light" />

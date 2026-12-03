@@ -44,6 +44,12 @@ const savePage = (web, slug, title, config) =>
 const deletePage = (web, slug) =>
   request(`/api/admin/pages/${web}/${slug}`, { method: "DELETE" });
 
+const togglePageEnabled = (web, slug, enabled) =>
+  request(`/api/admin/pages/${web}/${slug}/enabled`, {
+    method: "PUT",
+    body: JSON.stringify({ enabled }),
+  });
+
 const getTheme = (web) => request(`/api/themes/${web}`);
 
 const applyTheme = (web, accent, base) =>
@@ -63,8 +69,10 @@ const buildQuery = (params) => {
   return text ? `?${text}` : "";
 };
 
-const listNovels = ({ q, page, limit } = {}) =>
-  request(`/api/novels${buildQuery({ q, page, limit })}`);
+const listNovels = ({ q, page, limit, tag, category } = {}) =>
+  request(`/api/novels${buildQuery({ q, page, limit, tag, category })}`);
+
+const listNovelCategories = () => request("/api/novels/categories");
 
 const getNovel = (slug) => request(`/api/novels/${slug}`);
 
@@ -72,8 +80,10 @@ const listChapters = (slug) => request(`/api/novels/${slug}/chapters`);
 
 const getChapter = (slug, number) => request(`/api/novels/${slug}/chapters/${number}`);
 
-const listProducts = ({ q, page, limit } = {}) =>
-  request(`/api/products${buildQuery({ q, page, limit })}`);
+const listProducts = ({ q, page, limit, category, tag } = {}) =>
+  request(`/api/products${buildQuery({ q, page, limit, category, tag })}`);
+
+const listProductCategories = () => request("/api/products/categories");
 
 const getProduct = (slug) => request(`/api/products/${slug}`);
 
@@ -103,6 +113,33 @@ const webLogout = (web) => request(`/api/${web}/logout`, { method: "POST" });
 
 const webMe = (web) => request(`/api/${web}/me`);
 
+const listBookmarks = () => request("/api/nananovel/bookmarks");
+
+const addBookmark = (novelSlug) =>
+  request("/api/nananovel/bookmarks", {
+    method: "POST",
+    body: JSON.stringify({ novelSlug }),
+  });
+
+const removeBookmark = (novelSlug) =>
+  request(`/api/nananovel/bookmarks/${novelSlug}`, { method: "DELETE" });
+
+const listHistory = () => request("/api/nananovel/history");
+
+const recordHistory = (novelSlug, chapterNumber) =>
+  request("/api/nananovel/history", {
+    method: "POST",
+    body: JSON.stringify({ novelSlug, chapterNumber }),
+  });
+
+const uploadImage = async (filename, dataBase64) => {
+  const data = await request("/api/admin/upload", {
+    method: "POST",
+    body: JSON.stringify({ filename, dataBase64 }),
+  });
+  return { ...data, url: data.url ? `${API_BASE}${data.url}` : data.url };
+};
+
 export {
   adminLogin,
   adminLogout,
@@ -112,13 +149,16 @@ export {
   createPage,
   savePage,
   deletePage,
+  togglePageEnabled,
   getTheme,
   applyTheme,
   listNovels,
+  listNovelCategories,
   getNovel,
   listChapters,
   getChapter,
   listProducts,
+  listProductCategories,
   getProduct,
   getProductContacts,
   listComments,
@@ -127,4 +167,10 @@ export {
   webLogin,
   webLogout,
   webMe,
+  listBookmarks,
+  addBookmark,
+  removeBookmark,
+  listHistory,
+  recordHistory,
+  uploadImage,
 };

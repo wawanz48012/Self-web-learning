@@ -21,3 +21,9 @@
 .nananovelhome .header__auth .text {
   color: inherit;
 }
+
+.nananovelhome__categories {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}

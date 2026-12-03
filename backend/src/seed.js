@@ -45,18 +45,18 @@ await query(
 );
 
 const product1 = await query(
-  `INSERT INTO products (name, slug, photo_url, stock, price, length_cm, width_cm, height_cm)
-   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, stock = EXCLUDED.stock, price = EXCLUDED.price
+  `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category, stock = EXCLUDED.stock, price = EXCLUDED.price
    RETURNING id`,
-  ["Peti Kayu Contoh 1", "peti-kayu-contoh-1", "", 10, 50000, 40, 30, 25]
+  ["Peti Kayu Contoh 1", "peti-kayu-contoh-1", "Peti Kecil", "", 10, 50000, 40, 30, 25]
 );
 const product2 = await query(
-  `INSERT INTO products (name, slug, photo_url, stock, price, length_cm, width_cm, height_cm)
-   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, stock = EXCLUDED.stock, price = EXCLUDED.price
+  `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+   ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category, stock = EXCLUDED.stock, price = EXCLUDED.price
    RETURNING id`,
-  ["Peti Kayu Contoh 2", "peti-kayu-contoh-2", "", 5, 75000, 60, 40, 35]
+  ["Peti Kayu Contoh 2", "peti-kayu-contoh-2", "Peti Besar", "", 5, 75000, 60, 40, 35]
 );
 
 for (const productId of [product1.rows[0].id, product2.rows[0].id]) {
@@ -73,11 +73,19 @@ for (const productId of [product1.rows[0].id, product2.rows[0].id]) {
   ]);
 }
 
-for (const slug of ["beranda", "profil-novel", "baca-novel"]) {
+const BUILTIN_PAGES = [
+  ["nananovel", "beranda"],
+  ["nananovel", "profil-novel"],
+  ["nananovel", "baca-novel"],
+  ["bakulpeti", "beranda"],
+  ["bakulpeti", "profil-produk"],
+];
+
+for (const [web, slug] of BUILTIN_PAGES) {
   await query(
-    `INSERT INTO pages (web, slug, title, config) VALUES ('nananovel', $1, $2, '{}'::jsonb)
-     ON CONFLICT (web, slug) DO NOTHING`,
-    [slug, slug]
+    `INSERT INTO pages (web, slug, title, config, is_builtin, enabled) VALUES ($1, $2, $3, '{}'::jsonb, true, true)
+     ON CONFLICT (web, slug) DO UPDATE SET is_builtin = true`,
+    [web, slug, slug]
   );
 }
 

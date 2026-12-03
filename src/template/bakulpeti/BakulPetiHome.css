@@ -17,3 +17,9 @@
   gap: var(--bakulpetihome-gap);
   width: 100%;
 }
+
+.bakulpetihome__categories {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
