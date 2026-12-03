@@ -132,6 +132,62 @@ const recordHistory = (novelSlug, chapterNumber) =>
     body: JSON.stringify({ novelSlug, chapterNumber }),
   });
 
+const adminCreateNovel = ({ title, synopsis, coverUrl, tags }) =>
+  request("/api/admin/novels", {
+    method: "POST",
+    body: JSON.stringify({ title, synopsis, coverUrl, tags }),
+  });
+
+const adminUpdateNovel = (slug, { title, synopsis, coverUrl, tags }) =>
+  request(`/api/admin/novels/${slug}`, {
+    method: "PUT",
+    body: JSON.stringify({ title, synopsis, coverUrl, tags }),
+  });
+
+const adminDeleteNovel = (slug) =>
+  request(`/api/admin/novels/${slug}`, { method: "DELETE" });
+
+const adminCreateChapter = (slug, { number, title, content }) =>
+  request(`/api/admin/novels/${slug}/chapters`, {
+    method: "POST",
+    body: JSON.stringify({ number, title, content }),
+  });
+
+const adminUpdateChapter = (slug, number, { title, content }) =>
+  request(`/api/admin/novels/${slug}/chapters/${number}`, {
+    method: "PUT",
+    body: JSON.stringify({ title, content }),
+  });
+
+const adminDeleteChapter = (slug, number) =>
+  request(`/api/admin/novels/${slug}/chapters/${number}`, { method: "DELETE" });
+
+const adminCreateProduct = ({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }) =>
+  request("/api/admin/products", {
+    method: "POST",
+    body: JSON.stringify({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }),
+  });
+
+const adminUpdateProduct = (slug, { name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }) =>
+  request(`/api/admin/products/${slug}`, {
+    method: "PUT",
+    body: JSON.stringify({ name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts }),
+  });
+
+const adminDeleteProduct = (slug) =>
+  request(`/api/admin/products/${slug}`, { method: "DELETE" });
+
+const adminGetProductContacts = (slug) =>
+  request(`/api/admin/products/${slug}/contacts`);
+
+const getProfilAdmin = () => request("/api/profil-admin");
+
+const adminSaveProfilAdmin = (profile) =>
+  request("/api/admin/profil-admin", {
+    method: "PUT",
+    body: JSON.stringify(profile),
+  });
+
 const uploadImage = async (filename, dataBase64) => {
   const data = await request("/api/admin/upload", {
     method: "POST",
@@ -172,5 +228,17 @@ export {
   removeBookmark,
   listHistory,
   recordHistory,
+  adminCreateNovel,
+  adminUpdateNovel,
+  adminDeleteNovel,
+  adminCreateChapter,
+  adminUpdateChapter,
+  adminDeleteChapter,
+  adminCreateProduct,
+  adminUpdateProduct,
+  adminDeleteProduct,
+  adminGetProductContacts,
+  getProfilAdmin,
+  adminSaveProfilAdmin,
   uploadImage,
 };

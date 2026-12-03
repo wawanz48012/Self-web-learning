@@ -549,16 +549,29 @@ app.get("/api/products/:slug/contacts", requireAuth("bakulpeti"), async (req, re
   res.json({ contacts: result.rows });
 });
 
+app.get("/api/admin/products/:slug/contacts", requireAdmin, async (req, res) => {
+  const productResult = await query("SELECT id FROM products WHERE slug = $1", [req.params.slug]);
+  const product = productResult.rows[0];
+  if (!product) return res.status(404).json({ error: "Produk tidak ditemukan" });
+  const result = await query(
+    "SELECT id, type, value FROM product_contacts WHERE product_id = $1 ORDER BY id",
+    [product.id]
+  );
+  res.json({ contacts: result.rows });
+});
+
 app.post("/api/admin/products", requireAdmin, async (req, res) => {
-  const { name, slug, category, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
+  const { name, slug, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
   if (!name) return res.status(400).json({ error: "Nama produk wajib diisi" });
   const inserted = await query(
-    `INSERT INTO products (name, slug, category, photo_url, stock, price, length_cm, width_cm, height_cm)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+    `INSERT INTO products (name, slug, category, material, description, photo_url, stock, price, length_cm, width_cm, height_cm)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
     [
       name,
       slugify(slug || name),
       category || "",
+      material || "",
+      description || "",
       photoUrl || "",
       Number(stock) || 0,
       Number(price) || 0,
@@ -583,15 +596,18 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
 });
 
 app.put("/api/admin/products/:slug", requireAdmin, async (req, res) => {
-  const { name, category, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
+  const { name, category, material, description, photoUrl, stock, price, lengthCm, widthCm, heightCm, contacts } = req.body || {};
   const updated = await query(
-    `UPDATE products SET name = COALESCE($1, name), category = COALESCE($2, category), photo_url = COALESCE($3, photo_url),
-     stock = COALESCE($4, stock), price = COALESCE($5, price),
-     length_cm = COALESCE($6, length_cm), width_cm = COALESCE($7, width_cm), height_cm = COALESCE($8, height_cm)
-     WHERE slug = $9 RETURNING *`,
+    `UPDATE products SET name = COALESCE($1, name), category = COALESCE($2, category), material = COALESCE($3, material),
+     description = COALESCE($4, description), photo_url = COALESCE($5, photo_url),
+     stock = COALESCE($6, stock), price = COALESCE($7, price),
+     length_cm = COALESCE($8, length_cm), width_cm = COALESCE($9, width_cm), height_cm = COALESCE($10, height_cm)
+     WHERE slug = $11 RETURNING *`,
     [
       name || null,
       category ?? null,
+      material ?? null,
+      description ?? null,
       photoUrl ?? null,
       stock === undefined ? null : Number(stock),
       price === undefined ? null : Number(price),
@@ -718,6 +734,150 @@ app.post("/api/nananovel/history", requireAuth("nananovel"), async (req, res) =>
     [req.user.id, novel.id, chapter.id]
   );
   res.status(201).json({ ok: true });
+});
+
+const DEFAULT_PROFIL_ADMIN = {
+  firstName: "Wawan",
+  lastName: "Wijanarko",
+  roleTags: ["Quality Control", "Production"],
+  locationTags: ["Surabaya", "Jawa Timur"],
+  summary: "Halaman CV publik. Konten di bawah ini masih placeholder dan akan diisi lewat CMS Dashboard Admin.",
+  photos: [],
+  sections: [
+    {
+      title: "Perjalanan Karir",
+      type: "timeline",
+      items: [
+        {
+          label: "Perusahaan Contoh (placeholder)",
+          period: "2023 — sekarang",
+          description: "Deskripsi jobdesk placeholder. Isi aslinya diatur lewat CMS Dashboard Admin.",
+        },
+        {
+          label: "Perusahaan Sebelumnya (placeholder)",
+          period: "2020 — 2023",
+          description: "Deskripsi jobdesk placeholder. Isi aslinya diatur lewat CMS Dashboard Admin.",
+        },
+      ],
+    },
+    {
+      title: "Sejarah Pendidikan",
+      type: "timeline",
+      items: [
+        {
+          label: "Universitas Contoh (placeholder)",
+          period: "2016 — 2020",
+          description: "Deskripsi pendidikan placeholder. Isi aslinya diatur lewat CMS Dashboard Admin.",
+        },
+      ],
+    },
+    {
+      title: "Keahlian",
+      type: "tags",
+      items: [
+        { label: "Quality Control", period: "", description: "Deskripsi keahlian placeholder." },
+        { label: "Production", period: "", description: "Deskripsi keahlian placeholder." },
+        { label: "Document Control", period: "", description: "Deskripsi keahlian placeholder." },
+      ],
+    },
+  ],
+  contacts: [
+    { label: "Email", value: "email@contoh.id (placeholder)" },
+    { label: "WhatsApp", value: "08xx-xxxx-xxxx (placeholder)" },
+    { label: "LinkedIn", value: "linkedin.com/in/contoh (placeholder)" },
+  ],
+  appearance: {
+    fontFamily: "sans",
+    fontSize: 16,
+    bgSize: 80,
+    bgSpacing: 24,
+    bgRotation: 0,
+    bgTransparency: 0,
+  },
+};
+
+const profilAdminRowToProfile = (row) => {
+  if (!row) return DEFAULT_PROFIL_ADMIN;
+  const display = row.display || {};
+  const nameParts = String(row.name || "").trim().split(/\s+/).filter(Boolean);
+  const photos =
+    Array.isArray(display.photos) && display.photos.length > 0
+      ? display.photos
+      : row.photo_url
+        ? [{ src: row.photo_url, alt: "" }]
+        : [];
+  return {
+    firstName: nameParts[0] || "",
+    lastName: nameParts.slice(1).join(" "),
+    roleTags: Array.isArray(display.roleTags) ? display.roleTags : [],
+    locationTags: Array.isArray(display.locationTags) ? display.locationTags : [],
+    summary: row.summary || "",
+    photos,
+    sections: [
+      ...(Array.isArray(row.experience) ? row.experience : []),
+      ...(Array.isArray(row.education) ? row.education : []),
+      ...(Array.isArray(row.skills) ? row.skills : []),
+    ],
+    contacts: Array.isArray(row.contacts) ? row.contacts : [],
+    appearance: {
+      fontFamily: display.fontFamily || "sans",
+      fontSize: Number(display.fontSize) || 16,
+      bgSize: Number(display.bgSize) || 80,
+      bgSpacing: Number(display.bgSpacing) || 24,
+      bgRotation: Number(display.bgRotation) || 0,
+      bgTransparency: Number(display.bgTransparency) || 0,
+    },
+  };
+};
+
+const profilAdminProfileToColumns = (profile) => {
+  const sections = Array.isArray(profile.sections) ? profile.sections : [];
+  const photos = Array.isArray(profile.photos) ? profile.photos : [];
+  const isEducation = (section) => /pendidikan/i.test(section.title || "");
+  return {
+    name: [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim(),
+    summary: profile.summary || "",
+    photoUrl: photos[0] ? photos[0].src || photos[0] : "",
+    experience: sections.filter((section) => section.type !== "tags" && !isEducation(section)),
+    education: sections.filter((section) => section.type !== "tags" && isEducation(section)),
+    skills: sections.filter((section) => section.type === "tags"),
+    contacts: Array.isArray(profile.contacts) ? profile.contacts : [],
+    display: {
+      ...(profile.appearance || {}),
+      roleTags: Array.isArray(profile.roleTags) ? profile.roleTags : [],
+      locationTags: Array.isArray(profile.locationTags) ? profile.locationTags : [],
+      photos,
+    },
+  };
+};
+
+app.get("/api/profil-admin", async (req, res) => {
+  const result = await query("SELECT * FROM profil_admin WHERE id = 1");
+  res.json({ profile: profilAdminRowToProfile(result.rows[0] || null) });
+});
+
+app.put("/api/admin/profil-admin", requireAdmin, async (req, res) => {
+  const profile = req.body || {};
+  const columns = profilAdminProfileToColumns(profile);
+  const upserted = await query(
+    `INSERT INTO profil_admin (id, name, summary, photo_url, experience, education, skills, contacts, display)
+     VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8)
+     ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, summary = EXCLUDED.summary,
+       photo_url = EXCLUDED.photo_url, experience = EXCLUDED.experience, education = EXCLUDED.education,
+       skills = EXCLUDED.skills, contacts = EXCLUDED.contacts, display = EXCLUDED.display, updated_at = now()
+     RETURNING *`,
+    [
+      columns.name,
+      columns.summary,
+      columns.photoUrl,
+      JSON.stringify(columns.experience),
+      JSON.stringify(columns.education),
+      JSON.stringify(columns.skills),
+      JSON.stringify(columns.contacts),
+      JSON.stringify(columns.display),
+    ]
+  );
+  res.json({ profile: profilAdminRowToProfile(upserted.rows[0]) });
 });
 
 app.use((err, req, res, next) => {

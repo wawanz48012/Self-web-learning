@@ -103,5 +103,74 @@ for (const [web, theme] of Object.entries(DEFAULT_THEMES)) {
   );
 }
 
+await query(
+  `INSERT INTO profil_admin (id, name, summary, photo_url, experience, education, skills, contacts, display)
+   VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8)
+   ON CONFLICT (id) DO NOTHING`,
+  [
+    "Wawan Wijanarko",
+    "Halaman CV publik. Konten di bawah ini masih placeholder dan akan diisi lewat CMS Dashboard Admin.",
+    "",
+    JSON.stringify([
+      {
+        title: "Perjalanan Karir",
+        type: "timeline",
+        items: [
+          {
+            label: "Perusahaan Contoh (placeholder)",
+            period: "2023 — sekarang",
+            description: "Deskripsi jobdesk placeholder. Isi aslinya diatur lewat CMS Dashboard Admin.",
+          },
+          {
+            label: "Perusahaan Sebelumnya (placeholder)",
+            period: "2020 — 2023",
+            description: "Deskripsi jobdesk placeholder. Isi aslinya diatur lewat CMS Dashboard Admin.",
+          },
+        ],
+      },
+    ]),
+    JSON.stringify([
+      {
+        title: "Sejarah Pendidikan",
+        type: "timeline",
+        items: [
+          {
+            label: "Universitas Contoh (placeholder)",
+            period: "2016 — 2020",
+            description: "Deskripsi pendidikan placeholder. Isi aslinya diatur lewat CMS Dashboard Admin.",
+          },
+        ],
+      },
+    ]),
+    JSON.stringify([
+      {
+        title: "Keahlian",
+        type: "tags",
+        items: [
+          { label: "Quality Control", period: "", description: "Deskripsi keahlian placeholder." },
+          { label: "Production", period: "", description: "Deskripsi keahlian placeholder." },
+          { label: "Document Control", period: "", description: "Deskripsi keahlian placeholder." },
+        ],
+      },
+    ]),
+    JSON.stringify([
+      { label: "Email", value: "email@contoh.id (placeholder)" },
+      { label: "WhatsApp", value: "08xx-xxxx-xxxx (placeholder)" },
+      { label: "LinkedIn", value: "linkedin.com/in/contoh (placeholder)" },
+    ]),
+    JSON.stringify({
+      fontFamily: "sans",
+      fontSize: 16,
+      bgSize: 80,
+      bgSpacing: 24,
+      bgRotation: 0,
+      bgTransparency: 0,
+      roleTags: ["Quality Control", "Production"],
+      locationTags: ["Surabaya", "Jawa Timur"],
+      photos: [],
+    }),
+  ]
+);
+
 console.log("seed selesai");
 await pool.end();
