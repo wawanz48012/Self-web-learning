@@ -3,6 +3,7 @@ body:has(.profiladmin) {
 }
 
 .profiladmin {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--profiladmin-gap, 32px);
@@ -14,6 +15,27 @@ body:has(.profiladmin) {
   box-sizing: border-box;
   color: var(--profiladmin-text, #f9fafb);
   overflow-x: clip;
+}
+
+.profiladmin__brownian {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.profiladmin > *:not(.profiladmin__brownian) {
+  position: relative;
+  z-index: 1;
+}
+
+.profiladmin__card {
+  background-color: rgba(12, 10, 18, 0.74);
+  border: 1px solid color-mix(in srgb, var(--profiladmin-accent, #8b5cf6) 22%, transparent);
+  border-left: 4px solid var(--profiladmin-accent, #8b5cf6);
+  border-radius: 16px;
+  padding: 1.25rem;
+  box-sizing: border-box;
 }
 
 .profiladmin__parallax {

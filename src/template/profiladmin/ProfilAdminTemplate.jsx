@@ -82,6 +82,102 @@ const ParallaxSection = ({ children, className = "", strength = 16 }) => {
   );
 };
 
+const BrownianBackground = ({ opacity = 1 }) => {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = 0;
+    let height = 0;
+    let points = [];
+    let frame = 0;
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      const count = Math.min(70, Math.max(24, Math.floor((width * height) / 22000)));
+      points = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: 0,
+        vy: 0,
+        r: 1.4 + Math.random() * 1.6,
+      }));
+    };
+
+    const step = () => {
+      frame = 0;
+      ctx.clearRect(0, 0, width, height);
+      for (const point of points) {
+        point.vx += (Math.random() - 0.5) * 0.08;
+        point.vy += (Math.random() - 0.5) * 0.08;
+        point.vx *= 0.92;
+        point.vy *= 0.92;
+        point.x += point.vx;
+        point.y += point.vy;
+        if (point.x < 0) point.x += width;
+        if (point.x > width) point.x -= width;
+        if (point.y < 0) point.y += height;
+        if (point.y > height) point.y -= height;
+      }
+      ctx.lineWidth = 1;
+      for (let i = 0; i < points.length; i += 1) {
+        for (let j = i + 1; j < points.length; j += 1) {
+          const dx = points[i].x - points[j].x;
+          const dy = points[i].y - points[j].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance < 110) {
+            ctx.strokeStyle = `rgba(74, 222, 128, ${(0.28 * (1 - distance / 110)).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(points[i].x, points[i].y);
+            ctx.lineTo(points[j].x, points[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.fillStyle = "rgba(134, 239, 172, 0.5)";
+      for (const point of points) {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, point.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!reducedMotion) frame = window.requestAnimationFrame(step);
+    };
+
+    const onResize = () => {
+      resize();
+      if (reducedMotion) step();
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (!reducedMotion && !frame) {
+        frame = window.requestAnimationFrame(step);
+      }
+    };
+
+    resize();
+    step();
+    window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="profiladmin__brownian" style={{ opacity }} aria-hidden="true" />;
+};
+
 const ProfilAdminTemplate = forwardRef(
   (
     {
@@ -123,14 +219,10 @@ const ProfilAdminTemplate = forwardRef(
     const baseFontSize = clampNumber(appearance.fontSize, 10, 32, 16);
     const motifSize = clampNumber(appearance.bgSize, 16, 320, 80);
     const motifSpacing = clampNumber(appearance.bgSpacing, 0, 160, 24);
-    const motifRotation = clampNumber(appearance.bgRotation, 0, 360, 0);
     const motifTransparency = clampNumber(appearance.bgTransparency, 0, 100, 0);
-    const motifAlpha = Math.round((100 - motifTransparency) * 0.4);
     const motifTile = motifSize + motifSpacing;
-    const motifColor = `color-mix(in srgb, ${accentColor} ${motifAlpha}%, transparent)`;
-    const motifImage = bgImage
-      ? `url(${bgImage})`
-      : `repeating-linear-gradient(${motifRotation}deg, ${motifColor} 0 1px, transparent 1px ${motifTile}px), repeating-linear-gradient(${motifRotation + 90}deg, ${motifColor} 0 1px, transparent 1px ${motifTile}px), radial-gradient(circle, ${motifColor} 1.5px, transparent 2px)`;
+    const useAnimatedBackground = !bgImage;
+    const brownianOpacity = Math.min(1, Math.max(0.15, (100 - motifTransparency) / 100));
 
     const pageStyle = {
       "--profiladmin-gap": `${clampedGap}px`,
@@ -138,8 +230,8 @@ const ProfilAdminTemplate = forwardRef(
       "--profiladmin-text": "#f9fafb",
       "--profiladmin-muted": "#9ca3af",
       backgroundColor: bgColor,
-      backgroundImage: motifImage,
-      backgroundSize: `${motifTile}px ${motifTile}px, ${motifTile}px ${motifTile}px, ${motifTile}px ${motifTile}px`,
+      backgroundImage: bgImage ? `url(${bgImage})` : "none",
+      backgroundSize: bgImage ? `${motifTile}px ${motifTile}px` : undefined,
       color: "#f9fafb",
       fontFamily,
       fontSize: `${baseFontSize}px`,
@@ -204,7 +296,8 @@ const ProfilAdminTemplate = forwardRef(
 
     return (
       <main ref={ref} className={combinedClasses} style={pageStyle} {...props}>
-        <ParallaxSection strength={10}>
+        {useAnimatedBackground ? <BrownianBackground opacity={brownianOpacity} /> : null}
+        <ParallaxSection strength={10} className="profiladmin__card">
         <section className="profiladmin__hero">
           <div className="profiladmin__intro">
             {greeting ? (
@@ -251,7 +344,7 @@ const ProfilAdminTemplate = forwardRef(
         {sections.map((section, index) =>
           section.type === "tags" ? (
             <React.Fragment key={index}>
-            <ParallaxSection>
+            <ParallaxSection className="profiladmin__card">
             <section className="profiladmin__skills">
               {section.title ? (
                 <Text as="h3" size="lg" bold textColor="#f9fafb" {...(skillProps.titleProps || {})}>
@@ -286,7 +379,7 @@ const ProfilAdminTemplate = forwardRef(
             </React.Fragment>
           ) : (
             <React.Fragment key={index}>
-            <ParallaxSection>
+            <ParallaxSection className="profiladmin__card">
             <CvTimeline
               title={section.title}
               items={(section.items || []).map((item) => ({
@@ -305,7 +398,7 @@ const ProfilAdminTemplate = forwardRef(
         )}
         {contacts.length > 0 ? (
           <React.Fragment>
-            <ParallaxSection>
+            <ParallaxSection className="profiladmin__card">
               <CvContact contacts={contacts} {...contactProps} {...darkContactProps} />
             </ParallaxSection>
             {sectionDivider}
