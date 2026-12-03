@@ -1,7 +1,5 @@
 import React, { forwardRef, useEffect, useRef, useState } from "react";
-import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
 import Text from "../../atom/text/Text.jsx";
-import Badge from "../../atom/badge/Badge.jsx";
 import Button from "../../atom/button/Button.jsx";
 import "./ProductCarousel.css";
 
@@ -15,9 +13,7 @@ const ProductCarousel = forwardRef(
       surfaceColor = "#f3f4f6",
       textColor = "#111827",
       titleProps = {},
-      priceProps = {},
       infoProps = {},
-      badgeProps = {},
       buttonProps = {},
       radius = 16,
       className = "",
@@ -114,29 +110,10 @@ const ProductCarousel = forwardRef(
               className="productcarousel__slide"
               onClick={onProductClick ? () => onProductClick(product) : undefined}
             >
-              <div className="productcarousel__photo">
-                <PhotoPlace src={product.photoSrc} alt={product.name} shape="rectangle" ratio="1x1" />
-              </div>
               <div className="productcarousel__body">
-                {product.badges && product.badges.length > 0 ? (
-                  <div className="productcarousel__badges">
-                    {product.badges.map((badge, badgeIndex) => {
-                      const badgeText = typeof badge === "object" ? badge.text : badge;
-                      const badgeItemProps = typeof badge === "object" ? badge : {};
-                      return (
-                        <Badge key={badgeIndex} size="sm" {...badgeProps} {...badgeItemProps}>
-                          {badgeText}
-                        </Badge>
-                      );
-                    })}
-                  </div>
-                ) : null}
                 <Text as="h2" size="xl" bold={true} content={product.name} textColor={textColor} {...titleProps} />
-                {product.priceText ? (
-                  <Text as="span" size="lg" bold={true} content={product.priceText} textColor={accentColor} {...priceProps} />
-                ) : null}
-                {product.infoText ? (
-                  <Text as="span" size="sm" content={product.infoText} textColor={textColor} {...infoProps} />
+                {product.description ? (
+                  <Text as="p" size="sm" content={product.description} textColor={textColor} {...infoProps} />
                 ) : null}
               </div>
             </article>

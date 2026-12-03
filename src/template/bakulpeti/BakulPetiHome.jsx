@@ -83,7 +83,6 @@ const BakulPetiHome = forwardRef(
               accentColor={accentColor}
               surfaceColor={base.surface || "#f3f4f6"}
               textColor={textColor}
-              badgeProps={{ bgColor: accentColor, textColor: "#ffffff" }}
             />
           ) : null}
           {categories.length > 0 ? (
