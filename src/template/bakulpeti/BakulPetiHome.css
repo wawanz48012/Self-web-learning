@@ -1,4 +1,5 @@
 .bakulpetihome {
+  color-scheme: light;
   --bakulpetihome-gap: 24px;
   display: flex;
   flex-direction: column;

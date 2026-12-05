@@ -50,7 +50,7 @@ const NovelHeader = forwardRef(
       <section ref={ref} className={combinedClasses} style={headerStyle} {...props}>
         <div className="novelheader__top">
           <div className="novelheader__cover">
-            <PhotoPlace src={coverSrc} alt={title} shape="rectangle" ratio="2x3" {...photoProps} />
+            <PhotoPlace src={coverSrc} alt={title} shape="rectangle" ratio="2x3" loading="eager" fetchPriority="high" {...photoProps} />
           </div>
           <div className="novelheader__info">
             <Text as="h1" size="xl" bold={true} content={title} {...titleProps} />

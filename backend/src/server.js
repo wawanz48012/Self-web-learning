@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { mkdirSync, writeFileSync } from "fs";
+import sharp from "sharp";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { query } from "./db.js";
@@ -104,9 +105,25 @@ app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, asyn
     .replace(/\.[a-z0-9]+$/, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "gambar";
-  const storedName = `${Date.now()}-${baseName}${extension}`;
-  writeFileSync(join(uploadsDir, storedName), buffer);
-  res.status(201).json({ url: `/uploads/${storedName}` });
+  if (extension === ".svg") {
+    const storedName = `${Date.now()}-${baseName}${extension}`;
+    writeFileSync(join(uploadsDir, storedName), buffer);
+    return res.status(201).json({ url: `/uploads/${storedName}` });
+  }
+  let mainBuffer;
+  let smallBuffer;
+  try {
+    mainBuffer = await sharp(buffer).rotate().webp({ quality: 82 }).toBuffer();
+    smallBuffer = await sharp(buffer).rotate().resize({ width: 400, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+  } catch {
+    return res.status(400).json({ error: "Gambar tidak bisa diproses" });
+  }
+  const stamp = Date.now();
+  const storedName = `${stamp}-${baseName}.webp`;
+  const smallName = `${stamp}-${baseName}-400.webp`;
+  writeFileSync(join(uploadsDir, storedName), mainBuffer);
+  writeFileSync(join(uploadsDir, smallName), smallBuffer);
+  return res.status(201).json({ url: `/uploads/${storedName}`, smallUrl: `/uploads/${smallName}` });
 });
 
 app.use(express.json());

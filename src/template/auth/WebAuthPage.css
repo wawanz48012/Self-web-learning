@@ -1,4 +1,5 @@
 .webauthpage {
+  color-scheme: dark;
   --webauthpage-gap: 16px;
   display: flex;
   justify-content: center;

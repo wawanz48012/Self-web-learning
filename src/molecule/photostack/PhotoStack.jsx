@@ -72,6 +72,8 @@ const PhotoStack = forwardRef(
                 alt={photo.alt || ""}
                 shape="rectangle"
                 ratio={ratio}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
                 {...photoProps}
               />
             </button>

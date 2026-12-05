@@ -3,6 +3,7 @@ body:has(.profiladmin) {
 }
 
 .profiladmin {
+  color-scheme: dark;
   position: relative;
   display: flex;
   flex-direction: column;

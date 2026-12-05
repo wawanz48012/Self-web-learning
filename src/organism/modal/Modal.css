@@ -1,12 +1,16 @@
 .modal {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: min(440px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+.modal::backdrop {
   background-color: var(--modal-backdrop-color, rgba(0, 0, 0, 0.6));
-  padding: 1rem;
-  z-index: 100;
 }
 
 .modal__card {
@@ -14,12 +18,12 @@
   flex-direction: column;
   gap: var(--modal-gap, 16px);
   width: 100%;
-  max-width: 440px;
-  max-height: 90vh;
+  max-height: calc(100vh - 2rem);
   overflow-y: auto;
   background-color: var(--modal-bg-color, #17171c);
   border-radius: var(--modal-radius, 14px);
   padding: 1.5rem;
+  box-sizing: border-box;
 }
 
 .modal__head {

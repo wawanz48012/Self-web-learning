@@ -114,7 +114,7 @@ for (const [web, slug] of BUILTIN_PAGES) {
 
 const DEFAULT_THEMES = {
   nananovel: { accent: "#facc15", base: "hitam", pageSize: 6 },
-  bakulpeti: { accent: "#38bdf8", base: "putih", pageSize: 5 },
+  bakulpeti: { accent: "#0369a1", base: "putih", pageSize: 5 },
   profiladmin: { accent: "#8b5cf6", base: "hitam", pageSize: 6 },
 };
 

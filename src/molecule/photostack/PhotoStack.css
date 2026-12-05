@@ -13,3 +13,9 @@
   cursor: pointer;
   transition: transform 0.35s ease;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .photostack__photo {
+    transition: none;
+  }
+}

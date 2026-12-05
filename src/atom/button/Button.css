@@ -134,3 +134,13 @@
   height: 1.5rem;
   max-width: 8rem;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:active {
+    transform: none;
+  }
+}

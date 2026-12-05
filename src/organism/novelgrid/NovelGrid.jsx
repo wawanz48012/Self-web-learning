@@ -56,6 +56,7 @@ const NovelGrid = forwardRef(
                 badges={novel.badges}
                 onClick={onNovelClick ? () => onNovelClick(novel) : undefined}
                 {...novelProps}
+                photoProps={{ ...(novelProps.photoProps || {}), ...(index === 0 ? { loading: "eager", fetchPriority: "high" } : {}) }}
               />
             ))}
           </div>

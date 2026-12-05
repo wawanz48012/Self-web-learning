@@ -1,14 +1,8 @@
 import React, { forwardRef } from "react";
+import { FONT_STACKS } from "../../registry/designTokens.js";
 import "./Text.css";
 
 const ALLOWED_TAGS = ["p", "span", "h1", "h2", "h3", "h4", "label"];
-
-const FONT_STACKS = {
-  sans: "Calibri, Arial, Helvetica, sans-serif",
-  serif: "Georgia, \"Times New Roman\", Times, serif",
-  mono: "\"Courier New\", Courier, monospace",
-  comic: "\"Comic Sans MS\", \"Comic Neue\", cursive",
-};
 
 const Text = forwardRef(
   (

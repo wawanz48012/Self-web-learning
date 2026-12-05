@@ -114,7 +114,7 @@ const NovelCarousel = forwardRef(
               onClick={onNovelClick ? () => onNovelClick(novel) : undefined}
             >
               <div className="novelcarousel__cover">
-                <PhotoPlace src={novel.coverSrc} alt={novel.title} shape="rectangle" ratio="2x3" />
+                <PhotoPlace src={novel.coverSrc} alt={novel.title} shape="rectangle" ratio="2x3" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
               </div>
               <div className="novelcarousel__body">
                 <Text as="h2" size="xl" bold={true} content={novel.title} textColor={textColor} {...titleProps} />

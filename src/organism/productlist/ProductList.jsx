@@ -57,6 +57,7 @@ const ProductList = forwardRef(
                 outOfStock={product.outOfStock}
                 onClick={onProductClick ? () => onProductClick(product) : undefined}
                 {...productProps}
+                photoProps={{ ...(productProps.photoProps || {}), ...(index === 0 ? { loading: "eager", fetchPriority: "high" } : {}) }}
               />
             ))}
           </div>

@@ -54,7 +54,7 @@ const ProductHeader = forwardRef(
       <section ref={ref} className={combinedClasses} style={headerStyle} {...props}>
         <div className="productheader__top">
           <div className="productheader__photo">
-            <PhotoPlace src={activePhoto} alt={name} shape="rectangle" ratio="1x1" {...photoProps} />
+            <PhotoPlace src={activePhoto} alt={name} shape="rectangle" ratio="1x1" loading="eager" fetchPriority="high" {...photoProps} />
           </div>
           <div className="productheader__info">
             <Text as="h1" size="xl" bold={true} content={name} {...titleProps} />

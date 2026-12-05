@@ -32,3 +32,10 @@
   gap: 0.25rem;
   flex-wrap: wrap;
 }
+
+.register__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--register-gap, 16px);
+  width: 100%;
+}

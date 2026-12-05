@@ -4,6 +4,75 @@ import Text from "../../atom/text/Text.jsx";
 import { clampNumber } from "./hooks/useBuilderLayout.js";
 import { regionBackgroundStyle } from "./hooks/useBuilderRegions.js";
 import { boxBackgroundStyle, isContainerComponent } from "./pageDocument.js";
+import "./PageRenderer.css";
+
+const CLICK_FUNCTIONS = new Set([
+  "navigate",
+  "filter-category",
+  "bookmark",
+  "unlock-contact",
+  "login",
+  "logout",
+  "chapter-prev",
+  "chapter-next",
+  "pagination",
+  "submit-comment",
+  "image-upload",
+]);
+
+const NATIVE_INTERACTIVE_COMPONENTS = new Set([
+  "button",
+  "input",
+  "searchbar",
+  "formfield",
+  "slider",
+  "toggle",
+  "radio",
+  "header",
+  "footer",
+  "novelgrid",
+  "productlist",
+  "commentsection",
+]);
+
+const isLargePhotoItem = (item) => {
+  if (!item || item.component !== "photoplace") {
+    return false;
+  }
+  const itemProps = item.props || {};
+  if (!itemProps.src) {
+    return false;
+  }
+  if (itemProps.shape === "circle") {
+    return false;
+  }
+  const diameter = Number(itemProps.diameter);
+  return !Number.isFinite(diameter) || diameter > 64;
+};
+
+const findFirstLargePhotoId = (pageDocument) => {
+  const visitItems = (items) => {
+    for (const item of items || []) {
+      if (isLargePhotoItem(item)) {
+        return item.id;
+      }
+      const childId = visitItems(item.children || []);
+      if (childId) {
+        return childId;
+      }
+    }
+    return "";
+  };
+  const headerId = visitItems(pageDocument && pageDocument.header ? pageDocument.header.items : []);
+  if (headerId) {
+    return headerId;
+  }
+  const bodyId = visitItems(pageDocument && pageDocument.body ? pageDocument.body.items : []);
+  if (bodyId) {
+    return bodyId;
+  }
+  return visitItems(pageDocument && pageDocument.footer ? pageDocument.footer.items : []);
+};
 
 const DropdownZone = ({ item, renderLeaf, regionKey = "" }) => {
   const [open, setOpen] = useState(false);
@@ -101,6 +170,7 @@ const DropdownZone = ({ item, renderLeaf, regionKey = "" }) => {
 
 const PageRenderer = ({ document: pageDocument, renderItem, entryFor, base, textProps = {} }) => {
   const doc = pageDocument || {};
+  const firstLargePhotoId = findFirstLargePhotoId(doc);
   const renderDefaultItem = (item) => {
     const entry = entryFor ? entryFor(item.component) : null;
     return (
@@ -112,7 +182,60 @@ const PageRenderer = ({ document: pageDocument, renderItem, entryFor, base, text
     );
   };
 
-  const renderLeaf = (item) => (renderItem ? renderItem(item) : renderDefaultItem(item));
+  const withImagePriority = (item) => {
+    if (!item || item.component !== "photoplace") {
+      return item;
+    }
+    const isPriority = item.id === firstLargePhotoId;
+    return {
+      ...item,
+      props: {
+        ...(item.props || {}),
+        loading: isPriority ? "eager" : "lazy",
+        fetchPriority: isPriority ? "high" : "auto",
+      },
+    };
+  };
+
+  const handleFunctionClick = (event) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    const target = event.currentTarget.querySelector(
+      "[data-function-target], button, a, input, select, textarea, article, [role='button']"
+    );
+    if (target && target !== event.currentTarget && typeof target.click === "function") {
+      target.click();
+    }
+  };
+
+  const handleFunctionKeyDown = (event) => {
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      event.preventDefault();
+      event.currentTarget.click();
+    }
+  };
+
+  const renderLeaf = (item) => {
+    const preparedItem = withImagePriority(item);
+    const rendered = renderItem ? renderItem(preparedItem) : renderDefaultItem(preparedItem);
+    const hasClickFunction = CLICK_FUNCTIONS.has(item.functionValue || "");
+    if (!hasClickFunction || NATIVE_INTERACTIVE_COMPONENTS.has(item.component)) {
+      return rendered;
+    }
+    return (
+      <div
+        className="webbuilder__function-target"
+        role="button"
+        tabIndex={0}
+        data-function-value={item.functionValue}
+        onClick={handleFunctionClick}
+        onKeyDown={handleFunctionKeyDown}
+      >
+        {rendered}
+      </div>
+    );
+  };
 
   const renderBox = (item) => {
     const boxCols = clampNumber(item.colWidth, 1, 24, 12);

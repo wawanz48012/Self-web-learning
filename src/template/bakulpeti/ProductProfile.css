@@ -1,4 +1,5 @@
 .productprofile {
+  color-scheme: light;
   --productprofile-gap: 24px;
   display: flex;
   flex-direction: column;

@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useEffect, useRef } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Text from "../../atom/text/Text.jsx";
 import "./Modal.css";
@@ -25,10 +25,8 @@ const Modal = forwardRef(
     },
     ref
   ) => {
-    if (!isOpen) {
-      return null;
-    }
-
+    const dialogRef = useRef(null);
+    const returnFocusRef = useRef(null);
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
     const clampedRadius = Math.min(64, Math.max(0, Number(radius) || 0));
 
@@ -42,24 +40,69 @@ const Modal = forwardRef(
 
     const combinedClasses = ["modal", className].filter(Boolean).join(" ");
 
-    const handleBackdrop = () => {
-      if (closeOnBackdrop && onClose) {
+    const setDialogRef = (node) => {
+      dialogRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref && typeof ref === "object") {
+        ref.current = node;
+      }
+    };
+
+    useEffect(() => {
+      const dialog = dialogRef.current;
+      if (!dialog) {
+        return undefined;
+      }
+      if (isOpen) {
+        returnFocusRef.current = document.activeElement;
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+        const focusTarget = dialog.querySelector("[autofocus], button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+        if (focusTarget && typeof focusTarget.focus === "function") {
+          focusTarget.focus();
+        }
+        return () => {
+          if (dialog.open) {
+            dialog.close();
+          }
+          const returnTarget = returnFocusRef.current;
+          if (returnTarget && typeof returnTarget.focus === "function") {
+            returnTarget.focus();
+          }
+        };
+      }
+      if (dialog.open) {
+        dialog.close();
+      }
+      return undefined;
+    }, [isOpen]);
+
+    if (!isOpen) {
+      return null;
+    }
+
+    const handleClose = () => {
+      if (onClose) {
         onClose();
       }
     };
 
-    const stopBackdrop = (event) => {
-      event.stopPropagation();
+    const handleDialogClick = (event) => {
+      if (closeOnBackdrop && event.target === dialogRef.current) {
+        handleClose();
+      }
     };
 
     return (
-      <div ref={ref} className={combinedClasses} style={modalStyle} onClick={handleBackdrop} {...props}>
-        <div className="modal__card" onClick={stopBackdrop}>
+      <dialog ref={setDialogRef} className={combinedClasses} style={modalStyle} onClose={handleClose} onClick={handleDialogClick} {...props}>
+        <div className="modal__card">
           {title || showClose ? (
             <div className="modal__head">
               <Text as="h3" size="lg" bold={true} content={title} {...titleProps} />
               {showClose ? (
-                <Button shape="circle" size="sm" leftIcon={closeIcon} onClick={onClose} aria-label="Tutup" {...closeProps}>
+                <Button shape="circle" size="sm" leftIcon={closeIcon} onClick={handleClose} aria-label="Tutup" {...closeProps}>
                   {closeIcon ? "" : "×"}
                 </Button>
               ) : null}
@@ -67,7 +110,7 @@ const Modal = forwardRef(
           ) : null}
           <div className="modal__body">{children}</div>
         </div>
-      </div>
+      </dialog>
     );
   }
 );

@@ -25,6 +25,8 @@ const PhotoPlace = forwardRef(
       fallbackColor = "",
       borderColor = "",
       borderWidth = 0,
+      loading = "lazy",
+      fetchPriority = "auto",
       className = "",
       style = {},
       ...props
@@ -77,7 +79,8 @@ const PhotoPlace = forwardRef(
             className="photoplace__img"
             src={src}
             alt={alt}
-            loading="lazy"
+            loading={loading === "eager" ? "eager" : "lazy"}
+            fetchPriority={fetchPriority === "high" ? "high" : "auto"}
             onError={() => setImgError(true)}
           />
         )}

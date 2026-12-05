@@ -9,7 +9,7 @@ const ProductCarousel = forwardRef(
       products = [],
       onProductClick,
       autoPlayMs = 4000,
-      accentColor = "#38bdf8",
+      accentColor = "#0369a1",
       surfaceColor = "#f3f4f6",
       textColor = "#111827",
       titleProps = {},

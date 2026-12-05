@@ -100,3 +100,9 @@
 .input__count--limit {
   color: #ef4444;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .input {
+    transition: none;
+  }
+}

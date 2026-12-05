@@ -39,3 +39,11 @@ Kode disusun dengan pola Atomic Design:
   dan perilaku fungsi benar-benar tersimpan.
 - Merakit halaman publik portal dan sub-web-nya.
 - Deploy: frontend di Vercel, backend di Render, database di Supabase.
+
+## Deploy (persiapan)
+
+- Frontend: Vercel, build dari root repo (`npm run build`), env `VITE_API_URL` = URL backend Render.
+- Backend: Render, root `backend/`, Node >= 20.9 (sharp), env `DATABASE_URL` (Supabase), `COOKIE_SAMESITE=none`, secret session via env.
+- `index.html` memasang preconnect ke Render (`%VITE_API_URL%`) dan Supabase storage, plus wake-ping `GET /api/health` di `<head>` supaya backend Render yang tidur mulai bangun sebelum pengunjung masuk sub-web.
+- Dashboard/Web Builder di-lazy-load (React.lazy) — pengunjung publik tidak mengunduh chunk admin.
+- Cache: aset `/assets/*` immutable 1 tahun, dokumen HTML `max-age=0, must-revalidate` (lihat `vercel.json`). Halaman publik tidak pakai no-store. Halaman admin/auth adalah rute hash di SPA yang sama, jadi header no-store per-rute tidak bisa dibedakan server; sebagai gantinya rute dashboard/auth memasang meta `robots: noindex, nofollow` saat aktif, dan semua data admin tetap di balik cookie session + validasi backend.

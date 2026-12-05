@@ -10,7 +10,7 @@ import Footer from "../../organism/footer/Footer.jsx";
 import "./ProfilAdminTemplate.css";
 
 const FONT_FAMILIES = {
-  sans: "system-ui, -apple-system, sans-serif",
+  sans: "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
   serif: "Georgia, 'Times New Roman', serif",
   mono: "ui-monospace, 'Courier New', monospace",
   comic: "'Comic Sans MS', 'Comic Neue', cursive",

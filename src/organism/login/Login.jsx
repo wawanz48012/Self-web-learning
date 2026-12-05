@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useId } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Text from "../../atom/text/Text.jsx";
 import FormField from "../../molecule/formfield/FormField.jsx";
@@ -61,11 +61,28 @@ const Login = forwardRef(
     };
 
     const combinedClasses = ["login", className].filter(Boolean).join(" ");
+    const usernameId = useId();
+    const passwordId = useId();
 
-    const handleSubmit = () => {
+    const handleSubmit = (event) => {
+      if (event) {
+        event.preventDefault();
+      }
       if (onSubmit) {
         onSubmit({ username, password });
       }
+    };
+
+    const usernameFieldProps = {
+      ...usernameProps,
+      labelProps: { htmlFor: usernameId, ...(usernameProps.labelProps || {}) },
+      inputProps: { id: usernameId, name: "username", autoComplete: "username", ...(usernameProps.inputProps || {}) },
+    };
+
+    const passwordFieldProps = {
+      ...passwordProps,
+      labelProps: { htmlFor: passwordId, ...(passwordProps.labelProps || {}) },
+      inputProps: { id: passwordId, name: "password", autoComplete: "current-password", ...(passwordProps.inputProps || {}) },
     };
 
     return (
@@ -77,31 +94,32 @@ const Login = forwardRef(
             <Text as="span" size="xl" bold={true} content={titleSecond} textColor={secondColor} {...secondTitleProps} />
           </div>
         </div>
-        <FormField
-          label="Username"
-          placeholder="Masukkan username"
-          value={username}
-          onChange={onUsernameChange}
-          error={usernameError}
-          disabled={disabled}
-          {...usernameProps}
-        />
-        <PasswordField
-          label="Password"
-          placeholder="Masukkan password"
-          value={password}
-          onChange={onPasswordChange}
-          onEnter={handleSubmit}
-          error={passwordError}
-          disabled={disabled}
-          showIcon={showIcon}
-          hideIcon={hideIcon}
-          {...passwordProps}
-        />
-        {errorText ? <Text as="span" size="sm" content={errorText} {...errorProps} /> : null}
-        <Button fullWidth={true} disabled={disabled} isLoading={isLoading} onClick={handleSubmit} {...buttonProps}>
-          {submitText}
-        </Button>
+        <form className="login__form" onSubmit={handleSubmit}>
+          <FormField
+            label="Username"
+            placeholder="Masukkan username"
+            value={username}
+            onChange={onUsernameChange}
+            error={usernameError}
+            disabled={disabled}
+            {...usernameFieldProps}
+          />
+          <PasswordField
+            label="Password"
+            placeholder="Masukkan password"
+            value={password}
+            onChange={onPasswordChange}
+            error={passwordError}
+            disabled={disabled}
+            showIcon={showIcon}
+            hideIcon={hideIcon}
+            {...passwordFieldProps}
+          />
+          {errorText ? <Text as="span" size="sm" content={errorText} {...errorProps} /> : null}
+          <Button type="submit" fullWidth={true} disabled={disabled} isLoading={isLoading} {...buttonProps}>
+            {submitText}
+          </Button>
+        </form>
         <div className="login__register">
           <Text as="span" size="sm" content={registerHint} />
           <Button size="sm" bgTransparency={100} onClick={onRegister} {...registerProps}>

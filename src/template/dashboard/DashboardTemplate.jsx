@@ -5,6 +5,7 @@ import Slider from "../../atom/slider/Slider.jsx";
 import Text from "../../atom/text/Text.jsx";
 import Navigation from "../../organism/navigation/Navigation.jsx";
 import TabNavigation from "../../organism/tabnavigation/TabNavigation.jsx";
+import { BASE_THEMES } from "../../registry/designTokens.js";
 import "./DashboardTemplate.css";
 
 const WEB_LINKS = [
@@ -19,13 +20,6 @@ const BIG_TABS = [
 ];
 
 const THEME_COLORS = ["#f97316", "#facc15", "#2563eb", "#16a34a", "#8b5cf6", "#ff1493", "#dc2626", "#22d3ee"];
-
-const BASE_THEMES = [
-  { value: "hitam", label: "Hitam", bg: "#0b0b0f", surface: "#26262f", panel: "#1c1c24", canvas: "#121216", text: "#f9fafb", muted: "#9ca3af", border: "#374151" },
-  { value: "abugelap", label: "Abu-abu Gelap", bg: "#232329", surface: "#34343e", panel: "#2c2c34", canvas: "#1f1f26", text: "#f9fafb", muted: "#b6bcc7", border: "#4b4b57" },
-  { value: "putih", label: "Putih", bg: "#ffffff", surface: "#f3f4f6", panel: "#ffffff", canvas: "#f9fafb", text: "#111827", muted: "#6b7280", border: "#d1d5db" },
-  { value: "cream", label: "Cream Terang", bg: "#faf6ee", surface: "#f1e9d8", panel: "#fffdf7", canvas: "#f7f1e3", text: "#3f3428", muted: "#8a7a63", border: "#e3d5bd" },
-];
 
 const gearIconSvg = (color) =>
   "data:image/svg+xml;utf8," +
@@ -136,6 +130,7 @@ const DashboardTemplate = forwardRef(
       "--dashboard-muted-color": basePreset.muted,
       "--dashboard-border-color": basePreset.border,
       backgroundColor: bgColor || basePreset.bg,
+      colorScheme: basePreset.value === "putih" || basePreset.value === "cream" ? "light" : "dark",
       ...style,
     };
 

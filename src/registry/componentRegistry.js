@@ -1,3 +1,5 @@
+import { FONT_SIZES } from "./designTokens.js";
+
 const colorProp = (key, label) => ({ key, label, type: "color", default: "" });
 
 const sliderProp = (key, label, min, max, defaultValue, step = 1) => ({
@@ -9,6 +11,8 @@ const sliderProp = (key, label, min, max, defaultValue, step = 1) => ({
   step,
   default: defaultValue,
 });
+
+const fontSizeProp = (min, max, defaultValue) => sliderProp("fontSize", "Ukuran Huruf", min, max, defaultValue);
 
 const toggleProp = (key, label, defaultValue = false) => ({
   key,
@@ -278,10 +282,12 @@ export const COMPONENT_REGISTRY = {
           colorProp("textColor", "Warna Teks"),
           colorProp("borderColor", "Warna Border"),
           sliderProp("radius", "Radius", 0, 24, 8),
+          fontSizeProp(10, 32, FONT_SIZES.sm),
         ]),
         objectProp("buttonProps", "Tombol", [
           colorProp("bgColor", "Warna Background"),
           colorProp("textColor", "Warna Teks"),
+          fontSizeProp(10, 32, FONT_SIZES.sm),
         ]),
         sliderProp("gap", "Jarak", 0, 24, 8),
       ],
@@ -293,12 +299,13 @@ export const COMPONENT_REGISTRY = {
       minCols: 4,
       maxCols: 24,
       props: [
-        objectProp("labelProps", "Label", [colorProp("textColor", "Warna Teks")]),
+        objectProp("labelProps", "Label", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 24, FONT_SIZES.sm)]),
         objectProp("inputProps", "Input", [
           colorProp("bgColor", "Warna Background"),
           colorProp("textColor", "Warna Teks"),
           colorProp("borderColor", "Warna Border"),
           sliderProp("radius", "Radius", 0, 24, 8),
+          fontSizeProp(10, 32, FONT_SIZES.sm),
         ]),
         sliderProp("gap", "Jarak", 0, 24, 6),
       ],
@@ -312,8 +319,8 @@ export const COMPONENT_REGISTRY = {
       props: [
         choiceProp("layout", "Tata Letak", ["card", "row"], "card"),
         objectProp("photoProps", "Cover", [sliderProp("radius", "Radius", 0, 24, 8)]),
-        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
-        objectProp("infoProps", "Info Chapter", [colorProp("textColor", "Warna Teks")]),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks"), fontSizeProp(12, 48, FONT_SIZES.md)]),
+        objectProp("infoProps", "Info Chapter", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 24, FONT_SIZES.sm)]),
         objectProp("badgeProps", "Badge", [colorProp("bgColor", "Warna Background")]),
         sliderProp("gap", "Jarak", 0, 24, 8),
       ],
@@ -326,9 +333,9 @@ export const COMPONENT_REGISTRY = {
       maxCols: 24,
       props: [
         objectProp("photoProps", "Foto", [sliderProp("radius", "Radius", 0, 24, 8)]),
-        objectProp("titleProps", "Nama Produk", [colorProp("textColor", "Warna Teks")]),
-        objectProp("specProps", "Spesifikasi", [colorProp("textColor", "Warna Teks")]),
-        objectProp("priceProps", "Harga", [colorProp("textColor", "Warna Teks")]),
+        objectProp("titleProps", "Nama Produk", [colorProp("textColor", "Warna Teks"), fontSizeProp(12, 48, FONT_SIZES.md)]),
+        objectProp("specProps", "Spesifikasi", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 24, FONT_SIZES.sm)]),
+        objectProp("priceProps", "Harga", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 32, FONT_SIZES.md)]),
         objectProp("badgeProps", "Badge", [colorProp("bgColor", "Warna Background")]),
         sliderProp("gap", "Jarak", 0, 32, 12),
       ],
@@ -345,6 +352,8 @@ export const COMPONENT_REGISTRY = {
         colorProp("bgColor", "Warna Background"),
         colorProp("firstColor", "Warna Judul 1"),
         colorProp("secondColor", "Warna Judul 2"),
+        objectProp("firstTitleProps", "Judul 1", [fontSizeProp(12, 48, FONT_SIZES.lg)]),
+        objectProp("secondTitleProps", "Judul 2", [fontSizeProp(12, 48, FONT_SIZES.lg)]),
         toggleProp("showDivider", "Tampilkan Divider", true),
         objectProp("dividerProps", "Divider", [
           colorProp("color", "Warna Garis"),
@@ -363,8 +372,10 @@ export const COMPONENT_REGISTRY = {
         colorProp("bgColor", "Warna Background"),
         colorProp("firstColor", "Warna Judul 1"),
         colorProp("secondColor", "Warna Judul 2"),
-        objectProp("descriptionProps", "Deskripsi", [colorProp("textColor", "Warna Teks")]),
-        objectProp("copyrightProps", "Copyright", [colorProp("textColor", "Warna Teks")]),
+        objectProp("firstTitleProps", "Judul 1", [fontSizeProp(12, 48, FONT_SIZES.lg)]),
+        objectProp("secondTitleProps", "Judul 2", [fontSizeProp(12, 48, FONT_SIZES.lg)]),
+        objectProp("descriptionProps", "Deskripsi", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 32, FONT_SIZES.md)]),
+        objectProp("copyrightProps", "Copyright", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 24, FONT_SIZES.sm)]),
         toggleProp("showDivider", "Tampilkan Divider", true),
         objectProp("dividerProps", "Divider", [colorProp("color", "Warna Garis")]),
         sliderProp("gap", "Jarak", 0, 32, 16),
@@ -378,7 +389,7 @@ export const COMPONENT_REGISTRY = {
       maxCols: 24,
       props: [
         sliderProp("columns", "Jumlah Kolom", 1, 6, 3),
-        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks"), fontSizeProp(12, 48, FONT_SIZES.lg)]),
         sliderProp("gap", "Jarak", 0, 32, 16),
       ],
     },
@@ -389,7 +400,7 @@ export const COMPONENT_REGISTRY = {
       minCols: 12,
       maxCols: 24,
       props: [
-        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks"), fontSizeProp(12, 48, FONT_SIZES.lg)]),
         sliderProp("gap", "Jarak", 0, 32, 12),
       ],
     },
@@ -400,8 +411,10 @@ export const COMPONENT_REGISTRY = {
       minCols: 8,
       maxCols: 24,
       props: [
-        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks")]),
-        objectProp("countProps", "Jumlah Komentar", [colorProp("textColor", "Warna Teks")]),
+        objectProp("titleProps", "Judul", [colorProp("textColor", "Warna Teks"), fontSizeProp(12, 48, FONT_SIZES.lg)]),
+        objectProp("countProps", "Jumlah Komentar", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 24, FONT_SIZES.sm)]),
+        objectProp("guestTextProps", "Teks Tamu", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 32, FONT_SIZES.md)]),
+        objectProp("emptyProps", "Teks Kosong", [colorProp("textColor", "Warna Teks"), fontSizeProp(10, 32, FONT_SIZES.md)]),
         objectProp("dividerProps", "Divider", [colorProp("color", "Warna Garis")]),
         sliderProp("gap", "Jarak", 0, 32, 16),
       ],

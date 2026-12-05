@@ -31,7 +31,7 @@ const BakulPetiHome = forwardRef(
       onLogin,
       onLogout,
       onLogoClick,
-      accentColor = "#38bdf8",
+      accentColor = "#0369a1",
       bgColor = "#ffffff",
       textColor = "#111827",
       headerProps = {},

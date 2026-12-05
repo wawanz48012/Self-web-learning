@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Developer — Wawan Wijanarko</title>
+    <link rel="preconnect" href="%VITE_API_URL%" crossorigin />
+    <link rel="preconnect" href="https://zogawdokzoasdoeltvrz.supabase.co" crossorigin />
+    <script>
+      (function () {
+        var apiBase = "%VITE_API_URL%";
+        if (!apiBase || apiBase.charAt(0) === "%") {
+          apiBase = "http://localhost:4000";
+        }
+        try {
+          fetch(apiBase + "/api/health", { method: "GET", credentials: "omit" }).catch(function () {});
+        } catch (error) {}
+      })();
+    </script>
+    <style>
+      body { margin: 0; background: #0b0b0f; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

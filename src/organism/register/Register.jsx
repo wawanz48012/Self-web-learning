@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useId } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Text from "../../atom/text/Text.jsx";
 import FormField from "../../molecule/formfield/FormField.jsx";
@@ -65,11 +65,35 @@ const Register = forwardRef(
     };
 
     const combinedClasses = ["register", className].filter(Boolean).join(" ");
+    const usernameId = useId();
+    const passwordId = useId();
+    const confirmPasswordId = useId();
 
-    const handleSubmit = () => {
+    const handleSubmit = (event) => {
+      if (event) {
+        event.preventDefault();
+      }
       if (onSubmit) {
         onSubmit({ username, password, confirmPassword });
       }
+    };
+
+    const usernameFieldProps = {
+      ...usernameProps,
+      labelProps: { htmlFor: usernameId, ...(usernameProps.labelProps || {}) },
+      inputProps: { id: usernameId, name: "username", autoComplete: "username", ...(usernameProps.inputProps || {}) },
+    };
+
+    const passwordFieldProps = {
+      ...passwordProps,
+      labelProps: { htmlFor: passwordId, ...(passwordProps.labelProps || {}) },
+      inputProps: { id: passwordId, name: "password", autoComplete: "new-password", ...(passwordProps.inputProps || {}) },
+    };
+
+    const confirmPasswordFieldProps = {
+      ...confirmPasswordProps,
+      labelProps: { htmlFor: confirmPasswordId, ...(confirmPasswordProps.labelProps || {}) },
+      inputProps: { id: confirmPasswordId, name: "confirmPassword", autoComplete: "new-password", ...(confirmPasswordProps.inputProps || {}) },
     };
 
     return (
@@ -81,42 +105,43 @@ const Register = forwardRef(
             <Text as="span" size="xl" bold={true} content={titleSecond} textColor={secondColor} {...secondTitleProps} />
           </div>
         </div>
-        <FormField
-          label="Username"
-          placeholder="Masukkan username"
-          value={username}
-          onChange={onUsernameChange}
-          error={usernameError}
-          disabled={disabled}
-          {...usernameProps}
-        />
-        <PasswordField
-          label="Password"
-          placeholder="Masukkan password"
-          value={password}
-          onChange={onPasswordChange}
-          error={passwordError}
-          disabled={disabled}
-          showIcon={showIcon}
-          hideIcon={hideIcon}
-          {...passwordProps}
-        />
-        <PasswordField
-          label="Ulangi Password"
-          placeholder="Ulangi password"
-          value={confirmPassword}
-          onChange={onConfirmPasswordChange}
-          onEnter={handleSubmit}
-          error={confirmPasswordError}
-          disabled={disabled}
-          showIcon={showIcon}
-          hideIcon={hideIcon}
-          {...confirmPasswordProps}
-        />
-        {errorText ? <Text as="span" size="sm" content={errorText} {...errorProps} /> : null}
-        <Button fullWidth={true} disabled={disabled} isLoading={isLoading} onClick={handleSubmit} {...buttonProps}>
-          {submitText}
-        </Button>
+        <form className="register__form" onSubmit={handleSubmit}>
+          <FormField
+            label="Username"
+            placeholder="Masukkan username"
+            value={username}
+            onChange={onUsernameChange}
+            error={usernameError}
+            disabled={disabled}
+            {...usernameFieldProps}
+          />
+          <PasswordField
+            label="Password"
+            placeholder="Masukkan password"
+            value={password}
+            onChange={onPasswordChange}
+            error={passwordError}
+            disabled={disabled}
+            showIcon={showIcon}
+            hideIcon={hideIcon}
+            {...passwordFieldProps}
+          />
+          <PasswordField
+            label="Ulangi Password"
+            placeholder="Ulangi password"
+            value={confirmPassword}
+            onChange={onConfirmPasswordChange}
+            error={confirmPasswordError}
+            disabled={disabled}
+            showIcon={showIcon}
+            hideIcon={hideIcon}
+            {...confirmPasswordFieldProps}
+          />
+          {errorText ? <Text as="span" size="sm" content={errorText} {...errorProps} /> : null}
+          <Button type="submit" fullWidth={true} disabled={disabled} isLoading={isLoading} {...buttonProps}>
+            {submitText}
+          </Button>
+        </form>
         <div className="register__login">
           <Text as="span" size="sm" content={loginHint} />
           <Button size="sm" bgTransparency={100} onClick={onLogin} {...loginProps}>
