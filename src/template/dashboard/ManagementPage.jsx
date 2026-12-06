@@ -83,6 +83,7 @@ const ManagementPage = forwardRef(
     ref
   ) => {
     const [view, setView] = useState("list");
+    const [usersOpen, setUsersOpen] = useState(false);
     const [selectedNovelSlug, setSelectedNovelSlug] = useState("");
     const [isNewNovel, setIsNewNovel] = useState(false);
     const [novelDraft, setNovelDraft] = useState(EMPTY_NOVEL_DRAFT);
@@ -696,10 +697,23 @@ const ManagementPage = forwardRef(
 
     const renderUsers = () => (
       <div className="management__editor">
-        <Text as="h3" size="lg" bold textColor={base.text}>
-          Pengguna
-        </Text>
-        {users.length > 0 ? (
+        <div className="management__users-header">
+          <Text as="h3" size="lg" bold textColor={base.text}>
+            Pengguna
+          </Text>
+          <Button
+            shape="circle"
+            size="sm"
+            bgTransparency={100}
+            textColor={base.text}
+            aria-label={usersOpen ? "Tutup daftar pengguna" : "Buka daftar pengguna"}
+            aria-expanded={usersOpen}
+            onClick={() => setUsersOpen((open) => !open)}
+          >
+            {usersOpen ? "▴" : "▾"}
+          </Button>
+        </div>
+        {!usersOpen ? null : users.length > 0 ? (
           <div className="management__users">
             {users.map((user) => {
               const meta = USER_STATUS_META[user.status] || USER_STATUS_META.active;
