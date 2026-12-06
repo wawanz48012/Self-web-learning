@@ -14,7 +14,7 @@ const DEFAULT_BOXES = [
     firstColor: "#facc15",
     secondColor: "#ffffff",
     logoLetter: "N",
-    description: "Web novel — baca Bloom on Snowfield, login untuk berkomentar & bookmark.",
+    description: "Web novel — login untuk berkomentar & bookmark.",
   },
   {
     key: "bakulpeti",
@@ -32,7 +32,7 @@ const DEFAULT_BOXES = [
     firstColor: "#8b5cf6",
     secondColor: "#ffffff",
     logoLetter: "P",
-    description: "CV publik Wawan Wijanarko — perjalanan karir, pendidikan, keahlian.",
+    description: "Mengenal profil web antusias di balik website ini.",
   },
   {
     key: "dashboardadmin",
@@ -41,7 +41,7 @@ const DEFAULT_BOXES = [
     firstColor: "#f97316",
     secondColor: "#ffffff",
     logoLetter: "D",
-    description: "Area privat admin — satu-satunya pintu login pengelola portal.",
+    description: "Login untuk mengelola portal website.",
   },
 ];
 
@@ -64,7 +64,7 @@ const PortalTemplate = forwardRef(
       backendWakeDelayMs = 800,
       backendWakeTimeoutMs = 60000,
       backendWakeSimulatedMs = 5000,
-      copyrightText = "© 2026 Wawan Wijanarko — Portal Developer",
+      copyrightText = "© 2026 Wawan Wijanarko — Portal Belajar",
       bgColor = "",
       motifColor = "",
       gap = 24,
