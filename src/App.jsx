@@ -78,6 +78,8 @@ import {
   getProfilAdmin,
   adminSaveProfilAdmin,
   adminChangePassword,
+  adminListUsers,
+  adminSetUserStatus,
   uploadImage,
 } from "./api/portalApi.js";
 
@@ -721,6 +723,7 @@ const NovelProfilePage = ({ slug }) => {
       isBookmarkLoading={isBookmarkLoading}
       onToggleBookmark={handleToggleBookmark}
       isLoggedIn={Boolean(user)}
+      userStatus={user ? user.status || "active" : "active"}
       userName={user ? user.username : ""}
       commentValue={commentValue}
       onCommentChange={(input) => setCommentValue(readInputValue(input))}
@@ -1120,6 +1123,7 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
   const [novels, setNovels] = useState([]);
   const [products, setProducts] = useState([]);
   const [profile, setProfile] = useState({});
+  const [users, setUsers] = useState([]);
 
   const refreshNovels = () =>
     listNovels({ limit: 100 })
@@ -1136,11 +1140,25 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
       .then((data) => setProfile(data.profile || {}))
       .catch(() => {});
 
+  const refreshUsers = () => {
+    if (web !== "nananovel" && web !== "bakulpeti") {
+      setUsers([]);
+      return Promise.resolve();
+    }
+    return adminListUsers(web)
+      .then((data) => setUsers(data.users || []))
+      .catch(() => {});
+  };
+
   useEffect(() => {
     refreshNovels();
     refreshProducts();
     refreshProfile();
   }, []);
+
+  useEffect(() => {
+    refreshUsers();
+  }, [web]);
 
   const handleSaveNovel = async (draft, isNew, slug) => {
     const payload = {
@@ -1204,6 +1222,11 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
     await refreshProducts();
   };
 
+  const handleSetUserStatus = async (user, status) => {
+    await adminSetUserStatus(web, user.id, status);
+    await refreshUsers();
+  };
+
   const handleSaveProfile = async (nextProfile) => {
     const data = await adminSaveProfilAdmin(nextProfile);
     setProfile(data.profile || nextProfile);
@@ -1225,6 +1248,8 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
       onDeleteProduct={handleDeleteProduct}
       profile={profile}
       onSaveProfile={handleSaveProfile}
+      users={users}
+      onSetUserStatus={handleSetUserStatus}
       onUploadImage={onUploadImage}
       onChangePassword={(currentPassword, newPassword) => adminChangePassword(currentPassword, newPassword)}
       accentColor={accentColor}

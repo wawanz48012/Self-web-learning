@@ -25,6 +25,7 @@ const NovelProfile = forwardRef(
       isBookmarkLoading = false,
       onToggleBookmark,
       isLoggedIn = false,
+      userStatus = "active",
       userName = "",
       commentValue = "",
       onCommentChange,
@@ -193,6 +194,7 @@ const NovelProfile = forwardRef(
                 countText={`${comments.length} komentar`}
                 comments={comments}
                 isLoggedIn={isLoggedIn}
+                isMuted={userStatus === "muted"}
                 formValue={commentValue}
                 onFormChange={onCommentChange}
                 onSubmitComment={onSubmitComment}

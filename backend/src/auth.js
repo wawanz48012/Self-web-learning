@@ -54,8 +54,9 @@ export async function currentUser(req, web) {
   const token = req.cookies?.[SESSION_COOKIES[web]];
   if (!token) return null;
   const table = USER_TABLES[web];
+  const statusSelect = web === "dashboard" ? "'active' AS status" : "u.status";
   const result = await query(
-    `SELECT u.id, u.username FROM sessions s JOIN ${table} u ON u.id = s.user_id
+    `SELECT u.id, u.username, ${statusSelect} FROM sessions s JOIN ${table} u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.web = $2 AND s.expires_at > now()`,
     [hashToken(token), web]
   );

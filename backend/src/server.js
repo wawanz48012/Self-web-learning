@@ -224,6 +224,46 @@ app.post("/api/admin/change-password", requireAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
+const USER_STATUSES = ["active", "muted", "banned"];
+
+app.get("/api/admin/users/:web", requireAdmin, async (req, res) => {
+  const { web } = req.params;
+  if (!USER_WEBS.includes(web)) {
+    return res.status(404).json({ error: "Web tidak dikenal" });
+  }
+  const table = USER_TABLES[web];
+  const result = await query(
+    `SELECT id, username, status, created_at FROM ${table} ORDER BY created_at DESC, id DESC`
+  );
+  res.json({ users: result.rows });
+});
+
+app.put("/api/admin/users/:web/:id/status", requireAdmin, async (req, res) => {
+  const { web, id } = req.params;
+  if (!USER_WEBS.includes(web)) {
+    return res.status(404).json({ error: "Web tidak dikenal" });
+  }
+  const { status } = req.body || {};
+  if (!USER_STATUSES.includes(status)) {
+    return res.status(400).json({ error: "Status harus active, muted, atau banned" });
+  }
+  const userId = Number(id);
+  if (!Number.isInteger(userId) || userId < 1) {
+    return res.status(400).json({ error: "ID pengguna tidak valid" });
+  }
+  const table = USER_TABLES[web];
+  const updated = await query(
+    `UPDATE ${table} SET status = $1 WHERE id = $2 RETURNING id, username, status, created_at`,
+    [status, userId]
+  );
+  const user = updated.rows[0];
+  if (!user) return res.status(404).json({ error: "Pengguna tidak ditemukan" });
+  if (status === "banned") {
+    await query("DELETE FROM sessions WHERE web = $1 AND user_id = $2", [web, userId]);
+  }
+  res.json({ user });
+});
+
 app.post("/api/:web/register", async (req, res) => {
   const { web } = req.params;
   if (!USER_WEBS.includes(web)) {
@@ -240,7 +280,7 @@ app.post("/api/:web/register", async (req, res) => {
   }
   const passwordHash = await hashPassword(password);
   const inserted = await query(
-    `INSERT INTO ${table} (username, password_hash) VALUES ($1, $2) RETURNING id, username`,
+    `INSERT INTO ${table} (username, password_hash) VALUES ($1, $2) RETURNING id, username, status`,
     [username, passwordHash]
   );
   const user = inserted.rows[0];
@@ -263,8 +303,11 @@ app.post("/api/:web/login", async (req, res) => {
   if (!user || !(await verifyPassword(password, user.password_hash))) {
     return res.status(401).json({ error: "Username atau password salah" });
   }
+  if (user.status === "banned") {
+    return res.status(403).json({ error: "Akun ini diblokir" });
+  }
   await createSession(res, web, user.id);
-  res.json({ user: { id: user.id, username: user.username } });
+  res.json({ user: { id: user.id, username: user.username, status: user.status } });
 });
 
 app.post("/api/:web/logout", async (req, res) => {
@@ -824,6 +867,12 @@ app.get("/api/novels/:slug/comments", async (req, res) => {
 });
 
 app.post("/api/novels/:slug/comments", requireAuth("nananovel"), async (req, res) => {
+  if (req.user.status === "muted") {
+    return res.status(403).json({ error: "Akun ini sedang dimute" });
+  }
+  if (req.user.status === "banned") {
+    return res.status(403).json({ error: "Akun ini diblokir" });
+  }
   const novelResult = await query("SELECT id FROM novels WHERE slug = $1", [req.params.slug]);
   const novel = novelResult.rows[0];
   if (!novel) return res.status(404).json({ error: "Novel tidak ditemukan" });

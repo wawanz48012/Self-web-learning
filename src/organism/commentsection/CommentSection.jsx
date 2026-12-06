@@ -13,6 +13,8 @@ const CommentSection = forwardRef(
       countText = "",
       comments = [],
       isLoggedIn = false,
+      isMuted = false,
+      mutedText = "Akun kamu sedang dimute",
       formValue = "",
       onFormChange,
       onSubmitComment,
@@ -53,7 +55,11 @@ const CommentSection = forwardRef(
           <Text as="h3" size="lg" bold={true} content={title} {...titleProps} />
           {countText ? <Text as="span" size="sm" content={countText} {...countProps} /> : null}
         </div>
-        {isLoggedIn ? (
+        {isLoggedIn && isMuted ? (
+          <div className="commentsection__guest">
+            <Text as="span" size="md" content={mutedText} {...guestTextProps} />
+          </div>
+        ) : isLoggedIn ? (
           <CommentForm value={formValue} onChange={onFormChange} onSubmit={onSubmitComment} isLoading={isLoading} {...formProps} />
         ) : (
           <div className="commentsection__guest">

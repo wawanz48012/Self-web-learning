@@ -1,4 +1,5 @@
 import React, { forwardRef, useEffect, useRef, useState } from "react";
+import Badge from "../../atom/badge/Badge.jsx";
 import Button from "../../atom/button/Button.jsx";
 import Input from "../../atom/input/Input.jsx";
 import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
@@ -22,6 +23,18 @@ const parseNumber = (value) => {
 };
 
 const formatRupiah = (value) => `Rp${Number(value || 0).toLocaleString("id-ID")}`;
+
+const USER_STATUS_META = {
+  active: { label: "Aktif", bgColor: "#16a34a" },
+  muted: { label: "Mute", bgColor: "#d97706" },
+  banned: { label: "Ban", bgColor: "#dc2626" },
+};
+
+const formatUserDate = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+};
 
 const EMPTY_NOVEL_DRAFT = { title: "", synopsis: "", tags: "", coverUrl: "", status: "Ongoing", author: "", releaseYear: "" };
 const EMPTY_CHAPTER_DRAFT = { number: 1, title: "", content: "" };
@@ -56,6 +69,8 @@ const ManagementPage = forwardRef(
       onDeleteProduct,
       profile = {},
       onSaveProfile,
+      users = [],
+      onSetUserStatus,
       onUploadImage,
       onChangePassword,
       accentColor = "#f97316",
@@ -83,6 +98,8 @@ const ManagementPage = forwardRef(
     const [isSaving, setIsSaving] = useState(false);
     const [statusText, setStatusText] = useState("");
     const [uploadStatus, setUploadStatus] = useState("");
+    const [pendingBan, setPendingBan] = useState(null);
+    const [isModerating, setIsModerating] = useState(false);
     const [passwordForm, setPasswordForm] = useState({ currentPassword: "", newPassword: "" });
     const [passwordStatus, setPasswordStatus] = useState("");
     const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -660,6 +677,77 @@ const ManagementPage = forwardRef(
       </div>
     );
 
+    const handleSetUserStatus = async (user, status) => {
+      if (!onSetUserStatus) {
+        return;
+      }
+      setIsModerating(true);
+      try {
+        await onSetUserStatus(user, status);
+        const label = USER_STATUS_META[status] ? USER_STATUS_META[status].label : status;
+        setStatusText(`Status ${user.username} diubah jadi ${label}.`);
+      } catch (error) {
+        setStatusText(`Gagal mengubah status pengguna: ${error.message}`);
+      } finally {
+        setIsModerating(false);
+        setPendingBan(null);
+      }
+    };
+
+    const renderUsers = () => (
+      <div className="management__editor">
+        <Text as="h3" size="lg" bold textColor={base.text}>
+          Pengguna
+        </Text>
+        {users.length > 0 ? (
+          <div className="management__users">
+            {users.map((user) => {
+              const meta = USER_STATUS_META[user.status] || USER_STATUS_META.active;
+              return (
+                <div key={user.id} className="management__user-row">
+                  <div className="management__user-info">
+                    <Text as="span" size="md" bold textColor={base.text}>
+                      {user.username}
+                    </Text>
+                    <Text as="span" size="sm" textColor={base.muted}>
+                      {`Daftar ${formatUserDate(user.created_at)}`}
+                    </Text>
+                  </div>
+                  <Badge size="sm" bgColor={meta.bgColor} textColor="#ffffff">
+                    {meta.label}
+                  </Badge>
+                  <div className="management__user-actions">
+                    {user.status === "muted" ? (
+                      <Button size="sm" bgTransparency={100} textColor={base.text} disabled={isModerating} onClick={() => handleSetUserStatus(user, "active")}>
+                        Unmute
+                      </Button>
+                    ) : (
+                      <Button size="sm" bgTransparency={100} textColor={base.text} disabled={isModerating || user.status === "banned"} onClick={() => handleSetUserStatus(user, "muted")}>
+                        Mute
+                      </Button>
+                    )}
+                    {user.status === "banned" ? (
+                      <Button size="sm" bgTransparency={100} textColor={base.text} disabled={isModerating} onClick={() => handleSetUserStatus(user, "active")}>
+                        Unban
+                      </Button>
+                    ) : (
+                      <Button size="sm" bgColor="#dc2626" textColor="#ffffff" disabled={isModerating} onClick={() => setPendingBan(user)}>
+                        Ban
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <Text as="p" size="sm" textColor={base.muted}>
+            Belum ada pengguna terdaftar.
+          </Text>
+        )}
+      </div>
+    );
+
     const handleChangePassword = async () => {
       if (!onChangePassword) {
         return;
@@ -731,7 +819,28 @@ const ManagementPage = forwardRef(
         {web === "nananovel" && view === "chapter" ? renderChapterEditor() : null}
         {web === "bakulpeti" && view === "list" ? renderProductList() : null}
         {web === "bakulpeti" && view === "product" ? renderProductEditor() : null}
+        {(web === "nananovel" || web === "bakulpeti") && view === "list" ? renderUsers() : null}
         {web === "profiladmin" ? renderProfileCms() : null}
+        <Modal
+          isOpen={Boolean(pendingBan)}
+          onClose={() => setPendingBan(null)}
+          title="Konfirmasi Ban"
+          bgColor={base.panel}
+        >
+          <div className="management__confirm">
+            <Text as="p">
+              {pendingBan ? `Ban "${pendingBan.username}"? Pengguna ini tidak bisa login lagi dan sesinya langsung diputus.` : ""}
+            </Text>
+            <div className="management__confirm-actions">
+              <Button bgTransparency={100} textColor={base.text} onClick={() => setPendingBan(null)} disabled={isModerating}>
+                Batal
+              </Button>
+              <Button bgColor="#dc2626" textColor="#ffffff" isLoading={isModerating} disabled={isModerating} onClick={() => handleSetUserStatus(pendingBan, "banned")}>
+                Ban
+              </Button>
+            </div>
+          </div>
+        </Modal>
         <Modal
           isOpen={Boolean(pendingDelete)}
           onClose={() => setPendingDelete(null)}

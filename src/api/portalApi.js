@@ -31,6 +31,14 @@ const adminChangePassword = (currentPassword, newPassword) =>
     body: JSON.stringify({ currentPassword, newPassword }),
   });
 
+const adminListUsers = (web) => request(`/api/admin/users/${web}`);
+
+const adminSetUserStatus = (web, userId, status) =>
+  request(`/api/admin/users/${web}/${userId}/status`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
+  });
+
 const listPages = (web) => request(`/api/pages/${web}`);
 
 const getPage = (web, slug) => request(`/api/pages/${web}/${slug}`);
@@ -208,6 +216,8 @@ export {
   adminLogout,
   adminMe,
   adminChangePassword,
+  adminListUsers,
+  adminSetUserStatus,
   listPages,
   getPage,
   createPage,

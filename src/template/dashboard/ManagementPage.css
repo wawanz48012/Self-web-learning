@@ -75,3 +75,35 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.management__users {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.management__user-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--management-border-color, #374151);
+  border-radius: 10px;
+  background: var(--management-panel-color, #1c1c24);
+  box-sizing: border-box;
+}
+
+.management__user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.management__user-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
