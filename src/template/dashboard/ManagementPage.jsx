@@ -108,6 +108,8 @@ const ManagementPage = forwardRef(
     const productPhotoInputRef = useRef(null);
     const profilePhotoInputRef = useRef(null);
     const profileBgInputRef = useRef(null);
+    const contactIconInputRef = useRef(null);
+    const [pendingContactIconIndex, setPendingContactIconIndex] = useState(-1);
 
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
     const base = {
@@ -640,6 +642,12 @@ const ManagementPage = forwardRef(
             })
           }
           onUploadBackground={() => profileBgInputRef.current && profileBgInputRef.current.click()}
+          onPickContactIcon={(index) => {
+            setPendingContactIconIndex(index);
+            if (contactIconInputRef.current) {
+              contactIconInputRef.current.click();
+            }
+          }}
           onSave={handleSaveProfile}
           isSaving={isSaving}
           disabled={isSaving}
@@ -671,6 +679,23 @@ const ManagementPage = forwardRef(
               setProfileDraft((previous) => ({
                 ...previous,
                 appearance: { ...(previous.appearance || {}), bgSvgUrl: url },
+              }))
+            )
+          }
+        />
+        <input
+          ref={contactIconInputRef}
+          type="file"
+          accept=".svg,image/svg+xml"
+          aria-label="Upload ikon kontak SVG"
+          className="management__file-input"
+          onChange={(event) =>
+            handleFileUpload(event, (url) =>
+              setProfileDraft((previous) => ({
+                ...previous,
+                contacts: (previous.contacts || []).map((contact, i) =>
+                  i === pendingContactIconIndex ? { ...contact, iconSvg: url } : contact
+                ),
               }))
             )
           }
