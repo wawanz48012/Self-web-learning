@@ -91,3 +91,68 @@
     min-width: 0;
   }
 }
+
+.chapterread__nav {
+  justify-content: center;
+  gap: 1rem;
+}
+
+.chapterread__nav-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.chapterread__nav-icon--next {
+  border-color: transparent;
+}
+
+.chapterread__nav-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chapterread__picker-wrap {
+  position: relative;
+}
+
+.chapterread__picker-menu {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, 82vw);
+  max-height: 320px;
+  overflow-y: auto;
+  background: #17171d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 0.5rem;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  z-index: 30;
+}
+
+.chapterread__picker-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.chapterread__picker-item--active {
+  background: rgba(250, 204, 21, 0.16);
+  color: #facc15;
+  font-weight: 700;
+}

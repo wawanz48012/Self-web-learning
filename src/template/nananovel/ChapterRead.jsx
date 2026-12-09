@@ -49,6 +49,7 @@ const ChapterRead = forwardRef(
   ) => {
     const clampedGap = Math.min(64, Math.max(0, Number(gap) || 0));
     const [localSearchValue, setLocalSearchValue] = useState("");
+    const [isPickerOpen, setIsPickerOpen] = useState(false);
     const effectiveSearchValue = searchValue !== undefined ? searchValue : localSearchValue;
     const handleSearchChange = (input) => {
       const nextValue = typeof input === "string" ? input : input && input.target ? input.target.value : "";
@@ -108,30 +109,25 @@ const ChapterRead = forwardRef(
                 {...readerProps}
               />
               <nav className="chapterread__nav">
-                <button type="button" className="chapterread__nav-btn" disabled={!prevChapter} onClick={onPrev}>
-                  <Icon name="chevronLeft" size={18} color={accentColor} /> Sebelumnya
+                <button type="button" className="chapterread__nav-icon" onClick={prevChapter ? onPrev : onBack} aria-label={prevChapter ? "Chapter sebelumnya" : "Kembali ke profil novel"}>
+                  <Icon name={prevChapter ? "chevronLeft" : "home"} size={22} color={accentColor} />
                 </button>
-                {chapters.length > 0 ? (
-                  <select
-                    className="chapterread__picker"
-                    aria-label="Pilih chapter"
-                    value={currentChapterNumber === null ? "" : String(currentChapterNumber)}
-                    onChange={(event) => onChapterSelect && onChapterSelect(Number(event.target.value))}
-                    style={{
-                      "--chapterread-picker-bg": "#26262f",
-                      "--chapterread-picker-text": textColor,
-                      "--chapterread-picker-border": accentColor,
-                    }}
-                  >
-                    {chapters.map((chapter) => (
-                      <option key={chapter.value} value={String(chapter.value)}>
-                        {chapter.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-                <button type="button" className="chapterread__nav-btn chapterread__nav-btn--next" style={{ backgroundColor: accentColor }} disabled={!nextChapter} onClick={onNext}>
-                  Berikutnya <Icon name="chevronRight" size={18} color="#111827" />
+                <div className="chapterread__picker-wrap">
+                  {isPickerOpen ? (
+                    <div className="chapterread__picker-menu">
+                      {chapters.map((chapter) => (
+                        <button key={chapter.value} type="button" className={Number(chapter.value) === Number(currentChapterNumber) ? "chapterread__picker-item chapterread__picker-item--active" : "chapterread__picker-item"} onClick={() => { setIsPickerOpen(false); onChapterSelect && onChapterSelect(Number(chapter.value)); }}>
+                          {chapter.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  <button type="button" className="chapterread__nav-icon" onClick={() => setIsPickerOpen((current) => !current)} aria-label="Daftar chapter">
+                    <Icon name="list" size={22} color={accentColor} />
+                  </button>
+                </div>
+                <button type="button" className="chapterread__nav-icon chapterread__nav-icon--next" style={{ backgroundColor: accentColor }} disabled={!nextChapter} onClick={onNext} aria-label="Chapter berikutnya">
+                  <Icon name="chevronRight" size={22} color="#111827" />
                 </button>
               </nav>
             </>
