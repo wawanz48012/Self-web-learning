@@ -119,3 +119,22 @@
     flex: 1;
   }
 }
+
+@media (max-width: 640px) {
+  .header__search--open .searchbar {
+    animation: header-search-grow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: right center;
+    overflow: hidden;
+  }
+}
+
+@keyframes header-search-grow {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
