@@ -80,19 +80,19 @@ const Register = forwardRef(
 
     const usernameFieldProps = {
       ...usernameProps,
-      labelProps: { htmlFor: usernameId, ...(usernameProps.labelProps || {}) },
+      labelProps: { textColor: secondColor, htmlFor: usernameId, ...(usernameProps.labelProps || {}) },
       inputProps: { id: usernameId, name: "username", autoComplete: "username", ...(usernameProps.inputProps || {}) },
     };
 
     const passwordFieldProps = {
       ...passwordProps,
-      labelProps: { htmlFor: passwordId, ...(passwordProps.labelProps || {}) },
+      labelProps: { textColor: secondColor, htmlFor: passwordId, ...(passwordProps.labelProps || {}) },
       inputProps: { id: passwordId, name: "password", autoComplete: "new-password", ...(passwordProps.inputProps || {}) },
     };
 
     const confirmPasswordFieldProps = {
       ...confirmPasswordProps,
-      labelProps: { htmlFor: confirmPasswordId, ...(confirmPasswordProps.labelProps || {}) },
+      labelProps: { textColor: secondColor, htmlFor: confirmPasswordId, ...(confirmPasswordProps.labelProps || {}) },
       inputProps: { id: confirmPasswordId, name: "confirmPassword", autoComplete: "new-password", ...(confirmPasswordProps.inputProps || {}) },
     };
 
@@ -143,8 +143,8 @@ const Register = forwardRef(
           </Button>
         </form>
         <div className="register__login">
-          <Text as="span" size="sm" content={loginHint} />
-          <Button size="sm" bgTransparency={100} onClick={onLogin} {...loginProps}>
+          <Text as="span" size="sm" content={loginHint} textColor={secondColor} />
+          <Button size="sm" bgTransparency={100} textColor={firstColor} onClick={onLogin} {...loginProps}>
             {loginText}
           </Button>
         </div>

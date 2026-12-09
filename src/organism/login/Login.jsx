@@ -75,13 +75,13 @@ const Login = forwardRef(
 
     const usernameFieldProps = {
       ...usernameProps,
-      labelProps: { htmlFor: usernameId, ...(usernameProps.labelProps || {}) },
+      labelProps: { textColor: secondColor, htmlFor: usernameId, ...(usernameProps.labelProps || {}) },
       inputProps: { id: usernameId, name: "username", autoComplete: "username", ...(usernameProps.inputProps || {}) },
     };
 
     const passwordFieldProps = {
       ...passwordProps,
-      labelProps: { htmlFor: passwordId, ...(passwordProps.labelProps || {}) },
+      labelProps: { textColor: secondColor, htmlFor: passwordId, ...(passwordProps.labelProps || {}) },
       inputProps: { id: passwordId, name: "password", autoComplete: "current-password", ...(passwordProps.inputProps || {}) },
     };
 
@@ -121,8 +121,8 @@ const Login = forwardRef(
           </Button>
         </form>
         <div className="login__register">
-          <Text as="span" size="sm" content={registerHint} />
-          <Button size="sm" bgTransparency={100} onClick={onRegister} {...registerProps}>
+          <Text as="span" size="sm" content={registerHint} textColor={secondColor} />
+          <Button size="sm" bgTransparency={100} textColor={firstColor} onClick={onRegister} {...registerProps}>
             {registerText}
           </Button>
         </div>
