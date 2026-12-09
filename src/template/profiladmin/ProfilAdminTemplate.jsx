@@ -22,10 +22,10 @@ const clampNumber = (value, min, max, fallback) => {
   return Math.min(max, Math.max(min, number));
 };
 
-const ParallaxSection = ({ children, className = "", strength = 16 }) => {
+const ParallaxSection = ({ children, className = "", strength = 28 }) => {
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
-  const clampedStrength = clampNumber(strength, 0, 40, 16);
+  const clampedStrength = clampNumber(strength, 0, 40, 28);
 
   useEffect(() => {
     const element = ref.current;
