@@ -52,3 +52,140 @@
   gap: 0.75rem;
   width: 100%;
 }
+
+.novelprofile__hero {
+  position: relative;
+  border-radius: 16px;
+  padding: 1.25rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.novelprofile__hero::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  background-image: var(--novelprofile-cover);
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.35);
+  z-index: -1;
+}
+
+.novelprofile__metadata {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.novelprofile__metadata-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 0.85rem;
+  min-width: 0;
+}
+
+.novelprofile__metadata-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.novelprofile__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.novelprofile__read {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 0.9rem;
+  cursor: pointer;
+  font: inherit;
+  color: #111827;
+}
+
+.novelprofile__read-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.novelprofile__read-sub {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.novelprofile__actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.novelprofile__action-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 0.85rem;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.novelprofile__tabs {
+  display: flex;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+  padding: 0.35rem;
+  overflow-x: auto;
+}
+
+.novelprofile__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: none;
+  background: none;
+  border-radius: 999px;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  color: #d1d5db;
+  white-space: nowrap;
+}
+
+.novelprofile__tab--active {
+  color: #111827;
+  font-weight: 700;
+}
+
+.novelprofile__synopsis-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 1.1rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .novelprofile__metadata {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

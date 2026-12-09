@@ -10,6 +10,7 @@ const ChapterList = forwardRef(
     {
       isOpen = true,
       title = "Daftar Chapter",
+      coverSrc = "",
       chapters = [],
       currentValue = "",
       currentText = "Sedang dibaca",
@@ -77,21 +78,21 @@ const ChapterList = forwardRef(
             const isCurrent = chapter.value === currentValue;
             return (
               <React.Fragment key={index}>
-                {index > 0 ? <Divider variant="solid" thickness={1} {...dividerProps} /> : null}
                 <button
                   type="button"
                   className={isCurrent ? "chapterlist__item chapterlist__item--active" : "chapterlist__item"}
                   onClick={() => handleSelect(chapter)}
                 >
+                  {coverSrc ? <img className="chapterlist__thumb" src={coverSrc} alt="" loading="lazy" /> : null}
                   <span className="chapterlist__label">
-                    <Text as="span" size="md" bold={isCurrent} content={chapter.label} {...itemProps} {...(isCurrent ? activeItemProps : {})} />
+                    <Text as="span" size="md" bold={true} content={chapter.label} {...itemProps} {...(isCurrent ? activeItemProps : {})} />
+                    {chapter.timeText ? <Text as="span" size="sm" content={chapter.timeText} {...timeProps} /> : null}
                     {isCurrent ? (
                       <Badge size="sm" {...badgeProps}>
                         {currentText}
                       </Badge>
                     ) : null}
                   </span>
-                  {chapter.timeText ? <Text as="span" size="sm" content={chapter.timeText} {...timeProps} /> : null}
                 </button>
               </React.Fragment>
             );
