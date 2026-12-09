@@ -52,11 +52,6 @@ const ParallaxSection = ({ children, className = "", strength = 28, stackIndex =
       const elementCenter = rect.top + rect.height / 2;
       const progress = Math.min(1, Math.max(-1, (viewportHeight / 2 - elementCenter) / viewportHeight));
       element.style.setProperty("--profiladmin-parallax-y", `${(progress * clampedStrength).toFixed(1)}px`);
-      const exitProgress = Math.min(1, Math.max(0, rect.bottom / (viewportHeight * 0.45)));
-      const enterProgress = Math.min(1, Math.max(0, (viewportHeight - rect.top) / (viewportHeight * 0.45)));
-      const fade = Math.min(enterProgress, exitProgress);
-      element.style.setProperty("--profiladmin-scroll-fade", fade.toFixed(3));
-      element.style.setProperty("--profiladmin-scroll-shift", `${((1 - enterProgress) * 48 - (1 - exitProgress) * 64).toFixed(1)}px`);
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -81,7 +76,7 @@ const ParallaxSection = ({ children, className = "", strength = 28, stackIndex =
     .join(" ");
 
   return (
-    <div ref={ref} className={combinedClasses} style={{ "--profiladmin-stack-index": stackIndex, zIndex: stackIndex + 1 }}>
+    <div ref={ref} className={combinedClasses} style={{ transitionDelay: `${Math.min(stackIndex, 3) * 0.1}s` }}>
       {children}
     </div>
   );
