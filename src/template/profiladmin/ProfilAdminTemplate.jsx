@@ -42,7 +42,7 @@ const ParallaxSection = ({ children, className = "", strength = 28, stackIndex =
           if (entry.isIntersecting) setRevealed(true);
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0, rootMargin: "0px 0px -18% 0px" }
     );
     observer.observe(element);
     let frame = 0;
