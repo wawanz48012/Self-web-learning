@@ -48,19 +48,15 @@ const ParallaxSection = ({ children, className = "", strength = 28, stackIndex =
     const update = () => {
       frame = 0;
       const rect = element.getBoundingClientRect();
-      element.classList.toggle("profiladmin__card--stackable", rect.height <= window.innerHeight * 0.92);
       const viewportHeight = window.innerHeight || 1;
       const elementCenter = rect.top + rect.height / 2;
       const progress = Math.min(1, Math.max(-1, (viewportHeight / 2 - elementCenter) / viewportHeight));
       element.style.setProperty("--profiladmin-parallax-y", `${(progress * clampedStrength).toFixed(1)}px`);
-      const cards = element.parentElement ? Array.from(element.parentElement.querySelectorAll(".profiladmin__card")) : [];
-      const nextCard = cards[cards.indexOf(element) + 1];
-      if (nextCard) {
-        const nextRect = nextCard.getBoundingClientRect();
-        const cover = Math.min(1, Math.max(0, (rect.bottom - nextRect.top) / Math.max(1, rect.height)));
-        element.style.setProperty("--profiladmin-stack-scale", (1 - cover * 0.05).toFixed(3));
-        element.style.setProperty("--profiladmin-stack-fade", (1 - cover * 0.45).toFixed(3));
-      }
+      const exitProgress = Math.min(1, Math.max(0, (viewportHeight * 0.32 - rect.bottom) / (viewportHeight * 0.32) + 1));
+      const enterProgress = Math.min(1, Math.max(0, (viewportHeight - rect.top) / (viewportHeight * 0.45)));
+      const fade = Math.min(enterProgress, exitProgress);
+      element.style.setProperty("--profiladmin-scroll-fade", fade.toFixed(3));
+      element.style.setProperty("--profiladmin-scroll-shift", `${((1 - enterProgress) * 48 - (1 - exitProgress) * 64).toFixed(1)}px`);
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
