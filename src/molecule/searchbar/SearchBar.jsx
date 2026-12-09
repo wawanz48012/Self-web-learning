@@ -1,6 +1,7 @@
 import React, { forwardRef } from "react";
 import Input from "../../atom/input/Input.jsx";
 import Button from "../../atom/button/Button.jsx";
+import Icon from "../../atom/icon/Icon.jsx";
 import "./SearchBar.css";
 
 const SearchBar = forwardRef(
@@ -75,17 +76,17 @@ const SearchBar = forwardRef(
             shape="circle"
             disabled={disabled}
             onClick={handleClear}
-            leftIcon={clearIcon}
+            leftIcon={clearIcon || <Icon name="x" size={16} />}
             aria-label="Hapus kata kunci"
           >
-            {clearIcon ? null : "×"}
+            {null}
           </Button>
         ) : null}
         <Button
           disabled={disabled}
           isLoading={isLoading}
           onClick={handleSearch}
-          leftIcon={searchIcon}
+          leftIcon={searchIcon || <Icon name="search" size={18} />}
           {...buttonProps}
         >
           {buttonText || null}

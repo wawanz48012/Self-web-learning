@@ -4,6 +4,7 @@ import Divider from "../../atom/divider/Divider.jsx";
 import ProgressRing from "../../atom/progressring/ProgressRing.jsx";
 import Text from "../../atom/text/Text.jsx";
 import PhotoStack from "../../molecule/photostack/PhotoStack.jsx";
+import Icon from "../../atom/icon/Icon.jsx";
 import CvContact from "../../organism/cvcontact/CvContact.jsx";
 import CvTimeline from "../../organism/cvtimeline/CvTimeline.jsx";
 import Footer from "../../organism/footer/Footer.jsx";
@@ -284,6 +285,14 @@ const ProfilAdminTemplate = forwardRef(
       ...tagProps,
     };
 
+    const sectionIcon = (title = "") => {
+      if (/karir|kerja/i.test(title)) return ["briefcase", "#a5b4fc"];
+      if (/pendidikan|sekolah/i.test(title)) return ["graduation", "#c4b5fd"];
+      if (/kepanitiaan|organisasi/i.test(title)) return ["users", "#67e8f9"];
+      if (/keahlian|skill/i.test(title)) return ["sparkles", "#f0abfc"];
+      return ["sparkles", "#c4b5fd"];
+    };
+
     const sectionDivider = (
       <Divider
         className="profiladmin__divider"
@@ -346,6 +355,7 @@ const ProfilAdminTemplate = forwardRef(
             <React.Fragment key={index}>
             <ParallaxSection stackIndex={index + 1} className="profiladmin__card">
             <section className="profiladmin__skills">
+              <span className="profiladmin__section-icon"><Icon name={sectionIcon(section.title)[0]} size={26} color={sectionIcon(section.title)[1]} /></span>
               {section.title ? (
                 <Text as="h3" size="lg" bold textColor="#f9fafb" {...(skillProps.titleProps || {})}>
                   {section.title}
@@ -380,6 +390,7 @@ const ProfilAdminTemplate = forwardRef(
           ) : (
             <React.Fragment key={index}>
             <ParallaxSection stackIndex={index + 1} className="profiladmin__card">
+            <span className="profiladmin__section-icon"><Icon name={sectionIcon(section.title)[0]} size={26} color={sectionIcon(section.title)[1]} /></span>
             <CvTimeline
               title={section.title}
               items={(section.items || []).map((item) => ({

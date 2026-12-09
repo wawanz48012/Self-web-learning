@@ -1,6 +1,7 @@
 import React, { forwardRef, useState } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Text from "../../atom/text/Text.jsx";
+import Icon from "../../atom/icon/Icon.jsx";
 import "./CvContact.css";
 
 const CvContact = forwardRef(
@@ -67,7 +68,7 @@ const CvContact = forwardRef(
                 <Button
                   shape="circle"
                   size="sm"
-                  leftIcon={contact.icon}
+                  leftIcon={contact.icon || (!contact.iconSvg ? <Icon name={/mail/i.test(contact.label||"") ? "mail" : /linkedin/i.test(contact.label||"") ? "linkedin" : /whats/i.test(contact.label||"") ? "whatsapp" : "mail"} size={16} color="#ffffff" /> : null)}
                   iconSvg={contact.iconSvg}
                   iconAlt={contact.label || ""}
                   {...iconProps}

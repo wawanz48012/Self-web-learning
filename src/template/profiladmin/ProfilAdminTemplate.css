@@ -109,3 +109,14 @@ body:has(.profiladmin) {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.profiladmin__section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #3b2a6b, #1e1b33);
+  margin-bottom: 0.75rem;
+}
