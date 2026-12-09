@@ -39,7 +39,7 @@ body:has(.profiladmin) {
   box-sizing: border-box;
 }
 
-.profiladmin__card.profiladmin__parallax {
+.profiladmin__card--stackable.profiladmin__parallax {
   position: sticky;
   top: calc(12px + var(--profiladmin-stack-index, 0) * 10px);
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);

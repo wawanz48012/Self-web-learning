@@ -48,6 +48,7 @@ const ParallaxSection = ({ children, className = "", strength = 28, stackIndex =
     const update = () => {
       frame = 0;
       const rect = element.getBoundingClientRect();
+      element.classList.toggle("profiladmin__card--stackable", rect.height <= window.innerHeight * 0.92);
       const viewportHeight = window.innerHeight || 1;
       const elementCenter = rect.top + rect.height / 2;
       const progress = Math.min(1, Math.max(-1, (viewportHeight / 2 - elementCenter) / viewportHeight));
