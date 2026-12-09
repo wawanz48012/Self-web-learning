@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#121216"/>
+  <circle cx="180" cy="120" r="260" fill="none" stroke="#e40883" stroke-width="3" opacity="0.5"/>
+  <circle cx="1020" cy="520" r="300" fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.5"/>
+  <circle cx="980" cy="110" r="180" fill="none" stroke="#facc15" stroke-width="3" opacity="0.5"/>
+  <text x="90" y="290" font-family="sans-serif" font-size="92" font-weight="bold" fill="#ffffff">Portal Belajar</text>
+  <text x="94" y="370" font-family="sans-serif" font-size="40" fill="#c8c8d2">NanaNovel · Bakul Peti · Profil Admin</text>
+  <text x="94" y="435" font-family="sans-serif" font-size="40" fill="#facc15">oleh Wawan Wijanarko</text>
+</svg>
