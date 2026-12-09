@@ -37,3 +37,12 @@
   align-items: flex-start;
   gap: 0.5rem;
 }
+
+.footer__brand .button {
+  box-shadow: none;
+}
+
+.footer__brand .button__icon-img {
+  width: 2.25rem;
+  height: 2.25rem;
+}

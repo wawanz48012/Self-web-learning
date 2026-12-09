@@ -409,6 +409,32 @@ const useWebUser = (web) => {
   return { user, setUser, logout };
 };
 
+
+let portalConfigPromise = null;
+
+const usePortalLogo = (key) => {
+  const [logo, setLogo] = useState({ logoSvg: "", logoAlt: "" });
+  useEffect(() => {
+    let cancelled = false;
+    if (!portalConfigPromise) {
+      portalConfigPromise = getPortalConfig().catch(() => ({ boxes: [] }));
+    }
+    portalConfigPromise.then((data) => {
+      const box = (data.boxes || []).find((entry) => entry.key === key);
+      if (!cancelled && box) {
+        setLogo({ logoSvg: box.logoSvg || "", logoAlt: box.logoAlt || "" });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+  return {
+    ...logo,
+    logoProps: { size: "lg", bgTransparency: 100 },
+  };
+};
+
 const useBuiltinReplacement = (web, builtinSlug) => {
   const [replacementDocument, setReplacementDocument] = useState(null);
   useEffect(() => {
@@ -439,6 +465,7 @@ const BuilderPageView = ({ pageDocument, preset }) => (
 );
 
 const NanaNovelHomePage = ({ initialQuery = "" }) => {
+  const logo = usePortalLogo("nananovel");
   const { accent, preset, pageSize } = useWebTheme("nananovel", "#facc15", "hitam", 6);
   const { user, logout } = useWebUser("nananovel");
   const replacementDocument = useBuiltinReplacement("nananovel", "beranda");
@@ -581,6 +608,8 @@ const NanaNovelHomePage = ({ initialQuery = "" }) => {
       }}
       onLogout={logout}
       onLogoClick={() => navigate("/nananovel")}
+      headerProps={logo}
+      footerProps={logo}
       accentColor={accent}
       bgColor={preset.bg}
       textColor={preset.text}
@@ -589,6 +618,7 @@ const NanaNovelHomePage = ({ initialQuery = "" }) => {
 };
 
 const NovelProfilePage = ({ slug }) => {
+  const logo = usePortalLogo("nananovel");
   const { accent, preset } = useWebTheme("nananovel", "#facc15", "hitam");
   const replacementDocument = useBuiltinReplacement("nananovel", "profil-novel");
   const { user, logout } = useWebUser("nananovel");
@@ -742,6 +772,8 @@ const NovelProfilePage = ({ slug }) => {
       }}
       onLogout={logout}
       onLogoClick={() => navigate("/nananovel")}
+      headerProps={logo}
+      footerProps={logo}
       onSearch={(value) => navigate(`/nananovel?q=${encodeURIComponent(typeof value === "string" ? value : "")}`)}
       accentColor={accent}
       bgColor={preset.bg}
@@ -751,6 +783,7 @@ const NovelProfilePage = ({ slug }) => {
 };
 
 const ChapterReadPage = ({ slug, number }) => {
+  const logo = usePortalLogo("nananovel");
   const { accent, preset } = useWebTheme("nananovel", "#facc15", "hitam");
   const replacementDocument = useBuiltinReplacement("nananovel", "baca-novel");
   const { user, logout } = useWebUser("nananovel");
@@ -830,6 +863,8 @@ const ChapterReadPage = ({ slug, number }) => {
       }}
       onLogout={logout}
       onLogoClick={() => navigate("/nananovel")}
+      headerProps={logo}
+      footerProps={logo}
       onSearch={(value) => navigate(`/nananovel?q=${encodeURIComponent(typeof value === "string" ? value : "")}`)}
       accentColor={accent}
       bgColor={preset.bg}
@@ -839,6 +874,7 @@ const ChapterReadPage = ({ slug, number }) => {
 };
 
 const BakulPetiHomePage = ({ initialQuery = "" }) => {
+  const logo = usePortalLogo("bakulpeti");
   const { accent, preset, pageSize } = useWebTheme("bakulpeti", "#38bdf8", "putih", 5);
   const { user, logout } = useWebUser("bakulpeti");
   const replacementDocument = useBuiltinReplacement("bakulpeti", "beranda");
@@ -951,6 +987,8 @@ const BakulPetiHomePage = ({ initialQuery = "" }) => {
       }}
       onLogout={logout}
       onLogoClick={() => navigate("/bakulpeti")}
+      headerProps={logo}
+      footerProps={logo}
       accentColor={accent}
       bgColor={preset.bg}
       textColor={preset.text}
@@ -959,6 +997,7 @@ const BakulPetiHomePage = ({ initialQuery = "" }) => {
 };
 
 const ProductProfilePage = ({ slug }) => {
+  const logo = usePortalLogo("bakulpeti");
   const { accent, preset } = useWebTheme("bakulpeti", "#38bdf8", "putih");
   const replacementDocument = useBuiltinReplacement("bakulpeti", "profil-produk");
   const { user, logout } = useWebUser("bakulpeti");
@@ -1044,6 +1083,8 @@ const ProductProfilePage = ({ slug }) => {
       }}
       onLogout={logout}
       onLogoClick={() => navigate("/bakulpeti")}
+      headerProps={logo}
+      footerProps={logo}
       onSearch={(value) => navigate(`/bakulpeti?q=${encodeURIComponent(typeof value === "string" ? value : "")}`)}
       accentColor={accent}
       bgColor={preset.bg}
@@ -1054,6 +1095,7 @@ const ProductProfilePage = ({ slug }) => {
 
 const WebAuthContainer = ({ web, mode }) => {
   const isNanaNovel = web === "nananovel";
+  const logo = usePortalLogo(web);
   const { accent, preset } = useWebTheme(web, isNanaNovel ? "#facc15" : "#38bdf8", isNanaNovel ? "hitam" : "putih");
   const [errorText, setErrorText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -1082,6 +1124,9 @@ const WebAuthContainer = ({ web, mode }) => {
 
   return (
     <WebAuthPage
+      logoSvg={logo.logoSvg}
+      logoAlt={logo.logoAlt}
+      logoProps={logo.logoProps}
       mode={mode}
       titleSecond={isNanaNovel ? "NanaNovel" : "Bakul Peti"}
       firstColor={accent}

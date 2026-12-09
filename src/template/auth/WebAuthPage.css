@@ -22,3 +22,16 @@
 .webauthpage__card > .button {
   align-self: flex-start;
 }
+
+.webauthpage .login__head .button,
+.webauthpage .register__head .button {
+  width: 4.5rem;
+  height: 4.5rem;
+  box-shadow: none;
+}
+
+.webauthpage .login__head .button__icon-img,
+.webauthpage .register__head .button__icon-img {
+  width: 4rem;
+  height: 4rem;
+}

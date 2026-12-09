@@ -10,6 +10,9 @@ const WebAuthPage = forwardRef(
   (
     {
       mode = "login",
+      logoSvg = "",
+      logoAlt = "",
+      logoProps = {},
       titleSecond = "",
       firstColor = "#f97316",
       secondColor = "#f9fafb",
@@ -50,6 +53,9 @@ const WebAuthPage = forwardRef(
           ) : null}
           {mode === "register" ? (
             <Register
+              logoSvg={logoSvg}
+              logoAlt={logoAlt}
+              logoProps={logoProps}
               titleFirst="Daftar "
               titleSecond={titleSecond}
               firstColor={firstColor}
@@ -67,6 +73,9 @@ const WebAuthPage = forwardRef(
             />
           ) : (
             <Login
+              logoSvg={logoSvg}
+              logoAlt={logoAlt}
+              logoProps={logoProps}
               titleFirst="Login "
               titleSecond={titleSecond}
               firstColor={firstColor}

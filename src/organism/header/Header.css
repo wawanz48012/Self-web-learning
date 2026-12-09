@@ -41,3 +41,12 @@
   gap: 0.5rem;
   flex-shrink: 0;
 }
+
+.header__brand .button {
+  box-shadow: none;
+}
+
+.header__brand .button__icon-img {
+  width: 2.5rem;
+  height: 2.5rem;
+}
