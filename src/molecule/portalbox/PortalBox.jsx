@@ -38,6 +38,7 @@ const PortalBox = forwardRef(
       "--portalbox-radius": `${clampedRadius}px`,
       ...(bgColor ? { "--portalbox-bg-color": bgColor } : {}),
       ...(borderColor ? { "--portalbox-border-color": borderColor } : {}),
+      ...(firstColor ? { "--portalbox-accent": firstColor } : {}),
       ...style,
     };
 

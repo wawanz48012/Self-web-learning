@@ -15,6 +15,32 @@
 
 .portalbox--clickable {
   cursor: pointer;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.portalbox--clickable:hover {
+  transform: translateY(-6px);
+  border-color: var(--portalbox-accent, #f97316);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--portalbox-accent, #f97316) 28%, transparent);
+}
+
+.portalbox__logo {
+  transition: transform 0.7s ease-out;
+}
+
+.portalbox--clickable:hover .portalbox__logo {
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portalbox--clickable,
+  .portalbox__logo {
+    transition: none;
+  }
+
+  .portalbox--clickable:hover {
+    transform: none;
+  }
 }
 
 .portalbox__logo {
