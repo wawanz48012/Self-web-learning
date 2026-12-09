@@ -56,7 +56,6 @@ const NovelProfile = forwardRef(
   ) => {
     const clampedGap = Math.min(64, Math.max(0, Number(gap) || 0));
     const [isSynopsisOpen, setIsSynopsisOpen] = useState(false);
-    const [activeTab, setActiveTab] = useState("chapters");
     const [localSearchValue, setLocalSearchValue] = useState("");
     const effectiveSearchValue = searchValue !== undefined ? searchValue : localSearchValue;
     const handleSearchChange = (input) => {
@@ -138,6 +137,15 @@ const NovelProfile = forwardRef(
                 {...novelHeaderProps}
               />
               </div>
+              <div className="novelprofile__synopsis-card">
+                <Text as="h3" size="lg" bold={true} content="Sinopsis" textColor={textColor} />
+                <Text as="p" size="md" content={shownSynopsis} textColor={textColor} />
+                {isSynopsisLong ? (
+                  <Button size="sm" bgTransparency={100} textColor={accentColor} onClick={() => setIsSynopsisOpen((current) => !current)}>
+                    {isSynopsisOpen ? "Tutup" : "Lihat Selengkapnya"}
+                  </Button>
+                ) : null}
+              </div>
               <div className="novelprofile__metadata">
                 {metadataItems.map((item) => (
                   <div key={item.label} className="novelprofile__metadata-item">
@@ -163,28 +171,6 @@ const NovelProfile = forwardRef(
                   </button>
                 </div>
               </div>
-              <div className="novelprofile__tabs">
-                <button type="button" className={activeTab === "chapters" ? "novelprofile__tab novelprofile__tab--active" : "novelprofile__tab"} style={activeTab === "chapters" ? { backgroundColor: accentColor } : undefined} onClick={() => setActiveTab("chapters")}>
-                  <Icon name="list" size={17} /> Chapter ({chapters.length})
-                </button>
-                <button type="button" className={activeTab === "synopsis" ? "novelprofile__tab novelprofile__tab--active" : "novelprofile__tab"} style={activeTab === "synopsis" ? { backgroundColor: accentColor } : undefined} onClick={() => setActiveTab("synopsis")}>
-                  <Icon name="book" size={17} /> Sinopsis
-                </button>
-                <button type="button" className={activeTab === "comments" ? "novelprofile__tab novelprofile__tab--active" : "novelprofile__tab"} style={activeTab === "comments" ? { backgroundColor: accentColor } : undefined} onClick={() => setActiveTab("comments")}>
-                  <Icon name="message" size={17} /> Komentar ({comments.length})
-                </button>
-              </div>
-              {activeTab === "synopsis" ? (
-                <div className="novelprofile__synopsis-card">
-                  <Text as="p" size="md" content={shownSynopsis} textColor={textColor} />
-                  {isSynopsisLong ? (
-                    <Button size="sm" bgTransparency={100} textColor={accentColor} onClick={() => setIsSynopsisOpen((current) => !current)}>
-                      {isSynopsisOpen ? "Tutup" : "Lihat Selengkapnya"}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-              {activeTab === "chapters" ? (
               <ChapterList
                 title="Daftar Chapter"
                 chapters={chapters}
@@ -195,8 +181,6 @@ const NovelProfile = forwardRef(
                 coverSrc={novel.coverSrc}
                 {...chapterListProps}
               />
-              ) : null}
-              {activeTab === "comments" ? (
               <CommentSection
                 title="Komentar"
                 countText={`${comments.length} komentar`}
@@ -217,7 +201,6 @@ const NovelProfile = forwardRef(
                 guestButtonProps={{ bgColor: accentColor, textColor: "#111827" }}
                 {...commentProps}
               />
-              ) : null}
             </>
           )}
         </main>
