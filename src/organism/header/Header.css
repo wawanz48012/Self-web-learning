@@ -138,3 +138,22 @@
     transform: scaleX(1);
   }
 }
+
+@media (max-width: 640px) {
+  .header__row:has(.header__search--open) .header__title {
+    display: none;
+  }
+
+  .header__search--open .searchbar {
+    width: 100%;
+  }
+
+  .header__search--open .searchbar__input {
+    min-width: 120px;
+  }
+
+  .header__search--open .searchbar .input {
+    width: 100%;
+    min-width: 0;
+  }
+}
