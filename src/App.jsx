@@ -192,8 +192,6 @@ const mapNovelCard = (novel) => {
   if (lastChapter && isWithinDays(lastChapter.created_at, 7)) {
     badges.push({ text: "Baru", bgColor: "#22c55e", textColor: "#111827" });
   }
-  badges.push(novel.status || "Ongoing");
-  badges.push(...(novel.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean));
   return {
     slug: novel.slug,
     coverSrc: novel.cover_url || "",
