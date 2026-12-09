@@ -32,6 +32,11 @@ app.use(
         "http://localhost:4173",
         "http://127.0.0.1:4173",
         "null",
+        "https://portal-belajar-nu.vercel.app",
+        "https://portal-belajar-my-name-is-wan.vercel.app",
+        "https://portal-belajar-git-main-my-name-is-wan.vercel.app",
+        "https://portal-belajar.my.id",
+        "https://www.portal-belajar.my.id",
       ];
       callback(null, allowed.includes(origin));
     },
