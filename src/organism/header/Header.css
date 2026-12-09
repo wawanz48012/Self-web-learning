@@ -157,3 +157,9 @@
     min-width: 0;
   }
 }
+
+.header__search .searchbar .input {
+  background: #1c1c22;
+  color: #f9fafb;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
