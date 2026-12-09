@@ -790,6 +790,42 @@ const ChapterReadPage = ({ slug, number }) => {
   const [chapterOptions, setChapterOptions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [comments, setComments] = useState([]);
+  const [commentValue, setCommentValue] = useState("");
+  const [isCommentLoading, setIsCommentLoading] = useState(false);
+
+  const loadComments = () => {
+    listComments(slug)
+      .then((result) => {
+        setComments(
+          (result.comments || []).map((comment) => ({
+            authorName: comment.username,
+            timeText: formatDate(comment.created_at),
+            commentText: comment.body,
+          }))
+        );
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadComments();
+  }, [slug]);
+
+  const handleSubmitComment = async (value) => {
+    const body = typeof value === "string" ? value : commentValue;
+    if (!body || !body.trim()) return;
+    setIsCommentLoading(true);
+    try {
+      await postComment(slug, body.trim());
+      setCommentValue("");
+      loadComments();
+    } catch {
+      setIsCommentLoading(false);
+      return;
+    }
+    setIsCommentLoading(false);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -854,7 +890,17 @@ const ChapterReadPage = ({ slug, number }) => {
       onBack={() => navigate(`/nananovel/profil-novel/${slug}`)}
       onNovelClick={() => navigate(`/nananovel/profil-novel/${slug}`)}
       isLoggedIn={Boolean(user)}
+      userStatus={user ? user.status || "active" : "active"}
       userName={user ? user.username : ""}
+      comments={comments}
+      commentValue={commentValue}
+      onCommentChange={(input) => setCommentValue(readInputValue(input))}
+      onSubmitComment={handleSubmitComment}
+      isCommentLoading={isCommentLoading}
+      onGuestLogin={() => {
+        rememberReturnTo(`/nananovel/baca/${slug}/${number}`);
+        navigate("/nananovel/login");
+      }}
       onLogin={() => {
         rememberReturnTo(`/nananovel/baca/${slug}/${number}`);
         navigate("/nananovel/login");

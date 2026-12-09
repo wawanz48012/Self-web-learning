@@ -6,6 +6,7 @@ import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
 import EmptyState from "../../organism/emptystate/EmptyState.jsx";
 import Button from "../../atom/button/Button.jsx";
 import Icon from "../../atom/icon/Icon.jsx";
+import CommentSection from "../../organism/commentsection/CommentSection.jsx";
 import "./ChapterRead.css";
 
 const ChapterRead = forwardRef(
@@ -38,6 +39,13 @@ const ChapterRead = forwardRef(
       textColor = "#f9fafb",
       headerProps = {},
       footerProps = {},
+      comments = [],
+      userStatus = "active",
+      commentValue = "",
+      onCommentChange,
+      onSubmitComment,
+      isCommentLoading = false,
+      onGuestLogin,
       readerProps = {},
       navButtonProps = {},
       gap = 24,
@@ -130,6 +138,27 @@ const ChapterRead = forwardRef(
                   <Icon name="chevronRight" size={22} color="#111827" />
                 </button>
               </nav>
+              <div className="chapterread__comments">
+                <CommentSection
+                  title="Komentar"
+                  countText={`${comments.length} komentar`}
+                  comments={comments}
+                  isLoggedIn={isLoggedIn}
+                  isMuted={userStatus === "muted"}
+                  formValue={commentValue}
+                  onFormChange={onCommentChange}
+                  onSubmitComment={onSubmitComment}
+                  isLoading={isCommentLoading}
+                  onGuestLogin={onGuestLogin}
+                  titleProps={{ textColor }}
+                  countProps={{ textColor }}
+                  guestTextProps={{ textColor }}
+                  emptyProps={{ textColor }}
+                  itemProps={{ nameProps: { textColor }, timeProps: { textColor }, commentProps: { textColor } }}
+                  formProps={{ buttonProps: { bgColor: accentColor, textColor: "#111827" } }}
+                  guestButtonProps={{ bgColor: accentColor, textColor: "#111827" }}
+                />
+              </div>
             </>
           )}
         </main>
