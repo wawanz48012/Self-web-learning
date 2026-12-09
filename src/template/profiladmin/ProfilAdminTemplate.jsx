@@ -40,6 +40,7 @@ const ParallaxSection = ({ children, className = "", strength = 28, stackIndex =
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) setRevealed(true);
+          else if (entry.boundingClientRect.top > 0) setRevealed(false);
         }
       },
       { threshold: 0, rootMargin: "0px 0px -18% 0px" }
