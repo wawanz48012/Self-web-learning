@@ -5,6 +5,7 @@
 
 .portal {
   color-scheme: dark;
+  overflow-x: clip;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -54,7 +55,7 @@
 
 .portal__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--portal-gap, 24px);
   width: 100%;
   max-width: 1100px;
@@ -75,6 +76,6 @@
   }
 
   .portal__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

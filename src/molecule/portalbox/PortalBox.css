@@ -6,6 +6,7 @@
   gap: var(--portalbox-gap, 16px);
   aspect-ratio: 4 / 6;
   width: 100%;
+  min-width: 0;
   background-color: var(--portalbox-bg-color, #17171c);
   border: 2px solid var(--portalbox-border-color, transparent);
   border-radius: var(--portalbox-radius, 12px);
@@ -35,4 +36,22 @@
   justify-content: center;
   flex-wrap: wrap;
   text-align: center;
+}
+
+.portalbox__title {
+  max-width: 100%;
+}
+
+.portalbox__title > * {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .portalbox {
+    padding: 0.75rem;
+  }
+
+  .portalbox__title > * {
+    font-size: 1.05rem;
+  }
 }
