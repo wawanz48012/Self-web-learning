@@ -50,3 +50,28 @@
   width: 2.5rem;
   height: 2.5rem;
 }
+
+@media (max-width: 640px) {
+  .header__row {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .header__title .text {
+    font-size: 1.05rem;
+  }
+
+  .header__search {
+    flex: 0 0 auto;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .header__search .searchbar__input {
+    display: none;
+  }
+
+  .header__auth-text {
+    display: none;
+  }
+}

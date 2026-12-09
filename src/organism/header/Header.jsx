@@ -4,6 +4,7 @@ import Text from "../../atom/text/Text.jsx";
 import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
 import Divider from "../../atom/divider/Divider.jsx";
 import SearchBar from "../../molecule/searchbar/SearchBar.jsx";
+import Icon from "../../atom/icon/Icon.jsx";
 import "./Header.css";
 
 const Header = forwardRef(
@@ -92,13 +93,15 @@ const Header = forwardRef(
               <>
                 <PhotoPlace src={avatarSrc} alt={userName} shape="circle" diameter={36} {...avatarProps} />
                 <Text as="span" size="sm" bold={true} content={userName} />
-                <Button onClick={onLogout} {...buttonProps}>
-                  {logoutText}
+                <Button onClick={onLogout} aria-label={logoutText} {...buttonProps}>
+                  <Icon name="user" size={18} color="currentColor" />
+                  <span className="header__auth-text">{logoutText}</span>
                 </Button>
               </>
             ) : (
-              <Button onClick={onLogin} {...buttonProps}>
-                {loginText}
+              <Button onClick={onLogin} aria-label={loginText} {...buttonProps}>
+                <Icon name="user" size={18} color="currentColor" />
+                <span className="header__auth-text">{loginText}</span>
               </Button>
             )}
           </div>

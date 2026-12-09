@@ -76,3 +76,18 @@
   border-radius: 14px;
   padding: 0.85rem;
 }
+
+@media (max-width: 640px) {
+  .chapterread {
+    padding: 0.6rem;
+  }
+
+  .chapterread__nav {
+    flex-wrap: nowrap;
+  }
+
+  .chapterread__picker {
+    flex: 1;
+    min-width: 0;
+  }
+}
