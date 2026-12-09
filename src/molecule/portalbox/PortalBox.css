@@ -16,6 +16,19 @@
   cursor: pointer;
 }
 
+.portalbox__logo {
+  width: min(84%, 190px);
+  height: 128px;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .portalbox__logo {
+    width: min(84%, 140px);
+    height: 80px;
+  }
+}
+
 .portalbox__title {
   display: flex;
   align-items: baseline;

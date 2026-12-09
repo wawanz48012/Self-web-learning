@@ -131,7 +131,7 @@ app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, asyn
   return res.status(201).json({ url: `/uploads/${storedName}`, smallUrl: `/uploads/${smallName}` });
 });
 
-app.use(express.json());
+app.use(express.json({ limit: "4mb" }));
 
 const adminLoginAttempts = new Map();
 const ADMIN_MAX_ATTEMPTS = 5;
@@ -441,6 +441,211 @@ app.put("/api/admin/pages/:web/:slug/mode", requireAdmin, async (req, res) => {
     [mode, finalReplacement, web, slug]
   );
   res.json({ page: updated.rows[0] });
+});
+
+const DEFAULT_PORTAL_BOXES = [
+  {
+    key: "nananovel",
+    titleFirst: "Nana",
+    titleSecond: "Novel",
+    firstColor: "#facc15",
+    secondColor: "#ffffff",
+    logoUrl: "",
+    logoLetter: "N",
+    description: "Web novel — login untuk berkomentar & bookmark.",
+  },
+  {
+    key: "bakulpeti",
+    titleFirst: "Bakul",
+    titleSecond: "Peti",
+    firstColor: "#38bdf8",
+    secondColor: "#ffffff",
+    logoUrl: "",
+    logoLetter: "B",
+    description: "Katalog peti kayu UMKM lokal — login untuk membuka kontak penjual.",
+  },
+  {
+    key: "profiladmin",
+    titleFirst: "Profil",
+    titleSecond: "Admin",
+    firstColor: "#8b5cf6",
+    secondColor: "#ffffff",
+    logoUrl: "",
+    logoLetter: "P",
+    description: "Mengenal profil web antusias di balik website ini.",
+  },
+  {
+    key: "dashboardadmin",
+    titleFirst: "Dashboard",
+    titleSecond: "Admin",
+    firstColor: "#f97316",
+    secondColor: "#ffffff",
+    logoUrl: "",
+    logoLetter: "D",
+    description: "Login untuk mengelola portal website.",
+  },
+];
+
+const cleanPortalText = (value, fallback, maxLength) => {
+  const text = String(value ?? "").trim().slice(0, maxLength);
+  return text || fallback;
+};
+
+const cleanPortalColor = (value, fallback) =>
+  /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value).toLowerCase() : fallback;
+
+const cleanPortalLogoUrl = (value) => {
+  const url = String(value || "").trim().slice(0, 500);
+  if (url.startsWith("/api/portal-logo/") || url.startsWith("/uploads/")) return url;
+  if (/^https:\/\/[^\s"'<>]+$/i.test(url)) return url;
+  return "";
+};
+
+const mergePortalBoxes = (input) => {
+  const list = Array.isArray(input) ? input : [];
+  return DEFAULT_PORTAL_BOXES.map((fallback) => {
+    const box = list.find((entry) => entry && entry.key === fallback.key) || {};
+    return {
+      key: fallback.key,
+      titleFirst: cleanPortalText(box.titleFirst, fallback.titleFirst, 40),
+      titleSecond: cleanPortalText(box.titleSecond, fallback.titleSecond, 40),
+      firstColor: cleanPortalColor(box.firstColor, fallback.firstColor),
+      secondColor: cleanPortalColor(box.secondColor, fallback.secondColor),
+      logoUrl: cleanPortalLogoUrl(box.logoUrl),
+      logoLetter: fallback.logoLetter,
+      description: cleanPortalText(box.description, fallback.description, 160),
+    };
+  });
+};
+
+let portalTablesReady = null;
+const ensurePortalTables = () => {
+  if (!portalTablesReady) {
+    portalTablesReady = (async () => {
+      await query(
+        `CREATE TABLE IF NOT EXISTS portal_config (
+           id INTEGER PRIMARY KEY CHECK (id = 1),
+           boxes JSONB NOT NULL DEFAULT '[]'::jsonb,
+           updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+         )`
+      );
+      await query(
+        `CREATE TABLE IF NOT EXISTS portal_logos (
+           box_key TEXT PRIMARY KEY,
+           content_type TEXT NOT NULL,
+           data BYTEA NOT NULL,
+           updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+         )`
+      );
+    })().catch((error) => {
+      portalTablesReady = null;
+      throw error;
+    });
+  }
+  return portalTablesReady;
+};
+
+const readPortalBoxes = async () => {
+  await ensurePortalTables();
+  const result = await query("SELECT boxes FROM portal_config WHERE id = 1");
+  return mergePortalBoxes(result.rows[0] ? result.rows[0].boxes : []);
+};
+
+const savePortalBoxes = async (boxes) => {
+  await ensurePortalTables();
+  const merged = mergePortalBoxes(boxes);
+  await query(
+    `INSERT INTO portal_config (id, boxes) VALUES (1, $1)
+     ON CONFLICT (id) DO UPDATE SET boxes = EXCLUDED.boxes, updated_at = now()`,
+    [JSON.stringify(merged)]
+  );
+  return merged;
+};
+
+app.get("/api/portal-config", async (req, res) => {
+  res.json({ boxes: await readPortalBoxes() });
+});
+
+app.put("/api/admin/portal-config", requireAdmin, async (req, res) => {
+  const boxes = await savePortalBoxes(req.body ? req.body.boxes : []);
+  res.json({ boxes });
+});
+
+const PORTAL_LOGO_TYPES = {
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+};
+
+app.post(
+  "/api/admin/portal-logo/:key",
+  express.json({ limit: "4mb" }),
+  requireAdmin,
+  async (req, res) => {
+    const { key } = req.params;
+    if (!DEFAULT_PORTAL_BOXES.some((box) => box.key === key)) {
+      return res.status(404).json({ error: "Box portal tidak dikenal" });
+    }
+    const { filename, dataBase64 } = req.body || {};
+    if (!filename || !dataBase64) {
+      return res.status(400).json({ error: "filename dan dataBase64 wajib diisi" });
+    }
+    const extension = String(filename).toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || "";
+    if (!PORTAL_LOGO_TYPES[extension]) {
+      return res.status(400).json({ error: "Tipe file tidak didukung, pakai svg/png/jpg/webp" });
+    }
+    const base64Text = String(dataBase64).replace(/^data:[^;]+;base64,/, "");
+    const buffer = Buffer.from(base64Text, "base64");
+    if (buffer.length === 0) {
+      return res.status(400).json({ error: "Data gambar kosong atau tidak valid" });
+    }
+    if (buffer.length > UPLOAD_MAX_BYTES) {
+      return res.status(413).json({ error: "Ukuran gambar melebihi batas 2MB" });
+    }
+    if (!matchesMagicBytes(extension, buffer)) {
+      return res.status(400).json({ error: "Isi file tidak cocok dengan ekstensinya" });
+    }
+    if (extension === ".svg" && !isSafeSvg(buffer)) {
+      return res.status(400).json({ error: "File SVG mengandung konten berbahaya" });
+    }
+    await ensurePortalTables();
+    const upserted = await query(
+      `INSERT INTO portal_logos (box_key, content_type, data) VALUES ($1, $2, $3)
+       ON CONFLICT (box_key) DO UPDATE SET content_type = EXCLUDED.content_type,
+         data = EXCLUDED.data, updated_at = now()
+       RETURNING updated_at`,
+      [key, PORTAL_LOGO_TYPES[extension], buffer]
+    );
+    const version = new Date(upserted.rows[0].updated_at).getTime();
+    const logoUrl = `/api/portal-logo/${key}?v=${version}`;
+    const boxes = (await readPortalBoxes()).map((box) =>
+      box.key === key ? { ...box, logoUrl } : box
+    );
+    await savePortalBoxes(boxes);
+    return res.status(201).json({ url: logoUrl, boxes });
+  }
+);
+
+app.get("/api/portal-logo/:key", async (req, res) => {
+  const { key } = req.params;
+  if (!DEFAULT_PORTAL_BOXES.some((box) => box.key === key)) {
+    return res.status(404).json({ error: "Box portal tidak dikenal" });
+  }
+  await ensurePortalTables();
+  const result = await query(
+    "SELECT content_type, data, updated_at FROM portal_logos WHERE box_key = $1",
+    [key]
+  );
+  const row = result.rows[0];
+  if (!row) {
+    return res.status(404).json({ error: "Logo belum diupload" });
+  }
+  res.setHeader("Content-Type", row.content_type);
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  res.setHeader("ETag", `"${key}-${new Date(row.updated_at).getTime()}"`);
+  return res.send(row.data);
 });
 
 const DEFAULT_PAGE_SIZES = { nananovel: 6, bakulpeti: 5, profiladmin: 6 };

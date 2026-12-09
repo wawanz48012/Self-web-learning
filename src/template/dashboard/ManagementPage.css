@@ -114,3 +114,62 @@
   justify-content: space-between;
   gap: 1rem;
 }
+
+.management__portal-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--management-gap, 16px);
+  padding: 16px;
+  border: 1px solid var(--management-border-color, #374151);
+  border-radius: 12px;
+  background: var(--management-panel-color, #1c1c24);
+  box-sizing: border-box;
+}
+
+.management__portal-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #17171c;
+}
+
+.management__portal-logo {
+  width: min(70%, 190px);
+  height: 110px;
+  object-fit: contain;
+}
+
+.management__portal-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.management__portal-preview-title {
+  display: flex;
+  align-items: baseline;
+}
+
+.management__portal-swatches {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.management__portal-swatch {
+  border: 2px solid transparent;
+}
+
+.management__portal-swatch--selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--management-accent-color, #f97316);
+}

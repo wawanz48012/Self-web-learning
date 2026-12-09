@@ -36,6 +36,8 @@ const formatUserDate = (value) => {
   return date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 };
 
+const PORTAL_COLORS = ["#facc15", "#38bdf8", "#8b5cf6", "#f97316", "#ff1493", "#16a34a", "#dc2626", "#22d3ee", "#ffffff"];
+
 const EMPTY_NOVEL_DRAFT = { title: "", synopsis: "", tags: "", coverUrl: "", status: "Ongoing", author: "", releaseYear: "" };
 const EMPTY_CHAPTER_DRAFT = { number: 1, title: "", content: "" };
 const EMPTY_PRODUCT_DRAFT = {
@@ -69,6 +71,9 @@ const ManagementPage = forwardRef(
       onDeleteProduct,
       profile = {},
       onSaveProfile,
+      portalBoxes = [],
+      onSavePortalBoxes,
+      onUploadPortalLogo,
       users = [],
       onSetUserStatus,
       onUploadImage,
@@ -95,6 +100,8 @@ const ManagementPage = forwardRef(
     const [productDraft, setProductDraft] = useState(EMPTY_PRODUCT_DRAFT);
     const [contactsDraft, setContactsDraft] = useState([]);
     const [profileDraft, setProfileDraft] = useState(profile);
+    const [portalDraft, setPortalDraft] = useState(portalBoxes);
+    const [pendingPortalKey, setPendingPortalKey] = useState("");
     const [pendingDelete, setPendingDelete] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
     const [statusText, setStatusText] = useState("");
@@ -109,6 +116,7 @@ const ManagementPage = forwardRef(
     const profilePhotoInputRef = useRef(null);
     const profileBgInputRef = useRef(null);
     const contactIconInputRef = useRef(null);
+    const portalLogoInputRef = useRef(null);
     const [pendingContactIconIndex, setPendingContactIconIndex] = useState(-1);
 
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
@@ -145,6 +153,10 @@ const ManagementPage = forwardRef(
     useEffect(() => {
       setProfileDraft(profile);
     }, [profile]);
+
+    useEffect(() => {
+      setPortalDraft(portalBoxes);
+    }, [portalBoxes]);
 
     const loadChapters = async (slug) => {
       if (!onLoadChapters || !slug) {
@@ -720,6 +732,196 @@ const ManagementPage = forwardRef(
       }
     };
 
+    const updatePortalBox = (key, patch) => {
+      setPortalDraft((previous) =>
+        previous.map((box) => (box.key === key ? { ...box, ...patch } : box))
+      );
+    };
+
+    const handleSavePortal = async (boxesToSave) => {
+      if (!onSavePortalBoxes) {
+        return;
+      }
+      setIsSaving(true);
+      setStatusText("Menyimpan konfigurasi portal...");
+      try {
+        const saved = await onSavePortalBoxes(boxesToSave || portalDraft);
+        if (saved && saved.length > 0) {
+          setPortalDraft(saved);
+        }
+        setStatusText("Konfigurasi portal tersimpan.");
+      } catch (error) {
+        setStatusText(`Gagal menyimpan konfigurasi portal: ${error.message}`);
+      } finally {
+        setIsSaving(false);
+      }
+    };
+
+    const handleRemovePortalLogo = (key) => {
+      const nextBoxes = portalDraft.map((box) =>
+        box.key === key ? { ...box, logoUrl: "", logoSvg: "" } : box
+      );
+      setPortalDraft(nextBoxes);
+      handleSavePortal(nextBoxes);
+    };
+
+    const handlePortalLogoUpload = (event) => {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      const key = pendingPortalKey;
+      if (!file || !key || !onUploadPortalLogo) {
+        return;
+      }
+      setUploadStatus("Mengupload logo...");
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const result = await onUploadPortalLogo(key, file.name, String(reader.result || ""));
+          if (result && result.boxes && result.boxes.length > 0) {
+            setPortalDraft(result.boxes);
+          }
+          setUploadStatus("Logo terupload dan langsung tersimpan.");
+        } catch (error) {
+          setUploadStatus(`Upload logo gagal: ${error.message}`);
+        }
+      };
+      reader.onerror = () => setUploadStatus("Upload logo gagal: file tidak terbaca.");
+      reader.readAsDataURL(file);
+    };
+
+    const renderPortalColorSwatches = (box, field, label) => (
+      <div className="management__field">
+        <Text as="span" size="sm" bold textColor={base.text}>
+          {label}
+        </Text>
+        <div className="management__portal-swatches">
+          {PORTAL_COLORS.map((color) => (
+            <Button
+              key={color}
+              size="sm"
+              shape="circle"
+              bgColor={color}
+              textColor="#ffffff"
+              className={
+                box[field] === color
+                  ? "management__portal-swatch management__portal-swatch--selected"
+                  : "management__portal-swatch"
+              }
+              aria-label={`${label} ${color}`}
+              disabled={isSaving}
+              onClick={() => updatePortalBox(box.key, { [field]: color })}
+            >
+              {""}
+            </Button>
+          ))}
+        </div>
+      </div>
+    );
+
+    const renderPortalEditor = () => (
+      <div className="management__editor">
+        <Text as="h3" size="lg" bold textColor={base.text}>
+          Portal Belajar
+        </Text>
+        <Text as="p" size="sm" textColor={base.muted}>
+          Atur empat box di beranda portal. Upload logo langsung tersimpan, perubahan judul,
+          warna, dan deskripsi disimpan lewat tombol Simpan di bawah.
+        </Text>
+        {portalDraft.map((box) => (
+          <div key={box.key} className="management__portal-box">
+            <div className="management__portal-preview">
+              {box.logoSvg || box.logoUrl ? (
+                <img
+                  className="management__portal-logo"
+                  src={box.logoSvg || box.logoUrl}
+                  alt={`Logo ${box.titleFirst}${box.titleSecond}`}
+                />
+              ) : (
+                <span
+                  className="management__portal-letter"
+                  style={{ color: box.firstColor }}
+                >
+                  {box.logoLetter || "?"}
+                </span>
+              )}
+              <div className="management__portal-preview-title">
+                <Text as="span" size="lg" bold textColor={box.firstColor}>
+                  {box.titleFirst}
+                </Text>
+                <Text as="span" size="lg" bold textColor={box.secondColor}>
+                  {box.titleSecond}
+                </Text>
+              </div>
+            </div>
+            <div className="management__upload-row">
+              <Button
+                size="sm"
+                disabled={isSaving}
+                onClick={() => {
+                  setPendingPortalKey(box.key);
+                  if (portalLogoInputRef.current) {
+                    portalLogoInputRef.current.click();
+                  }
+                }}
+              >
+                Upload Logo
+              </Button>
+              {box.logoSvg || box.logoUrl ? (
+                <Button
+                  size="sm"
+                  bgTransparency={100}
+                  textColor={base.text}
+                  disabled={isSaving}
+                  onClick={() => handleRemovePortalLogo(box.key)}
+                >
+                  Hapus Logo
+                </Button>
+              ) : null}
+            </div>
+            <FormField
+              label="Judul Awal"
+              value={box.titleFirst}
+              onChange={(input) => updatePortalBox(box.key, { titleFirst: fieldValue(input) })}
+              disabled={isSaving}
+              labelProps={{ textColor: base.text }}
+            />
+            <FormField
+              label="Judul Akhir"
+              value={box.titleSecond}
+              onChange={(input) => updatePortalBox(box.key, { titleSecond: fieldValue(input) })}
+              disabled={isSaving}
+              labelProps={{ textColor: base.text }}
+            />
+            {renderPortalColorSwatches(box, "firstColor", "Warna Judul Awal")}
+            {renderPortalColorSwatches(box, "secondColor", "Warna Judul Akhir")}
+            <FormField
+              label="Deskripsi"
+              value={box.description}
+              onChange={(input) => updatePortalBox(box.key, { description: fieldValue(input) })}
+              disabled={isSaving}
+              labelProps={{ textColor: base.text }}
+            />
+          </div>
+        ))}
+        <input
+          ref={portalLogoInputRef}
+          type="file"
+          accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp"
+          aria-label="Upload logo box portal"
+          className="management__file-input"
+          onChange={handlePortalLogoUpload}
+        />
+        <Button
+          fullWidth
+          isLoading={isSaving}
+          disabled={isSaving}
+          onClick={() => handleSavePortal()}
+        >
+          Simpan Konfigurasi Portal
+        </Button>
+      </div>
+    );
+
     const renderUsers = () => (
       <div className="management__editor">
         <div className="management__users-header">
@@ -860,6 +1062,7 @@ const ManagementPage = forwardRef(
         {web === "bakulpeti" && view === "product" ? renderProductEditor() : null}
         {(web === "nananovel" || web === "bakulpeti") && view === "list" ? renderUsers() : null}
         {web === "profiladmin" ? renderProfileCms() : null}
+        {web === "portal" ? renderPortalEditor() : null}
         <Modal
           isOpen={Boolean(pendingBan)}
           onClose={() => setPendingBan(null)}

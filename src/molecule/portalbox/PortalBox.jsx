@@ -55,17 +55,20 @@ const PortalBox = forwardRef(
           <Text as="span" size="lg" bold={true} content={titleFirst} textColor={firstColor} {...firstTitleProps} />
           <Text as="span" size="lg" bold={true} content={titleSecond} textColor={secondColor} {...secondTitleProps} />
         </div>
-        <Button
-          shape="circle"
-          size="lg"
-          iconSvg={logoSvg}
-          iconAlt={logoAlt}
-          leftIcon={logoIcon}
-          onClick={onClick}
-          {...logoProps}
-        >
-          {logoLetter}
-        </Button>
+        {logoSvg ? (
+          <img className="portalbox__logo" src={logoSvg} alt={logoAlt} />
+        ) : (
+          <Button
+            shape="circle"
+            size="lg"
+            iconAlt={logoAlt}
+            leftIcon={logoIcon}
+            onClick={onClick}
+            {...logoProps}
+          >
+            {logoLetter}
+          </Button>
+        )}
         {description ? (
           <Text as="p" size="sm" content={description} textColor="#9ca3af" {...descriptionProps} />
         ) : null}

@@ -9,6 +9,7 @@ import { BASE_THEMES } from "../../registry/designTokens.js";
 import "./DashboardTemplate.css";
 
 const WEB_LINKS = [
+  { label: "Portal", value: "portal" },
   { label: "NanaNovel", value: "nananovel" },
   { label: "Bakul Peti", value: "bakulpeti" },
   { label: "Profil Admin", value: "profiladmin" },

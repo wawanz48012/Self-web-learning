@@ -43,6 +43,9 @@ import {
   savePage,
   deletePage,
   setPageMode,
+  getPortalConfig,
+  adminSavePortalConfig,
+  adminUploadPortalLogo,
   getTheme,
   applyTheme,
   listNovels,
@@ -1124,6 +1127,7 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
   const [products, setProducts] = useState([]);
   const [profile, setProfile] = useState({});
   const [users, setUsers] = useState([]);
+  const [portalBoxes, setPortalBoxes] = useState([]);
 
   const refreshNovels = () =>
     listNovels({ limit: 100 })
@@ -1154,6 +1158,9 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
     refreshNovels();
     refreshProducts();
     refreshProfile();
+    getPortalConfig()
+      .then((data) => setPortalBoxes(data.boxes || []))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -1232,6 +1239,20 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
     setProfile(data.profile || nextProfile);
   };
 
+  const handleSavePortalBoxes = async (boxes) => {
+    const data = await adminSavePortalConfig(boxes);
+    setPortalBoxes(data.boxes || []);
+    return data.boxes || [];
+  };
+
+  const handleUploadPortalLogo = async (key, filename, dataBase64) => {
+    const data = await adminUploadPortalLogo(key, filename, dataBase64);
+    if (data.boxes && data.boxes.length > 0) {
+      setPortalBoxes(data.boxes);
+    }
+    return data;
+  };
+
   return (
     <ManagementPage
       web={web}
@@ -1248,6 +1269,9 @@ const ManagementContainer = ({ web, accentColor, baseTheme, onUploadImage }) => 
       onDeleteProduct={handleDeleteProduct}
       profile={profile}
       onSaveProfile={handleSaveProfile}
+      portalBoxes={portalBoxes}
+      onSavePortalBoxes={handleSavePortalBoxes}
+      onUploadPortalLogo={handleUploadPortalLogo}
       users={users}
       onSetUserStatus={handleSetUserStatus}
       onUploadImage={onUploadImage}
@@ -1341,7 +1365,7 @@ const DashboardPage = () => {
   }, []);
 
   useEffect(() => {
-    if (!admin) return;
+    if (!admin || activeWeb === "portal") return;
     let cancelled = false;
     listPages(activeWeb)
       .then((data) => {
@@ -1548,13 +1572,19 @@ const DashboardPage = () => {
   return (
     <DashboardTemplate
       activeWeb={activeWeb}
-      onWebChange={setActiveWeb}
+      onWebChange={(value) => {
+        setActiveWeb(value);
+        if (value === "portal") {
+          setActiveTab("management");
+        }
+      }}
       activeTab={activeTab}
       onTabChange={setActiveTab}
       themeColor={themeColor}
       baseColor={activeTheme.base}
       pageSize={activeTheme.pageSize}
-      showPageSize={activeWeb !== "profiladmin"}
+      showPageSize={activeWeb !== "profiladmin" && activeWeb !== "portal"}
+      showTheme={activeWeb !== "portal"}
       onApplyTheme={handleApplyTheme}
       onLogout={handleAdminLogout}
     >
@@ -1563,7 +1593,7 @@ const DashboardPage = () => {
           <Text as="p" size="sm" textColor="#9ca3af">{saveStatus}</Text>
         </div>
       ) : null}
-      {activeTab === "management" ? (
+      {activeTab === "management" || activeWeb === "portal" ? (
         <ManagementContainer
           web={activeWeb}
           accentColor={themeColor}
@@ -1609,6 +1639,36 @@ const DashboardPage = () => {
       />
       )}
     </DashboardTemplate>
+  );
+};
+
+const PortalHomePage = () => {
+  const [boxes, setBoxes] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getPortalConfig()
+      .then((data) => {
+        if (!cancelled && data.boxes && data.boxes.length > 0) {
+          setBoxes(data.boxes);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <PortalTemplate
+      boxes={boxes || undefined}
+      onBoxClick={(key) => {
+        if (key === "nananovel") navigate("/nananovel");
+        if (key === "bakulpeti") navigate("/bakulpeti");
+        if (key === "profiladmin") navigate("/profil-admin");
+        if (key === "dashboardadmin") navigate("/dashboard");
+      }}
+    />
   );
 };
 
@@ -1664,16 +1724,7 @@ const App = () => {
   if (route.name === "profil-admin") {
     return <ProfilAdminPublicPage />;
   }
-  return (
-    <PortalTemplate
-      onBoxClick={(key) => {
-        if (key === "nananovel") navigate("/nananovel");
-        if (key === "bakulpeti") navigate("/bakulpeti");
-        if (key === "profiladmin") navigate("/profil-admin");
-        if (key === "dashboardadmin") navigate("/dashboard");
-      }}
-    />
-  );
+  return <PortalHomePage />;
 };
 
 export default App;

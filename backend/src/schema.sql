@@ -133,6 +133,19 @@ CREATE TABLE IF NOT EXISTS reading_history (
   UNIQUE (user_id, novel_id)
 );
 
+CREATE TABLE IF NOT EXISTS portal_config (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  boxes JSONB NOT NULL DEFAULT '[]'::jsonb,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS portal_logos (
+  box_key TEXT PRIMARY KEY,
+  content_type TEXT NOT NULL,
+  data BYTEA NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 ALTER TABLE pages ADD COLUMN IF NOT EXISTS is_builtin BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE pages ADD COLUMN IF NOT EXISTS mode TEXT NOT NULL DEFAULT 'template';
 ALTER TABLE pages ADD COLUMN IF NOT EXISTS replacement_slug TEXT NOT NULL DEFAULT '';

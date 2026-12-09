@@ -64,6 +64,50 @@ const setPageMode = (web, slug, mode, replacementSlug = "") =>
     body: JSON.stringify({ mode, replacementSlug }),
   });
 
+const resolveApiUrl = (url) =>
+  url && String(url).startsWith("/") ? `${API_BASE}${url}` : url || "";
+
+const mapPortalBox = (box) => ({
+  ...box,
+  logoUrl: resolveApiUrl(box.logoUrl),
+  logoSvg: resolveApiUrl(box.logoUrl),
+  logoAlt: `Logo ${box.titleFirst || ""}${box.titleSecond || ""}`.trim(),
+});
+
+const getPortalConfig = async () => {
+  const data = await request("/api/portal-config");
+  return { boxes: (data.boxes || []).map(mapPortalBox) };
+};
+
+const adminSavePortalConfig = async (boxes) => {
+  const data = await request("/api/admin/portal-config", {
+    method: "PUT",
+    body: JSON.stringify({
+      boxes: (boxes || []).map((box) => ({
+        key: box.key,
+        titleFirst: box.titleFirst,
+        titleSecond: box.titleSecond,
+        firstColor: box.firstColor,
+        secondColor: box.secondColor,
+        logoUrl: String(box.logoUrl || "").replace(API_BASE, ""),
+        description: box.description,
+      })),
+    }),
+  });
+  return { boxes: (data.boxes || []).map(mapPortalBox) };
+};
+
+const adminUploadPortalLogo = async (key, filename, dataBase64) => {
+  const data = await request(`/api/admin/portal-logo/${key}`, {
+    method: "POST",
+    body: JSON.stringify({ filename, dataBase64 }),
+  });
+  return {
+    url: resolveApiUrl(data.url),
+    boxes: (data.boxes || []).map(mapPortalBox),
+  };
+};
+
 const getTheme = (web) => request(`/api/themes/${web}`);
 
 const applyTheme = (web, accent, base, pageSize) =>
@@ -224,6 +268,9 @@ export {
   savePage,
   deletePage,
   setPageMode,
+  getPortalConfig,
+  adminSavePortalConfig,
+  adminUploadPortalLogo,
   getTheme,
   applyTheme,
   listNovels,
