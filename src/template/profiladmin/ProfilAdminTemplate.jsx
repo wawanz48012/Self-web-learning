@@ -52,7 +52,7 @@ const ParallaxSection = ({ children, className = "", strength = 28, stackIndex =
       const elementCenter = rect.top + rect.height / 2;
       const progress = Math.min(1, Math.max(-1, (viewportHeight / 2 - elementCenter) / viewportHeight));
       element.style.setProperty("--profiladmin-parallax-y", `${(progress * clampedStrength).toFixed(1)}px`);
-      const exitProgress = Math.min(1, Math.max(0, (viewportHeight * 0.32 - rect.bottom) / (viewportHeight * 0.32) + 1));
+      const exitProgress = Math.min(1, Math.max(0, rect.bottom / (viewportHeight * 0.45)));
       const enterProgress = Math.min(1, Math.max(0, (viewportHeight - rect.top) / (viewportHeight * 0.45)));
       const fade = Math.min(enterProgress, exitProgress);
       element.style.setProperty("--profiladmin-scroll-fade", fade.toFixed(3));
