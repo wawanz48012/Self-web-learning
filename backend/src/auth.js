@@ -14,7 +14,7 @@ const USER_TABLES = {
   bakulpeti: "users_bakulpeti",
 };
 
-const SESSION_HOURS = { dashboard: 6, nananovel: 7 * 24, bakulpeti: 7 * 24 };
+const SESSION_HOURS = { dashboard: 6, nananovel: 12, bakulpeti: 12 };
 
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 
