@@ -11,6 +11,7 @@
 .novelpreview__cover {
   position: relative;
   width: 100%;
+  --photo-aspect: 3 / 4;
 }
 
 .novelpreview__badges-overlay {
