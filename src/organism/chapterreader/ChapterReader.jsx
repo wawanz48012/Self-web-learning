@@ -2,6 +2,7 @@ import React, { forwardRef, useState } from "react";
 import Text from "../../atom/text/Text.jsx";
 import Button from "../../atom/button/Button.jsx";
 import ArticleHeader from "../../molecule/articleheader/ArticleHeader.jsx";
+import Icon from "../../atom/icon/Icon.jsx";
 import "./ChapterReader.css";
 
 const ChapterReader = forwardRef(
@@ -68,17 +69,14 @@ const ChapterReader = forwardRef(
           </div>
           <div className="chapterreader__controls">
             <div className="chapterreader__font">
-              <Button size="sm" disabled={readerFontSize <= clampedMin} onClick={decreaseFont} aria-label="Perkecil huruf" {...buttonProps}>
-                A−
-              </Button>
-              <Button size="sm" disabled={readerFontSize >= clampedMax} onClick={increaseFont} aria-label="Perbesar huruf" {...buttonProps}>
-                A+
-              </Button>
+              <button type="button" className="chapterreader__font-btn" disabled={readerFontSize <= clampedMin} onClick={decreaseFont} aria-label="Perkecil huruf">A−</button>
+              <span className="chapterreader__font-size">{readerFontSize}</span>
+              <button type="button" className="chapterreader__font-btn" disabled={readerFontSize >= clampedMax} onClick={increaseFont} aria-label="Perbesar huruf">A+</button>
             </div>
             {onBack ? (
-              <Button size="sm" leftIcon={backIcon} onClick={onBack} {...backButtonProps}>
-                {backText}
-              </Button>
+              <button type="button" className="chapterreader__back" onClick={onBack}>
+                <Icon name="chevronLeft" size={17} color="#facc15" /> {backText.replace("← ", "")}
+              </button>
             ) : null}
           </div>
         </div>

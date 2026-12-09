@@ -3,6 +3,58 @@
   flex-direction: column;
   gap: var(--chapterreader-gap, 16px);
   width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.chapterreader__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.chapterreader__font {
+  align-items: center;
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 0.25rem;
+}
+
+.chapterreader__font-btn {
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: #facc15;
+}
+
+.chapterreader__font-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chapterreader__font-size {
+  min-width: 1.6rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #9ca3af;
 }
 
 .chapterreader__head {
@@ -30,8 +82,9 @@
 }
 
 .chapterreader__scroll {
-  max-height: var(--chapterreader-max-height, 560px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding-right: 0.5rem;
+  line-height: 1.9;
+}
+
+.chapterreader__scroll .text {
+  line-height: 1.9;
 }

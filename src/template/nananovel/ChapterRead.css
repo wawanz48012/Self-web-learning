@@ -41,3 +41,38 @@
 .chapterread .header__auth .text {
   color: inherit;
 }
+
+.chapterread__nav {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.chapterread__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 0.85rem 1.1rem;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+}
+
+.chapterread__nav-btn--next {
+  color: #111827;
+  border-color: transparent;
+}
+
+.chapterread__nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chapterread__picker {
+  border-radius: 14px;
+  padding: 0.85rem;
+}

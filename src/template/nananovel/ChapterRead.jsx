@@ -5,6 +5,7 @@ import ChapterReader from "../../organism/chapterreader/ChapterReader.jsx";
 import LoadingState from "../../organism/loadingstate/LoadingState.jsx";
 import EmptyState from "../../organism/emptystate/EmptyState.jsx";
 import Button from "../../atom/button/Button.jsx";
+import Icon from "../../atom/icon/Icon.jsx";
 import "./ChapterRead.css";
 
 const ChapterRead = forwardRef(
@@ -107,15 +108,9 @@ const ChapterRead = forwardRef(
                 {...readerProps}
               />
               <nav className="chapterread__nav">
-                <Button
-                  bgColor={accentColor}
-                  textColor="#111827"
-                  disabled={!prevChapter}
-                  onClick={onPrev}
-                  {...navButtonProps}
-                >
-                  ← Chapter Sebelumnya
-                </Button>
+                <button type="button" className="chapterread__nav-btn" disabled={!prevChapter} onClick={onPrev}>
+                  <Icon name="chevronLeft" size={18} color={accentColor} /> Sebelumnya
+                </button>
                 {chapters.length > 0 ? (
                   <select
                     className="chapterread__picker"
@@ -135,15 +130,9 @@ const ChapterRead = forwardRef(
                     ))}
                   </select>
                 ) : null}
-                <Button
-                  bgColor={accentColor}
-                  textColor="#111827"
-                  disabled={!nextChapter}
-                  onClick={onNext}
-                  {...navButtonProps}
-                >
-                  Chapter Berikutnya →
-                </Button>
+                <button type="button" className="chapterread__nav-btn chapterread__nav-btn--next" style={{ backgroundColor: accentColor }} disabled={!nextChapter} onClick={onNext}>
+                  Berikutnya <Icon name="chevronRight" size={18} color="#111827" />
+                </button>
               </nav>
             </>
           )}
