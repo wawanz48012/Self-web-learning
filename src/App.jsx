@@ -1765,6 +1765,13 @@ const App = () => {
   const [route, setRoute] = useState(parseRoute);
 
   useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo(0, 0);
+  }, [route.name, route.params.slug, route.params.number]);
+
+  useEffect(() => {
     const handleHashChange = () => setRoute(parseRoute());
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
