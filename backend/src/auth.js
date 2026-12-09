@@ -14,7 +14,7 @@ const USER_TABLES = {
   bakulpeti: "users_bakulpeti",
 };
 
-const SESSION_DAYS = 7;
+const SESSION_HOURS = { dashboard: 6, nananovel: 7 * 24, bakulpeti: 7 * 24 };
 
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 
@@ -24,7 +24,7 @@ export const verifyPassword = (password, hash) => bcrypt.compare(password, hash)
 
 export async function createSession(res, web, userId) {
   const token = randomBytes(32).toString("hex");
-  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const expires = new Date(Date.now() + SESSION_HOURS[web] * 60 * 60 * 1000);
   await query(
     "INSERT INTO sessions (token_hash, web, user_id, expires_at) VALUES ($1, $2, $3, $4)",
     [hashToken(token), web, userId, expires]
