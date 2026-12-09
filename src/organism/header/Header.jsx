@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useState } from "react";
 import Button from "../../atom/button/Button.jsx";
 import Text from "../../atom/text/Text.jsx";
 import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
@@ -49,6 +49,7 @@ const Header = forwardRef(
     ref
   ) => {
     const clampedGap = Math.min(48, Math.max(0, Number(gap) || 0));
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     const headerStyle = {
       "--header-gap": `${clampedGap}px`,
@@ -79,7 +80,10 @@ const Header = forwardRef(
             </div>
           </div>
           {navigation}
-          <div className="header__search">
+          <div className={isSearchOpen ? "header__search header__search--open" : "header__search"}>
+            <button type="button" className="header__search-toggle" onClick={() => setIsSearchOpen((current) => !current)} aria-label="Cari">
+              <Icon name={isSearchOpen ? "x" : "search"} size={20} color="currentColor" />
+            </button>
             <SearchBar
               value={searchValue}
               onChange={onSearchChange}

@@ -75,3 +75,47 @@
     display: none;
   }
 }
+
+.header__search-toggle {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .header__search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .header__search-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .header__search .searchbar {
+    display: none;
+  }
+
+  .header__search--open {
+    flex: 1;
+  }
+
+  .header__search--open .searchbar {
+    display: flex;
+    flex: 1;
+  }
+
+  .header__search--open .searchbar__input {
+    display: block;
+    flex: 1;
+  }
+}
