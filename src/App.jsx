@@ -1646,7 +1646,7 @@ const DashboardPage = () => {
 
   if (!admin) {
     return (
-      <div style={{ padding: 32, fontFamily: "sans-serif", color: "#f9fafb", background: "#121216", minHeight: "100vh", display: "flex", flexDirection: "column", gap: 16, maxWidth: 360, margin: "0 auto" }}>
+      <div style={{ padding: 24, boxSizing: "border-box", fontFamily: "sans-serif", color: "#f9fafb", background: "#121216", height: "100dvh", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "center", gap: 16, maxWidth: 360, margin: "0 auto" }}>
         <Text as="h1" size="xl" bold textColor="#f9fafb">Login Dashboard Admin</Text>
         <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <FormField label="Username" placeholder="Username admin" value={loginForm.username} onChange={(value) => setLoginForm({ ...loginForm, username: typeof value === "string" ? value : value.target.value })} labelProps={{ htmlFor: "dashboard-admin-username", textColor: "#f97316" }} inputProps={{ id: "dashboard-admin-username", name: "username", autoComplete: "username" }} />
