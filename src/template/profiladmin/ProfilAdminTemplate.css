@@ -31,7 +31,7 @@ body:has(.profiladmin) {
 }
 
 .profiladmin__card {
-  background-color: rgba(12, 10, 18, 0.74);
+  background-color: rgba(16, 13, 24, 0.96);
   border: 1px solid color-mix(in srgb, var(--profiladmin-accent, #8b5cf6) 22%, transparent);
   border-left: 4px solid var(--profiladmin-accent, #8b5cf6);
   border-radius: 16px;
@@ -39,16 +39,22 @@ body:has(.profiladmin) {
   box-sizing: border-box;
 }
 
+.profiladmin__card.profiladmin__parallax {
+  position: sticky;
+  top: calc(12px + var(--profiladmin-stack-index, 0) * 10px);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+}
+
 .profiladmin__parallax {
-  transform: translateY(calc(var(--profiladmin-parallax-y, 0px) + 36px));
+  transform: translateY(calc(var(--profiladmin-parallax-y, 0px) + 36px)) scale(var(--profiladmin-stack-scale, 1));
   opacity: 0;
   transition: opacity 0.7s ease, transform 0.7s ease;
   will-change: transform, opacity;
 }
 
 .profiladmin__parallax--revealed {
-  transform: translateY(var(--profiladmin-parallax-y, 0px));
-  opacity: 1;
+  transform: translateY(var(--profiladmin-parallax-y, 0px)) scale(var(--profiladmin-stack-scale, 1));
+  opacity: var(--profiladmin-stack-fade, 1);
 }
 
 .profiladmin__divider {

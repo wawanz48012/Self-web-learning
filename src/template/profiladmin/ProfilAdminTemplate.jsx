@@ -22,7 +22,7 @@ const clampNumber = (value, min, max, fallback) => {
   return Math.min(max, Math.max(min, number));
 };
 
-const ParallaxSection = ({ children, className = "", strength = 28 }) => {
+const ParallaxSection = ({ children, className = "", strength = 28, stackIndex = 0 }) => {
   const ref = useRef(null);
   const [revealed, setRevealed] = useState(false);
   const clampedStrength = clampNumber(strength, 0, 40, 28);
@@ -52,6 +52,14 @@ const ParallaxSection = ({ children, className = "", strength = 28 }) => {
       const elementCenter = rect.top + rect.height / 2;
       const progress = Math.min(1, Math.max(-1, (viewportHeight / 2 - elementCenter) / viewportHeight));
       element.style.setProperty("--profiladmin-parallax-y", `${(progress * clampedStrength).toFixed(1)}px`);
+      const cards = element.parentElement ? Array.from(element.parentElement.querySelectorAll(".profiladmin__card")) : [];
+      const nextCard = cards[cards.indexOf(element) + 1];
+      if (nextCard) {
+        const nextRect = nextCard.getBoundingClientRect();
+        const cover = Math.min(1, Math.max(0, (rect.bottom - nextRect.top) / Math.max(1, rect.height)));
+        element.style.setProperty("--profiladmin-stack-scale", (1 - cover * 0.05).toFixed(3));
+        element.style.setProperty("--profiladmin-stack-fade", (1 - cover * 0.45).toFixed(3));
+      }
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -76,7 +84,7 @@ const ParallaxSection = ({ children, className = "", strength = 28 }) => {
     .join(" ");
 
   return (
-    <div ref={ref} className={combinedClasses}>
+    <div ref={ref} className={combinedClasses} style={{ "--profiladmin-stack-index": stackIndex, zIndex: stackIndex + 1 }}>
       {children}
     </div>
   );
@@ -297,7 +305,7 @@ const ProfilAdminTemplate = forwardRef(
     return (
       <main ref={ref} className={combinedClasses} style={pageStyle} {...props}>
         {useAnimatedBackground ? <BrownianBackground opacity={brownianOpacity} /> : null}
-        <ParallaxSection strength={10} className="profiladmin__card">
+        <ParallaxSection strength={10} stackIndex={0} className="profiladmin__card">
         <section className="profiladmin__hero">
           <div className="profiladmin__intro">
             {greeting ? (
@@ -344,7 +352,7 @@ const ProfilAdminTemplate = forwardRef(
         {sections.map((section, index) =>
           section.type === "tags" ? (
             <React.Fragment key={index}>
-            <ParallaxSection className="profiladmin__card">
+            <ParallaxSection stackIndex={index + 1} className="profiladmin__card">
             <section className="profiladmin__skills">
               {section.title ? (
                 <Text as="h3" size="lg" bold textColor="#f9fafb" {...(skillProps.titleProps || {})}>
@@ -379,7 +387,7 @@ const ProfilAdminTemplate = forwardRef(
             </React.Fragment>
           ) : (
             <React.Fragment key={index}>
-            <ParallaxSection className="profiladmin__card">
+            <ParallaxSection stackIndex={index + 1} className="profiladmin__card">
             <CvTimeline
               title={section.title}
               items={(section.items || []).map((item) => ({
@@ -398,7 +406,7 @@ const ProfilAdminTemplate = forwardRef(
         )}
         {contacts.length > 0 ? (
           <React.Fragment>
-            <ParallaxSection className="profiladmin__card">
+            <ParallaxSection stackIndex={sections.length + 1} className="profiladmin__card">
               <CvContact contacts={contacts} {...contactProps} {...darkContactProps} />
             </ParallaxSection>
             {sectionDivider}
