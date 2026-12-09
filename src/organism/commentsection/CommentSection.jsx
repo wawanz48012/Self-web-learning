@@ -4,6 +4,7 @@ import Divider from "../../atom/divider/Divider.jsx";
 import Button from "../../atom/button/Button.jsx";
 import CommentForm from "../../molecule/commentform/CommentForm.jsx";
 import CommentItem from "../../molecule/commentitem/CommentItem.jsx";
+import Icon from "../../atom/icon/Icon.jsx";
 import "./CommentSection.css";
 
 const CommentSection = forwardRef(
@@ -52,8 +53,9 @@ const CommentSection = forwardRef(
     return (
       <section ref={ref} className={combinedClasses} style={sectionStyle} {...props}>
         <div className="commentsection__head">
+          <span className="commentsection__head-icon"><Icon name="message" size={20} color="#facc15" /></span>
           <Text as="h3" size="lg" bold={true} content={title} {...titleProps} />
-          {countText ? <Text as="span" size="sm" content={countText} {...countProps} /> : null}
+          {countText ? <span className="commentsection__count">{countText}</span> : null}
         </div>
         {isLoggedIn && isMuted ? (
           <div className="commentsection__guest">
@@ -63,13 +65,14 @@ const CommentSection = forwardRef(
           <CommentForm value={formValue} onChange={onFormChange} onSubmit={onSubmitComment} isLoading={isLoading} {...formProps} />
         ) : (
           <div className="commentsection__guest">
-            <Text as="span" size="md" content={guestText} {...guestTextProps} />
+            <span className="commentsection__guest-icon"><Icon name="message" size={30} color="#facc15" /></span>
+            <Text as="span" size="lg" bold={true} content="Ikut diskusi" {...guestTextProps} />
+            <Text as="span" size="md" content="Login buat komentar dan ngobrol bareng pembaca lain." {...guestTextProps} />
             <Button onClick={onGuestLogin} {...guestButtonProps}>
-              {guestButtonText}
+              {guestButtonText} buat Komentar
             </Button>
           </div>
         )}
-        <Divider variant="solid" thickness={1} {...dividerProps} />
         {comments.length > 0 ? (
           <div className="commentsection__list">
             {comments.map((comment, index) => (
@@ -90,7 +93,10 @@ const CommentSection = forwardRef(
             ))}
           </div>
         ) : (
-          <Text as="span" size="md" content={emptyText} {...emptyProps} />
+          <div className="commentsection__empty">
+            <Icon name="message" size={24} color="#6b7280" />
+            <Text as="span" size="md" content={`${emptyText}. Jadilah yang pertama!`} {...emptyProps} />
+          </div>
         )}
       </section>
     );
