@@ -310,7 +310,7 @@ const ProfilAdminTemplate = forwardRef(
         <header className="profiladmin__topbar">
           <span className="profiladmin__topbar-title">Profil Admin</span>
           {appearance && appearance.cvUrl ? (
-            <a className="profiladmin__download" href={appearance.cvUrl} download="CV-Wawan-Wijanarko.pdf">
+            <a className="profiladmin__download" href={appearance.cvUrl} download="Curiculum vitae.pdf">
               <Icon name="download" size={18} color="#111827" /> Download CV
             </a>
           ) : null}
