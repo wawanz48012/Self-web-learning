@@ -48,6 +48,43 @@ app.use(cookieParser());
 const here = dirname(fileURLToPath(import.meta.url));
 const uploadsDir = join(here, "..", "uploads");
 mkdirSync(uploadsDir, { recursive: true });
+const UPLOAD_CONTENT_TYPES = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".pdf": "application/pdf" };
+let uploadsTableReady = null;
+const ensureUploadsTable = () => {
+  if (!uploadsTableReady) {
+    uploadsTableReady = query(
+      `CREATE TABLE IF NOT EXISTS uploads_files (
+        name TEXT PRIMARY KEY,
+        content_type TEXT NOT NULL,
+        data BYTEA NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`
+    ).catch((error) => { uploadsTableReady = null; throw error; });
+  }
+  return uploadsTableReady;
+};
+const saveUpload = async (name, buffer) => {
+  writeFileSync(join(uploadsDir, name), buffer);
+  const extension = name.toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || "";
+  await ensureUploadsTable();
+  await query(
+    `INSERT INTO uploads_files (name, content_type, data) VALUES ($1, $2, $3)
+     ON CONFLICT (name) DO UPDATE SET content_type = EXCLUDED.content_type, data = EXCLUDED.data`,
+    [name, UPLOAD_CONTENT_TYPES[extension] || "application/octet-stream", buffer]
+  );
+};
+app.get("/uploads/:name", async (req, res, next) => {
+  try {
+    await ensureUploadsTable();
+    const result = await query("SELECT content_type, data FROM uploads_files WHERE name = $1", [req.params.name]);
+    if (result.rows[0]) {
+      res.setHeader("Content-Type", result.rows[0].content_type);
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      return res.send(result.rows[0].data);
+    }
+  } catch {}
+  return next();
+});
 app.use("/uploads", express.static(uploadsDir));
 
 const UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
@@ -115,7 +152,7 @@ app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, asyn
     .replace(/^-+|-+$/g, "") || "gambar";
   if (extension === ".svg" || extension === ".pdf") {
     const storedName = `${Date.now()}-${baseName}${extension}`;
-    writeFileSync(join(uploadsDir, storedName), buffer);
+    await saveUpload(storedName, buffer);
     return res.status(201).json({ url: `/uploads/${storedName}` });
   }
   let mainBuffer;
@@ -129,8 +166,8 @@ app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, asyn
   const stamp = Date.now();
   const storedName = `${stamp}-${baseName}.webp`;
   const smallName = `${stamp}-${baseName}-400.webp`;
-  writeFileSync(join(uploadsDir, storedName), mainBuffer);
-  writeFileSync(join(uploadsDir, smallName), smallBuffer);
+  await saveUpload(storedName, mainBuffer);
+  await saveUpload(smallName, smallBuffer);
   return res.status(201).json({ url: `/uploads/${storedName}`, smallUrl: `/uploads/${smallName}` });
 });
 
