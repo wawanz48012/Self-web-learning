@@ -1269,6 +1269,7 @@ const profilAdminRowToProfile = (row) => {
       bgRotation: Number(display.bgRotation) || 0,
       bgTransparency: Number(display.bgTransparency) || 0,
       bgSvgUrl: display.bgSvgUrl || "",
+      cvUrl: display.cvUrl || "",
     },
   };
 };
