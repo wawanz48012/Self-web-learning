@@ -308,7 +308,6 @@ const ProfilAdminTemplate = forwardRef(
       <main ref={ref} className={combinedClasses} style={pageStyle} {...props}>
         {useAnimatedBackground ? <BrownianBackground opacity={brownianOpacity} /> : null}
         <header className="profiladmin__topbar">
-          <span className="profiladmin__topbar-title">Profil Admin</span>
           {appearance && appearance.cvUrl ? (
             <a className="profiladmin__download" href={appearance.cvUrl} download="Curiculum vitae.pdf">
               <Icon name="download" size={18} color="#111827" /> Download CV
