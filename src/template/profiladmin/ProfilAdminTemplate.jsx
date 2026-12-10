@@ -307,6 +307,14 @@ const ProfilAdminTemplate = forwardRef(
     return (
       <main ref={ref} className={combinedClasses} style={pageStyle} {...props}>
         {useAnimatedBackground ? <BrownianBackground opacity={brownianOpacity} /> : null}
+        <header className="profiladmin__topbar">
+          <span className="profiladmin__topbar-title">Profil Admin</span>
+          {appearance && appearance.cvUrl ? (
+            <a className="profiladmin__download" href={appearance.cvUrl} download="CV-Wawan-Wijanarko.pdf">
+              <Icon name="download" size={18} color="#111827" /> Download CV
+            </a>
+          ) : null}
+        </header>
         <ParallaxSection strength={10} stackIndex={0} className="profiladmin__card">
         <section className="profiladmin__hero">
           <div className="profiladmin__intro">

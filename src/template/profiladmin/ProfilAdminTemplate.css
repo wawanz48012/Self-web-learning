@@ -120,3 +120,32 @@ body:has(.profiladmin) {
   background: linear-gradient(135deg, #3b2a6b, #1e1b33);
   margin-bottom: 0.75rem;
 }
+
+.profiladmin__topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 960px;
+  margin: 0 auto 1rem;
+  padding: 0.8rem 1rem;
+}
+
+.profiladmin__topbar-title {
+  font-weight: 700;
+  color: #f9fafb;
+}
+
+.profiladmin__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #a78bfa;
+  color: #111827;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+}

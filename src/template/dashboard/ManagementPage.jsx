@@ -680,6 +680,23 @@ const ManagementPage = forwardRef(
             )
           }
         />
+        <label className="management__cv-upload">
+          Upload CV PDF
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            aria-label="Upload CV PDF"
+            onChange={(event) =>
+              handleFileUpload(event, (url) =>
+                setProfileDraft((previous) => ({
+                  ...previous,
+                  appearance: { ...(previous.appearance || {}), cvUrl: url },
+                }))
+              )
+            }
+          />
+        </label>
+        {profileDraft.appearance && profileDraft.appearance.cvUrl ? <p>CV terpasang: {profileDraft.appearance.cvUrl}</p> : null}
         <input
           ref={profileBgInputRef}
           type="file"

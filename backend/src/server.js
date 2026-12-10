@@ -51,7 +51,7 @@ mkdirSync(uploadsDir, { recursive: true });
 app.use("/uploads", express.static(uploadsDir));
 
 const UPLOAD_MAX_BYTES = 2 * 1024 * 1024;
-const UPLOAD_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".svg"];
+const UPLOAD_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".svg", ".pdf"];
 
 const matchesMagicBytes = (extension, buffer) => {
   if (extension === ".png") {
@@ -66,6 +66,9 @@ const matchesMagicBytes = (extension, buffer) => {
       buffer.toString("ascii", 0, 4) === "RIFF" &&
       buffer.toString("ascii", 8, 12) === "WEBP"
     );
+  }
+  if (extension === ".pdf") {
+    return buffer.length >= 4 && buffer.toString("ascii", 0, 4) === "%PDF";
   }
   if (extension === ".svg") {
     const text = buffer.toString("utf8").trimStart().toLowerCase();
@@ -110,7 +113,7 @@ app.post("/api/admin/upload", express.json({ limit: "4mb" }), requireAdmin, asyn
     .replace(/\.[a-z0-9]+$/, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "gambar";
-  if (extension === ".svg") {
+  if (extension === ".svg" || extension === ".pdf") {
     const storedName = `${Date.now()}-${baseName}${extension}`;
     writeFileSync(join(uploadsDir, storedName), buffer);
     return res.status(201).json({ url: `/uploads/${storedName}` });
