@@ -101,15 +101,17 @@ const INITIAL_ITEMS = {
 const entryFor = (value) => getComponentEntry(COMPONENT_REGISTRY, value);
 
 const navigate = (path) => {
-  window.location.hash = path;
+  window.history.pushState(null, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
 };
 
 const parseRoute = () => {
-  const rawHash = window.location.hash.replace(/^#/, "");
-  const [hash, queryString = ""] = rawHash.split("?");
-  const searchParams = new URLSearchParams(queryString);
+  if (window.location.hash.startsWith("#/")) {
+    window.history.replaceState(null, "", window.location.hash.slice(1));
+  }
+  const searchParams = new URLSearchParams(window.location.search);
   const initialQuery = searchParams.get("q") || "";
-  const parts = hash.split("/").filter(Boolean);
+  const parts = window.location.pathname.split("/").filter(Boolean);
   if (parts.length === 0 || parts[0] === "portal") return { name: "portal", params: {} };
   if (parts[0] === "dashboard") return { name: "dashboard", params: {} };
   if (parts[0] === "profil-admin") return { name: "profil-admin", params: {} };
@@ -1772,10 +1774,83 @@ const App = () => {
   }, [route.name, route.params.slug, route.params.number]);
 
   useEffect(() => {
-    const handleHashChange = () => setRoute(parseRoute());
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    const handleRouteChange = () => setRoute(parseRoute());
+    window.addEventListener("popstate", handleRouteChange);
+    window.addEventListener("hashchange", handleRouteChange);
+    return () => {
+      window.removeEventListener("popstate", handleRouteChange);
+      window.removeEventListener("hashchange", handleRouteChange);
+    };
   }, []);
+
+  useEffect(() => {
+    const titleize = (slug) =>
+      String(slug || "")
+        .split("-")
+        .filter(Boolean)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+    const metaByRoute = {
+      portal: {
+        title: "Portal Belajar",
+        description: "Portal Belajar — NanaNovel, katalog peti kayu Bakul Peti, dan Profil Admin.",
+      },
+      "profil-admin": {
+        title: "Wawan Wijanarko - Quality Control & Production Portfolio",
+        description:
+          "Portofolio resmi dan CV Wawan Wijanarko, lulusan Teknik Kimia Universitas Brawijaya dengan pengalaman Quality Control dan Production di industri manufaktur.",
+      },
+      "nananovel-home": {
+        title: "NanaNovel - Portal Belajar",
+        description: "NanaNovel adalah halaman custom untuk membaca cerpen dan cerita fiksi karya penulis.",
+      },
+      "novel-profile": {
+        title: `${titleize(route.params.slug)} - NanaNovel`,
+        description: `Baca ${titleize(route.params.slug)} di NanaNovel, Portal Belajar.`,
+      },
+      "chapter-read": {
+        title: `Chapter ${route.params.number} ${titleize(route.params.slug)} - NanaNovel`,
+        description: `Baca Chapter ${route.params.number} ${titleize(route.params.slug)} di NanaNovel, Portal Belajar.`,
+      },
+      "bakulpeti-home": {
+        title: "Bakul Peti - Katalog Peti Kayu Kediri",
+        description:
+          "Katalog peti kayu sengon dari daerah Kediri: peti buah, sayur, telur, cabe, bibit, mangga, tomat, madu, dan peti custom untuk packing pengiriman.",
+      },
+      "product-profile": {
+        title: `${titleize(route.params.slug)} - Bakul Peti`,
+        description: `${titleize(route.params.slug)} dari katalog peti kayu Bakul Peti, Portal Belajar.`,
+      },
+      dashboard: {
+        title: "Dashboard Admin - Portal Belajar",
+        description: "Area privat untuk mengelola konten Portal Belajar.",
+      },
+      "web-auth": {
+        title: "Login - Portal Belajar",
+        description: "Login untuk mengakses fitur Portal Belajar.",
+      },
+    };
+    const meta = metaByRoute[route.name] || metaByRoute.portal;
+    document.title = meta.title;
+    const setMeta = (selector, attribute, value) => {
+      const element = document.querySelector(selector);
+      if (element) element.setAttribute(attribute, value);
+    };
+    const canonicalUrl = `https://portal-belajar.my.id${window.location.pathname}`;
+    setMeta("meta[name='description']", "content", meta.description);
+    setMeta("meta[property='og:title']", "content", meta.title);
+    setMeta("meta[property='og:description']", "content", meta.description);
+    setMeta("meta[property='og:url']", "content", canonicalUrl);
+    setMeta("meta[name='twitter:title']", "content", meta.title);
+    setMeta("meta[name='twitter:description']", "content", meta.description);
+    let canonical = document.querySelector("link[rel='canonical']");
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", canonicalUrl);
+  }, [route.name, route.params.slug, route.params.number]);
 
   useEffect(() => {
     const isPrivateRoute = route.name === "dashboard" || route.name === "web-auth";

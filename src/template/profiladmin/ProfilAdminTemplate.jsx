@@ -322,11 +322,10 @@ const ProfilAdminTemplate = forwardRef(
                 {greeting}
               </Text>
             ) : null}
-            <Text as="h1" size="xl" bold textColor={firstNameColor || "#ffffff"} {...firstNameProps}>
-              {firstName}
-            </Text>
-            <Text as="h1" size="xl" bold textColor={lastNameColor || accentColor} {...lastNameProps}>
-              {lastName}
+            <Text as="h1" size="xl" bold {...firstNameProps}>
+              <span style={{ color: firstNameColor || "#ffffff" }}>{firstName}</span>{" "}
+              <br />
+              <span style={{ color: lastNameColor || accentColor }}>{lastName}</span>
             </Text>
             {roleTags.length > 0 ? (
               <div className="profiladmin__tags">

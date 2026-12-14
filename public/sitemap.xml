@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://portal-belajar.my.id/</loc></url>
-  <url><loc>https://portal-belajar.my.id/#/nananovel</loc></url>
-  <url><loc>https://portal-belajar.my.id/#/bakulpeti</loc></url>
-  <url><loc>https://portal-belajar.my.id/#/profil-admin</loc></url>
+  <url><loc>https://portal-belajar.my.id/profil-admin</loc></url>
+  <url><loc>https://portal-belajar.my.id/nananovel</loc></url>
+  <url><loc>https://portal-belajar.my.id/nananovel/profil-novel/bloom-on-snowfield</loc></url>
+  <url><loc>https://portal-belajar.my.id/nananovel/profil-novel/my-highschool-crush-s-pages</loc></url>
+  <url><loc>https://portal-belajar.my.id/bakulpeti</loc></url>
 </urlset>
