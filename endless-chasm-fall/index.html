@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Endless Chasm Fall — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<main class="stage">
+  <section class="frame" aria-label="Preview visual Endless Chasm Fall">
+    <img class="bg" data-asset="background" alt="" />
+    <div class="shade"></div>
+
+    <!-- Obstacles: clear pale-lavender crystal ledges. Row spacing = 3x character
+         height: character ~57 logical units tall (288x512), so rows sit 171 units
+         apart = 33.4% of frame height (40% -> 73.4%). Safe gap 96/288, shifting per row. -->
+    <img class="ledge" data-asset="ledge" alt="" style="left:-7%;top:40%;width:40%" />
+    <img class="ledge flip" data-asset="ledge" alt="" style="right:-7%;top:40%;width:40%" />
+    <img class="ledge" data-asset="ledge" alt="" style="left:-13.3%;top:73.4%;width:30%" />
+    <img class="ledge flip" data-asset="ledge" alt="" style="right:-7%;top:73.4%;width:57%" />
+
+    <!-- petals & motes -->
+    <span class="particle" style="left:18%;top:64%;width:9px;height:9px;animation-duration:7s"></span>
+    <span class="particle" style="left:78%;top:72%;width:7px;height:7px;animation-duration:9s;animation-delay:-3s"></span>
+    <span class="particle" style="left:62%;top:86%;width:10px;height:10px;animation-duration:8s;animation-delay:-5s"></span>
+    <span class="particle" style="left:30%;top:90%;width:6px;height:6px;animation-duration:6.5s;animation-delay:-2s"></span>
+    <span class="mote" style="left:42%;top:70%;width:4px;height:4px;animation-duration:5.5s"></span>
+    <span class="mote" style="left:70%;top:58%;width:3px;height:3px;animation-duration:4.8s;animation-delay:-2s"></span>
+    <span class="mote" style="left:24%;top:80%;width:3px;height:3px;animation-duration:6s;animation-delay:-4s"></span>
+    <span class="mote" style="left:86%;top:88%;width:4px;height:4px;animation-duration:5.2s;animation-delay:-1s"></span>
+
+    <!-- Cyra: new detailed-illustration sprite, transparent, character only -->
+    <div class="cyra-wrap" id="cyraWrap" data-pose="fall">
+      <span class="streak" style="left:-46%;top:8%;height:64px"></span>
+      <span class="streak" style="right:-52%;top:26%;height:84px;animation-delay:-.3s"></span>
+      <span class="streak" style="left:-70%;top:44%;height:52px;animation-delay:-.5s"></span>
+      <img id="cyraImg" data-asset="fall" alt="Cyra jatuh: rambut silver terangkat ke atas, kedua tangan menahan rok agar tidak terbuka" />
+    </div>
+
+    <!-- Pose comparison: Berdiri / Jatuh / Jump / Dash -->
+    <div class="pose-bar">
+      <div class="pose-switch" role="group" aria-label="Bandingkan pose Cyra">
+        <button type="button" data-pose-btn="stand">BERDIRI</button>
+        <button type="button" data-pose-btn="fall" class="active">JATUH</button>
+        <button type="button" data-pose-btn="jump">JUMP</button>
+        <button type="button" data-pose-btn="dash">DASH</button>
+      </div>
+      <div class="pose-caption" id="poseCaption">Jatuh — rambut terangkat ke atas, tangan menahan rok</div>
+    </div>
+
+    <!-- Shield enhance in the safe path -->
+    <img class="shield" data-asset="shield" alt="Ikon enhance Shield" />
+
+    <!-- HUD: one slim row -->
+    <header class="hud">
+      <span class="hud-item hud-diff">Difficulty: <b>Lv. 4</b></span>
+      <span class="hud-item hud-score">Score: <b>12,480</b></span>
+      <span class="hud-spacer"></span>
+      <button class="menu-btn" type="button" aria-label="Pause / buka menu" title="Pause / menu">
+        <i></i><i></i><i></i>
+      </button>
+    </header>
+
+    <!-- Temporary enhance buffs: small icons only, stack count in the corner -->
+    <div class="buff-row" aria-label="Enhance aktif: Shield 1, Projectile 3">
+      <span class="buff buff-shield" title="Shield x1">
+        <img data-asset="shield" alt="" />
+        <span class="buff-count">1</span>
+      </span>
+      <span class="buff buff-projectile" title="Projectile / Break Stone x3">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,1.5 16.5,9 12,22.5 7.5,9" fill="#e879f9"/>
+          <polygon points="12,1.5 16.5,9 12,22.5" fill="#a21caf"/>
+          <polygon points="12,4.5 14,9 12,18 10,9" fill="#fdf4ff" opacity=".85"/>
+        </svg>
+        <span class="buff-count">3</span>
+      </span>
+    </div>
+
+    <!-- Enhance preview toggle: compare Dash/Fire locked (before enhance)
+         vs unlocked (after enhance, the default) -->
+    <div class="enhance-toggle">
+      <span class="enhance-toggle-label">ENHANCE</span>
+      <div class="enhance-switch" role="group" aria-label="Preview state enhance Dash dan Fire">
+        <button type="button" data-enhance="locked" aria-pressed="false">LOCKED</button>
+        <button type="button" data-enhance="unlocked" class="active" aria-pressed="true">UNLOCKED</button>
+      </div>
+    </div>
+
+    <div class="preview-tag">PREVIEW</div>
+
+    <!-- Floating analog: hidden until the first touch in the left-bottom
+         gameplay area; that touch point becomes its center. The faint hint
+         marks the touch area while it is hidden (and carries the keyboard
+         slider for desktop testing). -->
+    <div class="analog-hint" id="analogHint" role="slider" tabindex="0"
+         aria-label="Analog melayang: sentuh dan geser di kiri bawah layar, gerakan dibaca kiri-kanan"
+         aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 persen">
+      <span class="analog-hint-dot"></span>
+      <span class="analog-hint-label">SENTUH &amp;<br>GESER</span>
+    </div>
+    <div class="analog" id="analog" aria-hidden="true">
+      <div class="analog-value" id="analogValue">✦ 0%</div>
+      <div class="analog-base" id="analogTrack">
+        <div class="analog-well"></div>
+      </div>
+      <div class="analog-knob" id="analogKnob"><span class="analog-gem"></span></div>
+      <div class="analog-cap">MOVE</div>
+    </div>
+
+    <!-- Floating Jump: hidden until a touch lands on the right gameplay
+         area above the Dash/Fire row; it appears centered on that touch
+         and vanishes on release. The faint hint marks the touch area. -->
+    <div class="jump-hint" id="jumpHint" aria-hidden="true">
+      <span class="jump-hint-arrow">↑</span>SENTUH UNTUK JUMP
+    </div>
+    <div class="btn btn-jump floating-jump" id="floatingJump" aria-hidden="true">
+      <span class="glyph">↑</span><span class="cap">JUMP</span>
+    </div>
+
+    <!-- transient hint for dash aiming / locked / cooldown feedback -->
+    <div class="dash-hint" id="dashHint" aria-hidden="true"></div>
+
+    <!-- Virtual controls: Dash on the LEFT, Fire on the RIGHT, in one row
+         along the bottom-right; the area above them stays empty for the
+         floating Jump button. Dash: tap = dash toward the last analog
+         direction; hold and drag left/right = dash analog, release to dash
+         toward the chosen direction. -->
+    <nav class="controls" aria-label="Kontrol virtual">
+      <div class="cluster">
+        <button class="btn btn-dash" id="dashBtn" type="button"
+                aria-label="Dash: tap untuk dash ke arah terakhir, tahan dan geser kiri atau kanan lalu lepas untuk dash analog">
+          <svg class="cd-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="cd-track" cx="50" cy="50" r="46"></circle>
+            <circle class="cd-prog" id="cdProg" cx="50" cy="50" r="46"></circle>
+          </svg>
+          <span class="dash-chev dash-chev-left" aria-hidden="true">◀</span>
+          <span class="dash-chev dash-chev-right" aria-hidden="true">▶</span>
+          <span class="glyph" id="dashGlyph">➤</span><span class="cap">DASH</span>
+          <span class="cd-count" id="cdCount" aria-hidden="true"></span>
+          <span class="dash-knob" id="dashKnob" aria-hidden="true">✦</span>
+          <span class="lock-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>
+          </span>
+        </button>
+        <button class="btn btn-fire" id="fireBtn" type="button" aria-label="Fire">
+          <span class="glyph">✦</span><span class="cap">FIRE</span>
+          <span class="lock-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>
+          </span>
+        </button>
+      </div>
+    </nav>
+  </section>
+</main>
+<script src="js/assets/background.js"></script>
+<script src="js/assets/ledge.js"></script>
+<script src="js/assets/shield.js"></script>
+<script src="js/assets/stand.js"></script>
+<script src="js/assets/fall.js"></script>
+<script src="js/assets/jump.js"></script>
+<script src="js/assets/dash.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

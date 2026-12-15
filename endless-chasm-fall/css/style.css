@@ -1,0 +1,667 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #07050f;
+    font-family: "Alegreya Sans", system-ui, sans-serif;
+    color: #ece6ff;
+    overflow: hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  /* ambient backdrop for desktop */
+  .ambient {
+    position: fixed; inset: -40px;
+    background: var(--ecf-background) center / cover no-repeat;
+    filter: blur(38px) brightness(.45) saturate(1.2);
+    transform: scale(1.1);
+  }
+  .stage {
+    position: relative; z-index: 1;
+    height: 100dvh; display: grid; place-items: center;
+  }
+  /* ---- portrait gameplay frame: logical 288x512 ---- */
+  .frame {
+    position: relative;
+    width: min(100vw, calc(100dvh * 9 / 16), 500px);
+    aspect-ratio: 9 / 16;
+    max-height: 100dvh;
+    overflow: hidden;
+    background: #0b0718;
+    touch-action: none; /* floating analog drags must not scroll/zoom the page */
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    box-shadow: 0 0 0 1px rgba(196,181,253,.35), 0 0 60px rgba(124,58,237,.45), 0 30px 80px rgba(0,0,0,.8);
+  }
+  @media (min-width: 560px) { .frame { border-radius: 18px; } }
+  .bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center 30%;
+    /* background kept darker/dimmer than the clear crystal obstacles */
+    filter: brightness(.66) saturate(.92);
+  }
+  /* decorative layers never swallow the floating-analog touch */
+  .frame img, .particle, .mote, .cyra-wrap { pointer-events: none; }
+  .shade {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(5,2,16,.55) 0%, transparent 18%, transparent 55%, rgba(5,2,16,.72) 100%),
+      radial-gradient(ellipse 62% 46% at 50% 42%, transparent 40%, rgba(8,3,24,.55) 100%);
+  }
+  /* clear pale-lavender crystal: bright facets + white-violet rim + soft glow,
+     slightly translucent so it reads as glassy crystal against the dark chasm */
+  .ledge {
+    position: absolute; z-index: 3; pointer-events: none;
+    opacity: .97;
+    filter: brightness(1.07) drop-shadow(0 0 14px rgba(216,180,254,.55)) drop-shadow(0 10px 14px rgba(0,0,0,.55));
+  }
+  .ledge.flip { transform: scaleX(-1); }
+
+  /* ---- Cyra sprite: 32/288 of frame width (1/9 chasm), upper third ---- */
+  .cyra-wrap {
+    position: absolute;
+    left: 50%; top: 25%;
+    width: calc(100% * 32 / 288);
+    transform: translateX(-50%);
+    z-index: 5;
+  }
+  .cyra-wrap { transition: width .25s ease, top .25s ease; }
+  /* left is Cyra's own position state, integrated from analog velocity;
+     it never transitions back toward center when the stick is released */
+  .cyra-wrap[data-pose="fall"] { animation: fall-bob 2.6s ease-in-out infinite; }
+  .cyra-wrap[data-pose="stand"] { animation: stand-sway 3.4s ease-in-out infinite; }
+  .cyra-wrap[data-pose="jump"] { animation: jump-bob 1.8s ease-in-out infinite; }
+  /* dash sprite is wider than tall (hair/skirt trail left), so widen the wrap
+     to keep her body at a comparable size to the other poses */
+  .cyra-wrap[data-pose="dash"] {
+    width: calc(100% * 54 / 288);
+    top: calc(25% + 30px);
+    animation: dash-surge 1.1s ease-in-out infinite;
+  }
+  .cyra-wrap[data-pose="dash"] img {
+    filter: brightness(1.18) drop-shadow(0 0 7px rgba(186,230,253,.8)) drop-shadow(0 5px 8px rgba(0,0,0,.65));
+  }
+  @keyframes dash-surge {
+    0%, 100% { transform: translateX(-56%) translateY(2px) rotate(-.6deg); }
+    50% { transform: translateX(-44%) translateY(-2px) rotate(.6deg); }
+  }
+  .cyra-wrap img {
+    position: relative; display: block; width: 100%; height: auto;
+    filter: drop-shadow(0 0 5px rgba(192,132,252,.65)) drop-shadow(0 5px 8px rgba(0,0,0,.65));
+  }
+  .cyra-wrap .streak { display: none; }
+  .cyra-wrap[data-pose="fall"] .streak { display: block; }
+  /* dash: streaks turn horizontal and rush past toward the left */
+  .cyra-wrap[data-pose="dash"] .streak {
+    display: block; width: 58px; height: 2px !important;
+    background: linear-gradient(90deg, transparent, rgba(186,230,253,.9), transparent);
+    animation: streak-h .55s linear infinite;
+  }
+  @keyframes streak-h {
+    from { transform: translateX(34px); opacity: 0; }
+    25% { opacity: .95; }
+    to { transform: translateX(-64px); opacity: 0; }
+  }
+  @keyframes stand-sway {
+    0%, 100% { transform: translateX(-50%) translateY(0) rotate(-.8deg); }
+    50% { transform: translateX(-50%) translateY(2px) rotate(.8deg); }
+  }
+  @keyframes jump-bob {
+    0%, 100% { transform: translateX(-50%) translateY(6px) rotate(-1.2deg); }
+    50% { transform: translateX(-50%) translateY(-9px) rotate(1.2deg); }
+  }
+
+  /* ---- pose comparison switcher: slim strip under the compact HUD ---- */
+  .pose-bar {
+    position: absolute; left: 50%; top: 76px; z-index: 10;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    width: max-content; max-width: 96%;
+  }
+  .pose-switch {
+    display: flex; gap: 2px; padding: 2px;
+    background: linear-gradient(180deg, rgba(38,22,66,.88), rgba(16,8,34,.92));
+    border: 1px solid rgba(216,200,255,.75); border-radius: 999px;
+    outline: 1px solid rgba(120,90,200,.55); outline-offset: 1px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.55);
+  }
+  .pose-switch button {
+    pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    border: 1px solid transparent; border-radius: 999px;
+    background: transparent; color: #c4b5fd;
+    font-family: Cinzel, serif; font-weight: 700; font-size: 9.5px; letter-spacing: .09em;
+    line-height: 1.2; padding: 3px 8px;
+  }
+  .pose-switch button.active {
+    color: #fff; border-color: rgba(233,213,255,.8);
+    background: radial-gradient(circle at 50% 0%, rgba(217,70,239,.75), rgba(124,58,237,.85));
+    box-shadow: 0 0 9px rgba(192,132,252,.8);
+  }
+  .pose-caption {
+    font-size: 9.5px; line-height: 1.25; letter-spacing: .01em;
+    color: #e9d5ff; text-align: center;
+    background: rgba(16,8,34,.62); border: 1px solid rgba(196,181,253,.35);
+    padding: 1px 8px; border-radius: 999px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  }
+  /* wind streaks rushing past her */
+  .streak {
+    position: absolute; width: 2px; border-radius: 2px;
+    background: linear-gradient(180deg, transparent, rgba(233,213,255,.85), transparent);
+    animation: streak .7s linear infinite;
+  }
+  @keyframes streak {
+    from { transform: translateY(46px); opacity: 0; }
+    25% { opacity: .9; }
+    to { transform: translateY(-52px); opacity: 0; }
+  }
+  @keyframes fall-bob {
+    0%, 100% { transform: translateX(-50%) translateY(0) rotate(-1.6deg); }
+    50% { transform: translateX(-50%) translateY(7px) rotate(1.6deg); }
+  }
+
+  /* ---- drifting petals / particles ---- */
+  .particle {
+    position: absolute; border-radius: 60% 0 60% 0; z-index: 4;
+    background: radial-gradient(circle at 35% 35%, #f5d0fe, #c026d3 70%);
+    opacity: .85; animation: drift linear infinite;
+    box-shadow: 0 0 8px rgba(232,121,249,.8);
+  }
+  .mote {
+    position: absolute; border-radius: 50%; z-index: 4;
+    background: #e9d5ff; box-shadow: 0 0 7px 2px rgba(192,132,252,.75);
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translateY(24px) rotate(0deg); opacity: 0; }
+    12% { opacity: .9; }
+    88% { opacity: .9; }
+    to { transform: translateY(-46vh) rotate(300deg); opacity: 0; }
+  }
+
+  /* ---- shield enhance pickup in the safe path ---- */
+  .shield {
+    position: absolute; left: 33.3%; top: 56.7%; z-index: 5;
+    width: calc(100% * 30 / 288);
+    transform: translate(-50%, -50%);
+    animation: shield-float 2.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(125,211,252,.9));
+  }
+  @keyframes shield-float {
+    0%, 100% { transform: translate(-50%, -56%); }
+    50% { transform: translate(-50%, -42%); }
+  }
+
+  /* ---- HUD: exactly one slim row ----
+     Difficulty: Lv. 4   Score: 12,480        [hamburger = pause / menu]
+     No big plates, no High Score, no Shield panel, no ability slots. */
+  .hud {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; gap: 14px;
+    padding: 6px 8px 6px 12px;
+    background: linear-gradient(180deg, rgba(10,5,26,.82), rgba(10,5,26,.55) 78%, transparent);
+    border-bottom: 1px solid rgba(196,181,253,.28);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .hud-item {
+    font-family: Cinzel, serif; font-size: 11px; line-height: 1;
+    letter-spacing: .06em; color: #c4b5fd;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95);
+  }
+  .hud-item b { font-weight: 700; }
+  .hud-diff b { color: #fda4af; text-shadow: 0 0 7px rgba(244,63,94,.75); }
+  .hud-score b {
+    font-size: 14px; letter-spacing: .03em;
+    background: linear-gradient(180deg, #fff 15%, #d8b4fe 60%, #c084fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.8));
+  }
+  .hud-spacer { flex: 1; }
+  /* hamburger: pause / open menu */
+  .menu-btn {
+    pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    flex: none; width: 34px; height: 28px; border-radius: 7px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    background: rgba(24,13,50,.72);
+    border: 1px solid rgba(216,200,255,.65);
+    box-shadow: 0 2px 7px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .menu-btn i {
+    display: block; width: 16px; height: 2px; border-radius: 2px;
+    background: #e9d5ff; box-shadow: 0 0 5px rgba(192,132,252,.8);
+  }
+  .menu-btn:active { transform: scale(.94); }
+
+  /* ---- temporary enhance buffs, HSR-style ----
+     Small circular buff icons in a row under the HUD, left side, each with
+     a tiny stack / ammo count in its bottom-right corner. No labels. */
+  .buff-row {
+    position: absolute; left: 10px; top: 42px; z-index: 10;
+    display: flex; gap: 7px; pointer-events: none;
+  }
+  .buff {
+    position: relative; width: 29px; height: 29px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 28%, rgba(88,60,160,.92), rgba(16,8,36,.94) 72%);
+    border: 1.5px solid rgba(233,213,255,.85);
+    box-shadow: inset 0 0 0 1.5px rgba(10,5,26,.75), 0 2px 6px rgba(0,0,0,.6);
+  }
+  .buff-shield { box-shadow: inset 0 0 0 1.5px rgba(10,5,26,.75), 0 0 9px rgba(125,211,252,.75), 0 2px 6px rgba(0,0,0,.6); }
+  .buff-projectile { box-shadow: inset 0 0 0 1.5px rgba(10,5,26,.75), 0 0 9px rgba(232,121,249,.75), 0 2px 6px rgba(0,0,0,.6); }
+  .buff img { width: 21px; height: 21px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(125,211,252,.9)); }
+  .buff svg { width: 19px; height: 19px; filter: drop-shadow(0 0 3px rgba(232,121,249,.9)); }
+  .buff-count {
+    position: absolute; right: -5px; bottom: -5px;
+    min-width: 16px; height: 16px; padding: 0 3px; border-radius: 999px;
+    display: grid; place-items: center;
+    font-family: Cinzel, serif; font-size: 9.5px; font-weight: 700; line-height: 1;
+    color: #fff; background: rgba(38,16,76,.96);
+    border: 1px solid rgba(233,213,255,.8);
+    box-shadow: 0 1px 4px rgba(0,0,0,.7);
+  }
+  @media (max-width: 360px) {
+    .hud { gap: 10px; padding: 5px 6px 5px 9px; }
+    .hud-item { font-size: 10px; }
+    .hud-score b { font-size: 13px; }
+    .menu-btn { width: 31px; height: 26px; }
+    .buff-row { left: 8px; top: 39px; gap: 6px; }
+    .buff { width: 27px; height: 27px; }
+    .buff img { width: 19px; height: 19px; }
+    .buff svg { width: 17px; height: 17px; }
+    .enhance-toggle { right: 6px; top: 39px; }
+    .enhance-toggle-label { display: none; }
+    .pose-bar { top: 72px; }
+    .pose-switch button { font-size: 9px; padding: 3px 6px; }
+    .pose-caption { font-size: 9px; padding: 1px 7px; }
+  }
+
+  .preview-tag {
+    position: absolute; right: 8px; top: 46%; z-index: 9;
+    transform: rotate(90deg); transform-origin: center;
+    font-family: Cinzel, serif; font-size: 9px; letter-spacing: .4em;
+    color: rgba(233,213,255,.85);
+    background: rgba(16,8,34,.55); border: 1px solid rgba(196,181,253,.4);
+    padding: 3px 10px 3px 14px; border-radius: 999px;
+  }
+
+  /* ---- virtual controls ---- */
+  .controls {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: flex; justify-content: flex-end; align-items: flex-end;
+    padding: 0 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    pointer-events: none;
+  }
+  /* Dash and Fire line up in one row along the bottom-right; the whole
+     area above them stays empty for the floating Jump button */
+  .cluster { display: flex; align-items: flex-end; gap: 10px; flex: none; }
+  .btn {
+    pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    position: relative; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    color: #f3e8ff; font-family: Cinzel, serif; font-weight: 700;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(167,139,250,.55), rgba(59,32,110,.55) 52%, rgba(14,7,34,.82));
+    border: 1.5px solid rgba(226,213,255,.9);
+    box-shadow:
+      inset 0 0 0 3px rgba(12,6,30,.75),
+      inset 0 0 0 4.5px rgba(196,181,253,.45),
+      0 6px 16px rgba(0,0,0,.6),
+      0 0 16px rgba(147,51,234,.35);
+    backdrop-filter: blur(2px);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .btn::after {
+    content: "❀"; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: #e9d5ff; text-shadow: 0 0 7px #c026d3;
+  }
+  .btn:active { transform: scale(.93); box-shadow: inset 0 0 0 3px rgba(12,6,30,.75), 0 2px 8px rgba(0,0,0,.6), 0 0 22px rgba(192,132,252,.8); }
+  .btn .glyph { line-height: 1; text-shadow: 0 0 9px rgba(216,180,254,.95), 0 2px 3px rgba(0,0,0,.8); }
+  .btn .cap { font-size: 8.5px; letter-spacing: .22em; color: #d8c8ff; }
+  /* ---- PlayStation-style circular analog, free 2D stick, floating ----
+     Big round base with an ornate silver-violet outer ring, a plain concave
+     inner well (no visible rail or axis), and a raised rubber thumbstick cap.
+     The cap drags freely in any direction inside the circle; only its X
+     component drives movement. The whole analog is hidden until the first
+     touch in the left-bottom gameplay area, appears centered on that touch
+     point (clamped inside the frame), and disappears when the finger lifts. */
+  .analog {
+    --size: clamp(118px, 33vw, 140px);
+    pointer-events: none; /* the frame owns the touch; this is only the visual */
+    position: absolute; left: 0; top: 0; z-index: 11;
+    width: var(--size); height: calc(var(--size) + 34px);
+    visibility: hidden; opacity: 0;
+    transform: scale(.92);
+    transform-origin: 50% calc(20px + var(--size) / 2);
+    transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
+  }
+  .analog.active {
+    visibility: visible; opacity: 1; transform: scale(1);
+    transition: opacity .12s ease, transform .12s ease;
+  }
+  /* faint hint where to touch while the analog is hidden */
+  .analog-hint {
+    position: absolute; z-index: 6; pointer-events: none;
+    left: 16px;
+    bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: clamp(84px, 26vw, 108px); aspect-ratio: 1; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+    border: 1.5px dashed rgba(216,200,255,.38);
+    background: radial-gradient(circle, rgba(124,58,237,.10), rgba(16,8,34,.16) 72%);
+    opacity: .55; transition: opacity .15s ease;
+    outline: none;
+  }
+  .analog-hint.hidden { opacity: 0; }
+  .analog-hint:focus-visible {
+    opacity: 1; border-color: rgba(233,213,255,.9);
+    box-shadow: 0 0 18px rgba(192,132,252,.7);
+  }
+  .analog-hint-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(233,213,255,.55);
+    box-shadow: 0 0 9px rgba(192,132,252,.8);
+  }
+  .analog-hint-label {
+    font-family: Cinzel, serif; font-weight: 700; font-size: 8.5px;
+    letter-spacing: .2em; line-height: 1.5; text-align: center;
+    color: rgba(233,213,255,.78);
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  }
+  /* outer ring / base plate */
+  .analog-base {
+    position: absolute; left: 0; top: 20px;
+    width: var(--size); height: var(--size); border-radius: 50%;
+    background:
+      radial-gradient(circle at 14% 14%, #f5d0fe 0 2.5px, rgba(192,38,211,.55) 3.5px, transparent 5px),
+      radial-gradient(circle at 86% 14%, #f5d0fe 0 2.5px, rgba(192,38,211,.55) 3.5px, transparent 5px),
+      radial-gradient(circle at 14% 86%, #f5d0fe 0 2.5px, rgba(192,38,211,.55) 3.5px, transparent 5px),
+      radial-gradient(circle at 86% 86%, #f5d0fe 0 2.5px, rgba(192,38,211,.55) 3.5px, transparent 5px),
+      conic-gradient(from 215deg, #e9d5ff, #7c5cbf 16%, #2a1650 36%, #c4b5fd 54%, #4c2a85 72%, #1c0f3d 88%, #e9d5ff);
+    border: 1.5px solid rgba(240,230,255,.95);
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,.75),
+      inset 0 -7px 11px rgba(0,0,0,.7),
+      inset 0 0 0 5px rgba(20,10,44,.5),
+      0 10px 22px rgba(0,0,0,.65),
+      0 0 20px rgba(147,51,234,.4);
+  }
+  .analog-base::before, .analog-base::after {
+    content: "✦"; position: absolute; left: 50%; transform: translateX(-50%);
+    font-size: 10px; line-height: 1; color: #f5d0fe; z-index: 2;
+    text-shadow: 0 0 6px #c026d3, 0 1px 2px rgba(0,0,0,.8);
+  }
+  .analog-base::before { top: 2px; }
+  .analog-base::after { bottom: 2px; }
+  /* concave inner well the stick sits in */
+  .analog-well {
+    position: absolute; inset: 13px; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 50% 36%, #2a1650, #140a2e 56%, #070312 100%);
+    box-shadow:
+      inset 0 12px 20px rgba(0,0,0,.92),
+      inset 0 -9px 15px rgba(167,139,250,.3),
+      inset 0 0 0 1.5px rgba(196,181,253,.5),
+      inset 0 0 28px rgba(0,0,0,.85);
+  }
+  /* raised thumbstick cap: ridged grip rim + concave dish */
+  .analog-knob {
+    position: absolute; left: 50%; top: calc(20px + var(--size) / 2); z-index: 3;
+    width: calc(var(--size) * .46); height: calc(var(--size) * .46); border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: grid; place-items: center;
+    background:
+      repeating-conic-gradient(from 0deg, rgba(255,255,255,.17) 0deg 3deg, rgba(0,0,0,.3) 3deg 6deg),
+      radial-gradient(circle at 35% 27%, #7a55c4, #34205f 52%, #150833 84%);
+    border: 1px solid rgba(240,230,255,.85);
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,.55),
+      inset 0 -7px 10px rgba(0,0,0,.72),
+      0 11px 19px rgba(0,0,0,.78),
+      0 3px 6px rgba(0,0,0,.6),
+      0 0 18px rgba(168,85,247,.45);
+  }
+  /* concave dish on top of the cap */
+  .analog-knob::before {
+    content: ""; position: absolute; inset: 9px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 66%, rgba(240,171,252,.38), transparent 56%),
+      radial-gradient(circle at 50% 40%, #1a0d38, #33205f 66%, #50308f);
+    box-shadow:
+      inset 0 7px 11px rgba(0,0,0,.88),
+      inset 0 -4px 7px rgba(233,213,255,.38),
+      0 1px 2px rgba(255,255,255,.28);
+  }
+  /* specular arc on the rim */
+  .analog-knob::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%;
+    border: 2px solid transparent; border-top-color: rgba(255,255,255,.65);
+    transform: rotate(-26deg);
+  }
+  .analog-gem {
+    position: relative; z-index: 1; width: 9px; height: 9px; border-radius: 2px;
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #fdf4ff, #e879f9 55%, #9333ea);
+    box-shadow: 0 0 9px rgba(232,121,249,.95), inset 0 1px 1px rgba(255,255,255,.9);
+  }
+  .analog-value {
+    position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+    white-space: nowrap; z-index: 4;
+    font-family: Cinzel, serif; font-weight: 700; font-size: 11px; letter-spacing: .1em;
+    color: #e9d5ff; text-align: center;
+    background: rgba(16,8,34,.78); border: 1px solid rgba(196,181,253,.5);
+    padding: 2px 10px; border-radius: 999px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  }
+  .analog-cap {
+    position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+    font-family: Cinzel, serif; font-size: 8.5px; letter-spacing: .3em; color: #d8c8ff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95);
+  }
+  @media (max-width: 400px) {
+    .controls { padding-left: 10px; padding-right: 10px; }
+    .cluster { gap: 8px; }
+    .controls .btn-fire { width: 52px; height: 52px; }
+    .controls .btn-dash { width: 56px; height: 56px; }
+    .floating-jump { width: 84px; height: 84px; }
+  }
+  @media (max-width: 360px) {
+    .analog { --size: 104px; }
+    .cluster { gap: 7px; }
+    .controls .btn-fire { width: 46px; height: 46px; }
+    .controls .btn-dash { width: 50px; height: 50px; }
+    .floating-jump { width: 76px; height: 76px; }
+    .floating-jump .glyph { font-size: 28px; }
+    .floating-jump .cap { font-size: 9px; }
+  }
+  .btn-fire { width: 58px; height: 58px; }
+  .btn-fire .glyph { font-size: 21px; color: #fbcfe8; }
+  .btn-dash { width: 62px; height: 62px; }
+  .btn-dash .glyph { font-size: 20px; color: #bae6fd; transition: transform .12s ease, opacity .12s ease; }
+
+  /* ---- enhance preview toggle: Locked / Unlocked (default unlocked) ---- */
+  .enhance-toggle {
+    position: absolute; right: 8px; top: 42px; z-index: 10;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .enhance-toggle-label {
+    font-family: Cinzel, serif; font-size: 8px; font-weight: 700;
+    letter-spacing: .14em; color: rgba(216,200,255,.85);
+    text-shadow: 0 1px 3px rgba(0,0,0,.95);
+  }
+  .enhance-switch {
+    display: flex; gap: 2px; padding: 2px;
+    background: linear-gradient(180deg, rgba(38,22,66,.88), rgba(16,8,34,.92));
+    border: 1px solid rgba(216,200,255,.65); border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.55);
+  }
+  .enhance-switch button {
+    pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    border: 1px solid transparent; border-radius: 999px;
+    background: transparent; color: #a99bc9;
+    font-family: Cinzel, serif; font-weight: 700; font-size: 8.5px; letter-spacing: .06em;
+    line-height: 1.2; padding: 3px 7px;
+  }
+  .enhance-switch button.active {
+    color: #fff; border-color: rgba(233,213,255,.8);
+    background: radial-gradient(circle at 50% 0%, rgba(217,70,239,.75), rgba(124,58,237,.85));
+    box-shadow: 0 0 9px rgba(192,132,252,.8);
+  }
+  .enhance-switch button[data-enhance="locked"].active {
+    background: radial-gradient(circle at 50% 0%, rgba(148,163,184,.8), rgba(71,85,105,.9));
+    box-shadow: 0 0 9px rgba(148,163,184,.7);
+  }
+
+  /* ---- locked state (before enhance): dim grey, padlock badge, unusable ---- */
+  .btn.locked {
+    filter: grayscale(.92) brightness(.72);
+    background: radial-gradient(circle at 34% 28%, rgba(148,163,184,.4), rgba(51,65,85,.55) 55%, rgba(15,23,42,.85));
+    border-color: rgba(148,163,184,.75);
+    box-shadow: inset 0 0 0 3px rgba(10,14,24,.8), 0 4px 10px rgba(0,0,0,.6);
+    cursor: not-allowed;
+  }
+  .btn.locked .glyph, .btn.locked .cap { opacity: .45; }
+  .btn.locked:active { transform: none; }
+  .lock-badge {
+    position: absolute; right: -3px; top: -3px; z-index: 4;
+    width: 19px; height: 19px; border-radius: 50%;
+    display: none; place-items: center;
+    background: radial-gradient(circle at 35% 28%, #475569, #1e293b 75%);
+    border: 1.5px solid rgba(203,213,225,.9);
+    box-shadow: 0 2px 6px rgba(0,0,0,.7);
+  }
+  .btn.locked .lock-badge { display: grid; }
+  .lock-badge svg { width: 11px; height: 11px; fill: #e2e8f0; }
+
+  /* ---- dash cooldown: loading ring around the inner edge of the button ---- */
+  .cd-ring {
+    position: absolute; inset: 3px; z-index: 1;
+    width: calc(100% - 6px); height: calc(100% - 6px);
+    transform: rotate(-90deg); pointer-events: none;
+    opacity: 0; transition: opacity .15s ease;
+  }
+  .btn-dash.cooling .cd-ring { opacity: 1; }
+  .cd-ring circle { fill: none; stroke-width: 5; }
+  .cd-track { stroke: rgba(125,211,252,.18); }
+  .cd-prog {
+    stroke: #7dd3fc; stroke-linecap: round;
+    filter: drop-shadow(0 0 4px rgba(56,189,248,.95));
+  }
+  .btn-dash.cooling { cursor: wait; }
+  .btn-dash.cooling .glyph { opacity: .3; }
+  .btn-dash.cooling .cap { opacity: .55; }
+  .cd-count {
+    position: absolute; left: 50%; top: 50%; z-index: 2;
+    transform: translate(-50%, -62%);
+    font-family: Cinzel, serif; font-weight: 700; font-size: 14px; line-height: 1;
+    color: #e0f2fe; text-shadow: 0 0 7px rgba(56,189,248,.9), 0 1px 3px rgba(0,0,0,.9);
+    display: none; pointer-events: none;
+  }
+  .btn-dash.cooling .cd-count { display: block; }
+  .btn-dash.ready-flash { animation: dash-ready .55s ease; }
+  @keyframes dash-ready {
+    0% { box-shadow: inset 0 0 0 3px rgba(12,6,30,.75), 0 0 0 rgba(125,211,252,0); }
+    35% { box-shadow: inset 0 0 0 3px rgba(12,6,30,.75), 0 0 34px rgba(125,211,252,.95); }
+    100% { box-shadow: inset 0 0 0 3px rgba(12,6,30,.75), 0 0 16px rgba(147,51,234,.35); }
+  }
+
+  /* ---- dash analog aiming: mini knob + chevrons follow the held drag ---- */
+  .dash-chev {
+    position: absolute; top: 50%; z-index: 2; pointer-events: none;
+    transform: translateY(-70%);
+    font-size: 11px; line-height: 1; color: #bae6fd;
+    opacity: 0; transition: opacity .12s ease;
+    text-shadow: 0 0 7px rgba(56,189,248,.95);
+  }
+  .dash-chev-left { left: 5px; }
+  .dash-chev-right { right: 5px; }
+  .btn-dash.aiming .dash-chev { opacity: .35; }
+  .btn-dash.aiming[data-dir="-1"] .dash-chev-left,
+  .btn-dash.aiming[data-dir="1"] .dash-chev-right { opacity: 1; font-size: 14px; }
+  .dash-knob {
+    position: absolute; left: 50%; top: 42%; z-index: 3; pointer-events: none;
+    width: 21px; height: 21px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 10px; line-height: 1; color: #e0f2fe;
+    background: radial-gradient(circle at 35% 28%, rgba(125,211,252,.95), rgba(37,99,235,.9) 70%);
+    border: 1.5px solid rgba(224,242,254,.95);
+    box-shadow: 0 3px 8px rgba(0,0,0,.65), 0 0 13px rgba(56,189,248,.85);
+    opacity: 0; transform: translate(-50%, -50%) scale(.7);
+    transition: opacity .12s ease;
+  }
+  .btn-dash.aiming .dash-knob { opacity: 1; }
+  .btn-dash.aiming { transform: scale(1.07); }
+  .btn-dash.aiming .glyph { opacity: .25; }
+
+  /* transient hint pill above the Dash/Fire row */
+  .dash-hint {
+    position: absolute; right: 14px; z-index: 12; pointer-events: none;
+    bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+    font-family: Cinzel, serif; font-weight: 700; font-size: 8.5px; letter-spacing: .08em;
+    color: #e0f2fe; background: rgba(8,20,40,.82);
+    border: 1px solid rgba(125,211,252,.65);
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+    opacity: 0; transform: translateY(4px);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .dash-hint.show { opacity: 1; transform: translateY(0); }
+  /* ---- floating Jump button ----
+     No fixed Jump button: the big Jump button is hidden until a finger
+     touches the right gameplay area above the Dash/Fire row, appears
+     centered on that touch point (clamped inside the frame), and
+     disappears when the finger lifts. The next right-side touch spawns
+     it at the new point. */
+  .btn-jump {
+    width: 92px; height: 92px;
+    background:
+      radial-gradient(circle at 34% 26%, rgba(240,171,252,.65), rgba(147,51,234,.55) 52%, rgba(46,16,101,.88));
+    box-shadow:
+      inset 0 0 0 3px rgba(12,6,30,.75),
+      inset 0 0 0 5px rgba(233,213,255,.55),
+      0 8px 22px rgba(0,0,0,.65),
+      0 0 28px rgba(217,70,239,.55);
+  }
+  .btn-jump .glyph { font-size: 34px; }
+  .btn-jump .cap { font-size: 10px; }
+  .floating-jump {
+    position: absolute; left: 0; top: 0; z-index: 12;
+    pointer-events: none; /* the frame owns the touch; this is only the visual */
+    visibility: hidden; opacity: 0;
+    transform: translate(-50%, -50%) scale(.88);
+    transition: opacity .12s ease, transform .12s ease, visibility 0s linear .12s;
+  }
+  .floating-jump.active {
+    visibility: visible; opacity: 1;
+    /* slightly pressed-in while the finger holds it, with a stronger glow */
+    transform: translate(-50%, -50%) scale(.96);
+    box-shadow:
+      inset 0 0 0 3px rgba(12,6,30,.75),
+      inset 0 0 0 5px rgba(240,230,255,.8),
+      0 4px 14px rgba(0,0,0,.65),
+      0 0 38px rgba(217,70,239,.85);
+    transition: opacity .1s ease, transform .1s ease;
+  }
+  /* faint hint in the empty right area while the Jump button is hidden */
+  .jump-hint {
+    position: absolute; z-index: 6; pointer-events: none;
+    right: 14px;
+    /* just above the lower crystal row (its top sits 26.6% from the bottom),
+       so the hint stays on the dark chasm at any frame height */
+    bottom: 30%;
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1.5px dashed rgba(216,200,255,.38);
+    background: radial-gradient(circle, rgba(147,51,234,.12), rgba(16,8,34,.18) 78%);
+    opacity: .55; transition: opacity .15s ease;
+    font-family: Cinzel, serif; font-weight: 700; font-size: 8px;
+    letter-spacing: .14em; white-space: nowrap;
+    color: rgba(233,213,255,.8);
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  }
+  .jump-hint.hidden { opacity: 0; }
+  .jump-hint-arrow {
+    font-size: 12px; letter-spacing: 0; color: #f0abfc;
+    text-shadow: 0 0 7px #c026d3;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cyra-wrap, .cyra-wrap[data-pose], .shield, .particle, .mote, .streak { animation: none; }
+    .btn-dash.ready-flash { animation: none; }
+    .analog, .analog-hint, .floating-jump, .jump-hint, .dash-hint { transition: none; }
+  }
