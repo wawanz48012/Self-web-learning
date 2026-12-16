@@ -46,7 +46,7 @@
      Walk/hurt feet share one baseline; jump/dash share one mass centre. */
   var imgSprite = new Image(); imgSprite.src = window.ECF_ASSETS.sprite;
   var FRAME_W = 272, FRAME_H = 464;
-  var PLAYER_DRAW_W = 102, PLAYER_DRAW_H = PLAYER_DRAW_W * FRAME_H / FRAME_W;
+  var PLAYER_DRAW_W = 83, PLAYER_DRAW_H = PLAYER_DRAW_W * FRAME_H / FRAME_W; // visible body ~= 64x114
   var animTime = 0; // advances except while paused / resume-countdown / game over
   function drawFrame(row, col, x, y, w, h, mirror, alpha) {
     if (!imgSprite.complete || !imgSprite.naturalWidth) return;
@@ -66,7 +66,7 @@
   var imgFall = new Image(); imgFall.src = window.ECF_ASSETS.fall;
   var FALL_FRAME_W = 440, FALL_FRAME_H = 540;
   var FALL_ANCHOR_X = 210, FALL_ANCHOR_Y = 270; // waist anchor inside a cell
-  var FALL_DRAW_W = 198, FALL_DRAW_H = 243;     // cell drawn at 0.45 scale
+  var FALL_DRAW_W = 110, FALL_DRAW_H = 135;     // visible body ~= 64x114; row gap 342 = 3x body height
   function drawFallFrame(index, x, y, scale, alpha) {
     if (!imgFall.complete || !imgFall.naturalWidth) return;
     var w = FALL_DRAW_W * scale, h = FALL_DRAW_H * scale;
@@ -770,7 +770,7 @@
       // Fixed sprite scale: the spike keeps its thickness and its tip
       // always ends at the gap edge; a shorter segment simply crops
       // more of the base off at the wall. Right side mirrors the left.
-      var dh = 172, scale = dh / imgObstacle.naturalHeight;
+      var dh = 140, scale = dh / imgObstacle.naturalHeight; // main spike ~= 57px thick
       var fullW = imgObstacle.naturalWidth * scale;
       var vis = Math.min(fullW, w + 18); // tip reaches 10px past the hitbox edge
       var sx = imgObstacle.naturalWidth - vis / scale, sw = vis / scale;
@@ -903,16 +903,16 @@
     if (run.parachuteLeft > 0) {
       ctx.strokeStyle = "rgba(233,213,255,.85)"; ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x - 52 * scale, y - 96 * scale); ctx.lineTo(x - 14 * scale, y - 34 * scale);
-      ctx.moveTo(x + 52 * scale, y - 96 * scale); ctx.lineTo(x + 14 * scale, y - 34 * scale);
+      ctx.moveTo(x - 32 * scale, y - 62 * scale); ctx.lineTo(x - 9 * scale, y - 22 * scale);
+      ctx.moveTo(x + 32 * scale, y - 62 * scale); ctx.lineTo(x + 9 * scale, y - 22 * scale);
       ctx.stroke();
-      var canopy = ctx.createLinearGradient(x, y - 132 * scale, x, y - 88 * scale);
+      var canopy = ctx.createLinearGradient(x, y - 84 * scale, x, y - 56 * scale);
       canopy.addColorStop(0, "#f0abfc"); canopy.addColorStop(1, "#7c3aed");
       ctx.fillStyle = canopy;
       ctx.shadowColor = "rgba(217,70,239,.8)"; ctx.shadowBlur = 14;
       ctx.beginPath();
-      ctx.ellipse(x, y - 96 * scale, 58 * scale, 34 * scale, 0, Math.PI, 0);
-      ctx.quadraticCurveTo(x, y - 78 * scale, x - 58 * scale, y - 96 * scale);
+      ctx.ellipse(x, y - 62 * scale, 36 * scale, 22 * scale, 0, Math.PI, 0);
+      ctx.quadraticCurveTo(x, y - 50 * scale, x - 36 * scale, y - 62 * scale);
       ctx.fill();
       ctx.shadowBlur = 0;
     }
@@ -920,7 +920,7 @@
     if (run.shield > 0 || run.immunity > 0) {
       var pulse = 1 + Math.sin(now / 240) * 0.03;
       ctx.beginPath();
-      ctx.ellipse(x, y, 52 * scale * pulse, 78 * scale * pulse, 0, 0, 6.29);
+      ctx.ellipse(x, y, 40 * scale * pulse, 62 * scale * pulse, 0, 0, 6.29);
       ctx.fillStyle = run.immunity > 0 ? "rgba(125,211,252,.20)" : "rgba(125,211,252,.10)";
       ctx.fill();
       ctx.lineWidth = 2.5;
@@ -932,7 +932,7 @@
     if ((state === "playing" || state === "countdown") && run.dashing <= 0) {
       ctx.strokeStyle = "rgba(233,213,255,.55)"; ctx.lineWidth = 2; ctx.lineCap = "round";
       var sp = Math.min(1, run.fallSpeed / MAX_SPEED);
-      [-46, 48, -64, 66].forEach(function (dx, i) {
+      [-34, 36, -46, 48].forEach(function (dx, i) {
         var len = (34 + sp * 66) * (i % 2 ? 0.75 : 1);
         var sy = y - 40 + ((now / (5 - sp * 2.6) + i * 67) % 120);
         ctx.beginPath(); ctx.moveTo(x + dx * scale, sy); ctx.lineTo(x + dx * scale, sy - len); ctx.stroke();
