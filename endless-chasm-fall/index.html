@@ -5,168 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>Endless Chasm Fall — Preview</title>
+<title>Endless Chasm Fall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 <div class="ambient" aria-hidden="true"></div>
 <main class="stage">
-  <section class="frame" aria-label="Preview visual Endless Chasm Fall">
-    <img class="bg" data-asset="background" alt="" />
-    <div class="shade"></div>
+  <section class="frame" id="frame" aria-label="Endless Chasm Fall, game jatuh tanpa akhir">
+    <canvas id="game" width="1152" height="2048" aria-label="Area permainan Endless Chasm Fall"></canvas>
 
-    <!-- Obstacles: clear pale-lavender crystal ledges. Row spacing = 3x character
-         height: character ~57 logical units tall (288x512), so rows sit 171 units
-         apart = 33.4% of frame height (40% -> 73.4%). Safe gap 96/288, shifting per row. -->
-    <img class="ledge" data-asset="ledge" alt="" style="left:-7%;top:40%;width:40%" />
-    <img class="ledge flip" data-asset="ledge" alt="" style="right:-7%;top:40%;width:40%" />
-    <img class="ledge" data-asset="ledge" alt="" style="left:-13.3%;top:73.4%;width:30%" />
-    <img class="ledge flip" data-asset="ledge" alt="" style="right:-7%;top:73.4%;width:57%" />
-
-    <!-- petals & motes -->
-    <span class="particle" style="left:18%;top:64%;width:9px;height:9px;animation-duration:7s"></span>
-    <span class="particle" style="left:78%;top:72%;width:7px;height:7px;animation-duration:9s;animation-delay:-3s"></span>
-    <span class="particle" style="left:62%;top:86%;width:10px;height:10px;animation-duration:8s;animation-delay:-5s"></span>
-    <span class="particle" style="left:30%;top:90%;width:6px;height:6px;animation-duration:6.5s;animation-delay:-2s"></span>
-    <span class="mote" style="left:42%;top:70%;width:4px;height:4px;animation-duration:5.5s"></span>
-    <span class="mote" style="left:70%;top:58%;width:3px;height:3px;animation-duration:4.8s;animation-delay:-2s"></span>
-    <span class="mote" style="left:24%;top:80%;width:3px;height:3px;animation-duration:6s;animation-delay:-4s"></span>
-    <span class="mote" style="left:86%;top:88%;width:4px;height:4px;animation-duration:5.2s;animation-delay:-1s"></span>
-
-    <!-- Cyra: new detailed-illustration sprite, transparent, character only -->
-    <div class="cyra-wrap" id="cyraWrap" data-pose="fall">
-      <span class="streak" style="left:-46%;top:8%;height:64px"></span>
-      <span class="streak" style="right:-52%;top:26%;height:84px;animation-delay:-.3s"></span>
-      <span class="streak" style="left:-70%;top:44%;height:52px;animation-delay:-.5s"></span>
-      <img id="cyraImg" data-asset="fall" alt="Cyra jatuh: rambut silver terangkat ke atas, kedua tangan menahan rok agar tidak terbuka" />
-    </div>
-
-    <!-- Pose comparison: Berdiri / Jatuh / Jump / Dash -->
-    <div class="pose-bar">
-      <div class="pose-switch" role="group" aria-label="Bandingkan pose Cyra">
-        <button type="button" data-pose-btn="stand">BERDIRI</button>
-        <button type="button" data-pose-btn="fall" class="active">JATUH</button>
-        <button type="button" data-pose-btn="jump">JUMP</button>
-        <button type="button" data-pose-btn="dash">DASH</button>
-      </div>
-      <div class="pose-caption" id="poseCaption">Jatuh — rambut terangkat ke atas, tangan menahan rok</div>
-    </div>
-
-    <!-- Shield enhance in the safe path -->
-    <img class="shield" data-asset="shield" alt="Ikon enhance Shield" />
-
-    <!-- HUD: one slim row -->
-    <header class="hud">
-      <span class="hud-item hud-diff">Difficulty: <b>Lv. 4</b></span>
-      <span class="hud-item hud-score">Score: <b>12,480</b></span>
+    <header class="hud hidden" id="hud">
+      <span class="hud-item hud-diff">Difficulty: <b id="hudDiff">Lv. 1</b></span>
+      <span class="hud-item hud-score">Score: <b id="hudScore">0</b></span>
       <span class="hud-spacer"></span>
-      <button class="menu-btn" type="button" aria-label="Pause / buka menu" title="Pause / menu">
-        <i></i><i></i><i></i>
-      </button>
+      <button class="menu-btn" id="pauseBtn" type="button" aria-label="Pause / buka menu"><i></i><i></i><i></i></button>
     </header>
+    <div class="buff-row hidden" id="buffRow" aria-label="Enhance aktif"></div>
 
-    <!-- Temporary enhance buffs: small icons only, stack count in the corner -->
-    <div class="buff-row" aria-label="Enhance aktif: Shield 1, Projectile 3">
-      <span class="buff buff-shield" title="Shield x1">
-        <img data-asset="shield" alt="" />
-        <span class="buff-count">1</span>
-      </span>
-      <span class="buff buff-projectile" title="Projectile / Break Stone x3">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <polygon points="12,1.5 16.5,9 12,22.5 7.5,9" fill="#e879f9"/>
-          <polygon points="12,1.5 16.5,9 12,22.5" fill="#a21caf"/>
-          <polygon points="12,4.5 14,9 12,18 10,9" fill="#fdf4ff" opacity=".85"/>
-        </svg>
-        <span class="buff-count">3</span>
-      </span>
-    </div>
-
-    <!-- Enhance preview toggle: compare Dash/Fire locked (before enhance)
-         vs unlocked (after enhance, the default) -->
-    <div class="enhance-toggle">
-      <span class="enhance-toggle-label">ENHANCE</span>
-      <div class="enhance-switch" role="group" aria-label="Preview state enhance Dash dan Fire">
-        <button type="button" data-enhance="locked" aria-pressed="false">LOCKED</button>
-        <button type="button" data-enhance="unlocked" class="active" aria-pressed="true">UNLOCKED</button>
-      </div>
-    </div>
-
-    <div class="preview-tag">PREVIEW</div>
-
-    <!-- Floating analog: hidden until the first touch in the left-bottom
-         gameplay area; that touch point becomes its center. The faint hint
-         marks the touch area while it is hidden (and carries the keyboard
-         slider for desktop testing). -->
-    <div class="analog-hint" id="analogHint" role="slider" tabindex="0"
-         aria-label="Analog melayang: sentuh dan geser di kiri bawah layar, gerakan dibaca kiri-kanan"
-         aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 persen">
-      <span class="analog-hint-dot"></span>
-      <span class="analog-hint-label">SENTUH &amp;<br>GESER</span>
+    <div class="analog-hint hidden" id="analogHint" aria-hidden="true">
+      <span class="analog-hint-dot"></span><span class="analog-hint-label">SENTUH &amp;<br>GESER</span>
     </div>
     <div class="analog" id="analog" aria-hidden="true">
       <div class="analog-value" id="analogValue">✦ 0%</div>
-      <div class="analog-base" id="analogTrack">
-        <div class="analog-well"></div>
-      </div>
+      <div class="analog-base" id="analogTrack"><div class="analog-well"></div></div>
       <div class="analog-knob" id="analogKnob"><span class="analog-gem"></span></div>
-      <div class="analog-cap">MOVE</div>
     </div>
+    <div class="jump-hint hidden" id="jumpHint" aria-hidden="true"><span class="jump-hint-arrow">↑</span>SENTUH UNTUK JUMP</div>
+    <div class="btn btn-jump floating-jump" id="floatingJump" aria-hidden="true"><span class="glyph">↑</span><span class="cap">JUMP</span></div>
 
-    <!-- Floating Jump: hidden until a touch lands on the right gameplay
-         area above the Dash/Fire row; it appears centered on that touch
-         and vanishes on release. The faint hint marks the touch area. -->
-    <div class="jump-hint" id="jumpHint" aria-hidden="true">
-      <span class="jump-hint-arrow">↑</span>SENTUH UNTUK JUMP
-    </div>
-    <div class="btn btn-jump floating-jump" id="floatingJump" aria-hidden="true">
-      <span class="glyph">↑</span><span class="cap">JUMP</span>
-    </div>
-
-    <!-- transient hint for dash aiming / locked / cooldown feedback -->
-    <div class="dash-hint" id="dashHint" aria-hidden="true"></div>
-
-    <!-- Virtual controls: Dash on the LEFT, Fire on the RIGHT, in one row
-         along the bottom-right; the area above them stays empty for the
-         floating Jump button. Dash: tap = dash toward the last analog
-         direction; hold and drag left/right = dash analog, release to dash
-         toward the chosen direction. -->
-    <nav class="controls" aria-label="Kontrol virtual">
+    <nav class="controls hidden" id="controls" aria-label="Kontrol virtual">
       <div class="cluster">
-        <button class="btn btn-dash" id="dashBtn" type="button"
-                aria-label="Dash: tap untuk dash ke arah terakhir, tahan dan geser kiri atau kanan lalu lepas untuk dash analog">
+        <button class="btn btn-dash locked" id="dashBtn" type="button" aria-label="Dash terkunci, belum dapat enhance">
           <svg class="cd-ring" viewBox="0 0 100 100" aria-hidden="true">
             <circle class="cd-track" cx="50" cy="50" r="46"></circle>
             <circle class="cd-prog" id="cdProg" cx="50" cy="50" r="46"></circle>
           </svg>
-          <span class="dash-chev dash-chev-left" aria-hidden="true">◀</span>
-          <span class="dash-chev dash-chev-right" aria-hidden="true">▶</span>
           <span class="glyph" id="dashGlyph">➤</span><span class="cap">DASH</span>
           <span class="cd-count" id="cdCount" aria-hidden="true"></span>
           <span class="dash-knob" id="dashKnob" aria-hidden="true">✦</span>
-          <span class="lock-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>
-          </span>
+          <span class="btn-badge hidden" id="dashBadge">0</span>
+          <span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg></span>
         </button>
-        <button class="btn btn-fire" id="fireBtn" type="button" aria-label="Fire">
+        <button class="btn btn-fire locked" id="fireBtn" type="button" aria-label="Fire terkunci, belum dapat enhance">
           <span class="glyph">✦</span><span class="cap">FIRE</span>
-          <span class="lock-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>
-          </span>
+          <span class="btn-badge hidden" id="fireBadge">0</span>
+          <span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg></span>
         </button>
       </div>
     </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="countdown hidden" id="countdown"><span id="countdownNum">3</span><small id="countdownSub">SIAPKAN POSISI</small></div>
+    <button class="skip-btn hidden" id="skipIntroBtn" type="button">SKIP ▸</button>
+
+    <!-- Title menu -->
+    <div class="overlay" id="titleOverlay">
+      <div class="title-block">
+        <h1 class="game-title">ENDLESS<span>CHASM FALL</span></h1>
+        <p class="title-sub">Jatuh sejauh mungkin. Jangan sentuh kristalnya.</p>
+      </div>
+      <nav class="menu" aria-label="Menu utama">
+        <button class="menu-btn-main primary" id="newGameBtn" type="button">NEW GAME</button>
+        <button class="menu-btn-main" id="startBtn" type="button">START</button>
+        <div class="menu-row">
+          <button class="menu-btn-main" id="characterBtn" type="button">CHARACTER</button>
+          <button class="menu-btn-main" id="historyBtn" type="button">SCORE HISTORY</button>
+        </div>
+        <div class="menu-row">
+          <button class="menu-btn-main" id="settingBtn" type="button">SETTING</button>
+          <a class="menu-btn-main" href="https://portal-belajar.my.id/" target="_top">EXIT</a>
+        </div>
+        <div class="best-line" id="bestLine">BEST SCORE: 0</div>
+      </nav>
+    </div>
+
+    <!-- Character -->
+    <div class="overlay center hidden" id="characterOverlay">
+      <div class="card">
+        <h2>CHARACTER</h2>
+        <div class="char-grid">
+          <div class="char-slot"><img data-asset="character" alt="Naria" /><b>NARIA</b><span>Dipakai</span></div>
+          <div class="char-slot"><div class="char-silhouette">?</div><b>???</b><span>Terkunci</span></div>
+          <div class="char-slot"><div class="char-silhouette">?</div><b>???</b><span>Terkunci</span></div>
+        </div>
+        <p>Dua karakter lain menyusul di update nanti.</p>
+        <div class="stack"><button class="panel-btn primary" data-close-panel type="button">BACK</button></div>
+      </div>
+    </div>
+
+    <!-- Score history -->
+    <div class="overlay center hidden" id="historyOverlay">
+      <div class="card">
+        <h2>SCORE HISTORY</h2>
+        <div class="history-list" id="historyList"></div>
+        <div class="stack"><button class="panel-btn primary" data-close-panel type="button">BACK</button></div>
+      </div>
+    </div>
+
+    <!-- History detail -->
+    <div class="overlay center hidden" id="historyDetailOverlay">
+      <div class="card">
+        <h2>RUN DETAIL</h2>
+        <dl class="detail-grid" id="historyDetailGrid"></dl>
+        <div class="stack"><button class="panel-btn primary" id="historyDetailBack" type="button">BACK</button></div>
+      </div>
+    </div>
+
+    <!-- Setting -->
+    <div class="overlay center hidden" id="settingOverlay">
+      <div class="card">
+        <h2>SETTING</h2>
+        <div class="controls-list">
+          <div><b>Analog kiri:</b> sentuh &amp; geser untuk bergerak kiri-kanan.</div>
+          <div><b>Jump:</b> sentuh area kanan di atas Dash/Fire.</div>
+          <div><b>Dash:</b> tap, atau tahan lalu geser ◀ ▶ dan lepas.</div>
+          <div><b>Fire:</b> tap tombol Fire untuk menembak ke bawah.</div>
+          <div><b>Desktop:</b> A/D bergerak, Space Jump, klik kiri Dash, klik kanan Fire, Esc pause.</div>
+        </div>
+        <div class="stack">
+          <button class="panel-btn" id="hintsToggleBtn" type="button">PETUNJUK KONTROL: ON</button>
+          <button class="panel-btn danger" id="clearHistoryBtn" type="button">HAPUS SCORE HISTORY</button>
+          <button class="panel-btn primary" data-close-panel type="button">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div class="overlay center hidden" id="pauseOverlay">
+      <div class="card">
+        <h2>PAUSED</h2>
+        <p id="pauseStats">Score 0 · Obstacle 0</p>
+        <div class="stack">
+          <button class="panel-btn primary" id="resumeBtn" type="button">RESUME</button>
+          <button class="panel-btn" id="pauseRestartBtn" type="button">RESTART</button>
+          <button class="panel-btn" id="pauseTitleBtn" type="button">TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game over -->
+    <div class="overlay center hidden" id="gameOverOverlay">
+      <div class="card gameover-card">
+        <img class="gameover-bg" data-asset="gameover" alt="Naria terduduk terluka di antara kristal ungu, dua tangan menahan tubuh" />
+        <div class="gameover-scrim" aria-hidden="true"></div>
+        <div class="gameover-content">
+          <div class="gameover-spacer" aria-hidden="true"></div>
+          <div class="gameover-kicker">ENDLESS CHASM FALL</div>
+          <h2>GAME OVER</h2>
+          <div class="score-label">SCORE</div>
+          <div class="score-row">
+            <span class="score-big" id="finalScore">0</span>
+            <span class="record-badge hidden" id="newRecordBadge">★ NEW RECORD ★</span>
+          </div>
+          <div class="gameover-stats">
+            <div><span>BEST</span><b id="finalBest">0</b></div>
+            <div><span>OBSTACLE PASSED</span><b id="finalObstacles">0</b></div>
+            <div><span>DIFFICULTY</span><b id="finalDifficulty">Lv. 1</b></div>
+          </div>
+          <div class="gameover-actions">
+            <button class="panel-btn" id="backBtn" type="button">BACK</button>
+            <button class="panel-btn primary" id="restartBtn" type="button">RESTART</button>
+          </div>
+          <details class="run-detail" id="runDetail">
+            <summary>SHOW DETAIL</summary>
+            <dl class="detail-grid" id="runDetailGrid"></dl>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop warning -->
+    <div class="overlay center hidden" id="desktopOverlay">
+      <div class="card">
+        <h2>DESKTOP</h2>
+        <p>Endless Chasm Fall dirancang untuk HP portrait dan desktop belum didukung resmi.</p>
+        <p><b>Apakah Anda masih mau mencoba?</b></p>
+        <div class="controls-list">
+          <div><b>A/D</b> bergerak · <b>Space</b> Jump</div>
+          <div><b>Klik kiri</b> Dash · <b>Klik kanan</b> Fire · <b>Esc</b> pause</div>
+        </div>
+        <div class="stack">
+          <button class="panel-btn primary" id="desktopTryBtn" type="button">YA, COBA MAIN</button>
+          <a class="panel-btn" href="https://portal-belajar.my.id/" target="_top">KEMBALI KE PORTAL BELAJAR</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
+<script src="js/assets/obstacle.js"></script>
+<script src="js/assets/anomaly.js"></script>
+<script src="js/assets/field.js"></script>
 <script src="js/assets/background.js"></script>
+<script src="js/assets/character.js"></script>
+<script src="js/assets/gameover.js"></script>
+<script src="js/assets/sprite.js"></script>
+<script src="js/assets/fall.js"></script>
 <script src="js/assets/ledge.js"></script>
 <script src="js/assets/shield.js"></script>
-<script src="js/assets/stand.js"></script>
-<script src="js/assets/fall.js"></script>
-<script src="js/assets/jump.js"></script>
-<script src="js/assets/dash.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
