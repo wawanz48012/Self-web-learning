@@ -563,6 +563,7 @@
           '<stop offset="1" stop-color="#d9930d"/>' +
         "</radialGradient>" +
       "</defs>" +
+      '<rect x="18" y="392" width="324" height="28" rx="12" fill="#14532d" stroke="#22c55e" stroke-width="3"/>' +
       '<g id="coinLayer">' + stack(92, a, "left") + stack(268, b, "right") + "</g>" +
       '<g id="coinFx"></g>' +
     "</svg>";
@@ -764,6 +765,7 @@
   function startNumberGame(slug) {
     clearTimers();
     currentSlug = slug;
+    document.body.dataset.theme = slug;
     gameTitle.textContent = GAMES[slug].title;
     STARTERS[slug]();
   }
@@ -781,6 +783,8 @@
     });
     document.body.classList.toggle("portal-mode", name !== "chasm");
     document.body.classList.toggle("chasm-mode", name === "chasm");
+    if (name === "home") document.body.dataset.theme = "home";
+    if (name === "chasm") document.body.dataset.theme = "chasm-fall";
   }
 
   function route() {
@@ -814,6 +818,7 @@
          pertama, tetapi permainan baru dimulai setelah Mulai Bermain. */
       if (!rulesSeen(storage, slug) && currentSlug !== slug) {
         currentSlug = slug;
+        document.body.dataset.theme = slug;
         gameTitle.textContent = GAMES[slug].title;
         STARTERS[slug]();
         document.querySelectorAll("#gameRoot button").forEach(function (b) { b.disabled = true; });

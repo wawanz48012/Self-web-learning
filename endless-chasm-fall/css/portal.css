@@ -331,3 +331,133 @@ body.chasm-mode .hud { padding-left: 118px; padding-right: 58px; }
   .game-card { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
   .game-card:hover, .game-card:focus-visible { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
 }
+
+/* ---------- redesign tema per game: flat, tanpa gradasi/glow ---------- */
+:root {
+  --cyan: #22d3ee;
+  --magenta: #ff2fb3;
+  --ink: #09090b;
+  --panel: #111113;
+  --line: #3f3f46;
+  color-scheme: dark;
+}
+body { background: #09090b; color: #f8fafc; }
+.portal-kicker { color: #a1a1aa; text-shadow: none; }
+.portal-title {
+  background: none; -webkit-background-clip: initial; background-clip: initial;
+  color: #fff; filter: none;
+}
+.title-bibilabu { color: #22d3ee; }
+.title-marubulu { color: #fff; }
+.portal-sub, .portal-footer { color: #a1a1aa; }
+.card-grid { container-type: inline-size; }
+.game-card {
+  background: #111113; border: 2px solid #3f3f46; box-shadow: none;
+  container-type: inline-size;
+}
+.game-card::before { display: none; }
+.game-card:hover, .game-card:focus-visible {
+  transform: translateY(-2px); box-shadow: none;
+}
+.game-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.game-card .card-icon { filter: none; }
+.game-card p { color: #d4d4d8; }
+.card-tag { background: #f8fafc; color: #09090b; box-shadow: none; }
+
+.game-card.chasm-card { background: #1e1033; border-color: #a855f7; }
+.game-card.chasm-card .card-icon { color: #c084fc; }
+.game-card.chasm-card p { color: #ddd6fe; }
+.game-card.chasm-card .card-tag { background: #a855f7; color: #fff; }
+.game-card.chasm-card:hover, .game-card.chasm-card:focus-visible { border-color: #d8b4fe; }
+
+.game-card.reach-card { background: #2a0a1c; border-color: #ff2fb3; }
+.game-card.reach-card p { color: #fbcfe8; }
+.game-card.reach-card .card-tag { background: #ff2fb3; color: #fff; }
+.game-card.reach-card .reach-icon { width: 120px; height: 64px; max-width: 100%; }
+
+.game-card.bread-card { background: #2b1608; border-color: #b45309; color: #fff7ed; }
+.game-card.bread-card::before { display: none; }
+.game-card.bread-card .card-icon { color: #f2b64f; filter: none; }
+.game-card.bread-card p { color: #fed7aa; }
+.game-card.bread-card .card-tag { background: #f2b64f; color: #451a03; box-shadow: none; }
+
+.game-card.coin-card { background: #052e16; border-color: #22c55e; }
+.game-card.coin-card p { color: #bbf7d0; }
+.game-card.coin-card .card-tag { background: #22c55e; color: #052e16; }
+.game-card.coin-card .coin-icon { width: 120px; height: 64px; max-width: 100%; }
+
+.game-card.thousand-card { background: #081426; border-color: #2563eb; }
+.game-card.thousand-card p { color: #bfdbfe; }
+.game-card.thousand-card .card-tag { background: #2563eb; color: #fff; }
+.thousand-icon {
+  width: auto; height: auto; color: #60a5fa;
+  font-family: Orbitron, sans-serif; font-size: 42px; font-weight: 800; line-height: 1;
+}
+@container (max-width: 340px) {
+  .game-card { padding: 18px; }
+  .game-card h2 { font-size: 20px; }
+}
+
+/* halaman game mengikuti warna identitasnya */
+.game-topbar h1 { background: none; -webkit-background-clip: initial; background-clip: initial; color: #fff; }
+.back-link { color: #f8fafc; border-color: #52525b; background: #18181b; }
+.back-link:hover { border-color: #fff; box-shadow: none; }
+.help-btn { color: #09090b; background: #f8fafc; border-color: #fff; box-shadow: none; }
+.help-btn:hover { box-shadow: none; }
+.game-stage { background: #111113; border: 2px solid #3f3f46; box-shadow: none; }
+.game-status { color: #f8fafc; }
+.portal-btn {
+  color: #f8fafc; background: #27272a; border: 2px solid #52525b; box-shadow: none;
+}
+.portal-btn:hover:not(:disabled) { border-color: #fff; box-shadow: none; }
+.portal-btn.primary { color: #09090b; background: #f8fafc; border-color: #fff; box-shadow: none; }
+.portal-btn.active { color: #fff; background: #ff2fb3; border-color: #ff8fd6; box-shadow: none; }
+.progress-track { background: #27272a; border-color: #52525b; }
+.progress-fill { background: #22d3ee; box-shadow: none; }
+.progress-labels { color: #a1a1aa; }
+
+body[data-theme="reach-20"] .game-stage { background: #2a0a1c; border-color: #ff2fb3; }
+body[data-theme="reach-20"] .game-topbar h1 { color: #ff8fd6; }
+.reach-dot { color: #a1a1aa; background: #18181b; border-color: #52525b; }
+.reach-dot.lit.start { color: #fff; border-color: #fff; background: #27272a; box-shadow: none; }
+.reach-dot.lit.you { color: #083344; background: #22d3ee; border-color: #cffafe; box-shadow: none; }
+.reach-dot.lit.bot { color: #fff; background: #ff2fb3; border-color: #ffd6f2; box-shadow: none; }
+.reach-big { background: #18181b; border-color: #52525b; }
+.reach-big.you { color: #083344; background: #22d3ee; box-shadow: none; }
+.reach-big.bot { color: #fff; background: #ff2fb3; box-shadow: none; }
+
+body[data-theme="last-bread-loser"] .game-stage { background: #2b1608; border-color: #b45309; }
+body[data-theme="last-bread-loser"] .game-topbar h1 { color: #fdba74; }
+body[data-theme="last-bread-loser"] .portal-btn.primary { background: #f2b64f; border-color: #ffe1a1; color: #451a03; }
+
+body[data-theme="last-coin-is-mine"] .game-stage { background: #052e16; border-color: #22c55e; }
+body[data-theme="last-coin-is-mine"] .game-topbar h1 { color: #86efac; }
+body[data-theme="last-coin-is-mine"] .portal-btn.primary { background: #22c55e; border-color: #bbf7d0; color: #052e16; }
+.coin-empty { fill: #bbf7d0; }
+.coin-labels { color: #dcfce7; }
+.coin-labels b { color: #facc15; }
+
+body[data-theme="give-me-thousand"] .game-stage { background: #081426; border-color: #2563eb; }
+body[data-theme="give-me-thousand"] .game-topbar h1 { color: #93c5fd; }
+body[data-theme="give-me-thousand"] .portal-btn.primary { background: #2563eb; border-color: #bfdbfe; color: #fff; }
+.thousand-number { color: #eff6ff; text-shadow: none; }
+.thousand-number.you { color: #7dd3fc; text-shadow: none; }
+.thousand-number.bot { color: #f9a8d4; text-shadow: none; }
+.history-chip.you { color: #bae6fd; border-color: #38bdf8; background: #082f49; }
+.history-chip.bot { color: #fbcfe8; border-color: #ff2fb3; background: #500724; }
+
+.result-pop { background: rgba(0, 0, 0, 0.88); }
+.result-card { background: #18181b; border: 2px solid #52525b; box-shadow: none; }
+.result-title.win { color: #22d3ee; text-shadow: none; }
+.result-title.lose { color: #ff8fd6; text-shadow: none; }
+.result-sub { color: #d4d4d8; }
+.rules-modal { background: rgba(0, 0, 0, 0.9); }
+.rules-card { background: #18181b; border: 2px solid #52525b; box-shadow: none; }
+.rules-card h2 { color: #fff; }
+.rules-body { color: #e4e4e7; }
+.rules-body h3 { color: #22d3ee; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card, .portal-btn, .progress-fill, .reach-dot { transition: none; }
+  .result-card, .rules-card { animation: none; }
+}
