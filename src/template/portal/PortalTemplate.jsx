@@ -167,7 +167,6 @@ const PortalTemplate = forwardRef(
             <Text as="p" size="sm" content={backendWakeText} textColor="#9ca3af" {...backendWakeTextProps} />
           </div>
         ) : null}
-        <NumberGame />
         <div className="portal__grid">
           {boxes.map((box) => (
             <PortalBox
@@ -191,6 +190,7 @@ const PortalTemplate = forwardRef(
             />
           ))}
         </div>
+        <NumberGame />
         {copyrightText ? (
           <Text
             as="p"
