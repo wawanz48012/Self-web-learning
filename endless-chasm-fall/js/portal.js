@@ -190,11 +190,13 @@
     rulesOnClose = onClose || null;
     rulesModal.classList.remove("hidden");
     document.body.classList.add("rules-open");
+    syncChasmActive();
     rulesStart.focus();
   }
   function closeRules() {
     rulesModal.classList.add("hidden");
     document.body.classList.remove("rules-open");
+    syncChasmActive();
     var cb = rulesOnClose; rulesOnClose = null;
     if (cb) cb();
   }
@@ -222,15 +224,25 @@
   function loadChasm() {
     if (chasmLoaded || chasmLoading) return;
     chasmLoading = true;
+    if (!document.querySelector('link[href="/css/style.css"]')) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = "/css/style.css";
+      document.head.appendChild(css);
+    }
     var i = 0;
     (function next() {
-      if (i >= CHASM_SCRIPTS.length) { chasmLoaded = true; chasmLoading = false; return; }
+      if (i >= CHASM_SCRIPTS.length) { chasmLoaded = true; chasmLoading = false; syncChasmActive(); return; }
       var s = document.createElement("script");
       s.src = CHASM_SCRIPTS[i++];
       s.onload = next;
       s.onerror = next;
       document.body.appendChild(s);
     })();
+  }
+  function syncChasmActive() {
+    if (window.EndlessChasmFall && window.EndlessChasmFall.setActive) {
+      window.EndlessChasmFall.setActive(currentRoute === "chasm-fall" && rulesModal.classList.contains("hidden"));
+    }
   }
   function pauseChasmIfRunning() {
     if (window.EndlessChasmFall) {
@@ -461,7 +473,7 @@
           fx.appendChild(clone);
           node.style.visibility = "hidden";
           var inner = clone.querySelector(".bread-inner");
-          inner.style.filter = "drop-shadow(0 0 14px " + glow + ")";
+          inner.style.willChange = "transform, opacity";
           inner.animate([
             { transform: "translateY(0) scale(1)", opacity: 1, filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.35)) drop-shadow(0 0 6px " + glow + ")" },
             { transform: "translateY(-56px) scale(1.45)", opacity: 1, offset: 0.45, filter: "drop-shadow(0 18px 18px rgba(0,0,0,0.55)) drop-shadow(0 0 16px " + glow + ")" },
@@ -775,6 +787,7 @@
     var path = window.location.pathname.replace(/\/+$/, "") || "/";
     var slug = path.slice(1);
     if (currentRoute === "chasm-fall" && slug !== "chasm-fall") pauseChasmIfRunning();
+    setTimeout(syncChasmActive, 0);
     if (slug !== currentSlug) clearTimers();
     currentRoute = slug || "home";
 

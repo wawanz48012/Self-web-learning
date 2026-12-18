@@ -28,7 +28,17 @@
   /* ================= DOM ================= */
   function $(id) { return document.getElementById(id); }
   var frame = $("frame"), canvas = $("game"), ctx = canvas.getContext("2d");
-  ctx.setTransform(2, 0, 0, 2, 0, 0); // canvas backing store is 1152x2048
+  /* Backing store mengikuti ukuran tampil (maks skala 1.25), bukan selalu
+     1152x2048, supaya GPU HP tidak menggambar 2,36 juta piksel per frame. */
+  function fitCanvas() {
+    var cssW = frame.clientWidth || 390;
+    var scale = Math.min(1.25, Math.max(0.75, (cssW / W) * Math.min(window.devicePixelRatio || 1, 2)));
+    var bw = Math.round(W * scale), bh = Math.round(H * scale);
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+  fitCanvas();
+  window.addEventListener("resize", fitCanvas);
   var hud = $("hud"), hudDiff = $("hudDiff"), hudScore = $("hudScore"), buffRow = $("buffRow");
   var controlsEl = $("controls"), dashBtn = $("dashBtn"), fireBtn = $("fireBtn");
   var dashGlyph = $("dashGlyph"), dashKnob = $("dashKnob"), dashBadge = $("dashBadge"), fireBadge = $("fireBadge");
@@ -1459,8 +1469,10 @@
   $("desktopTryBtn").addEventListener("click", function () { showOnly("title"); });
 
   /* ================= main loop ================= */
-  var lastNow = null;
+  var lastNow = null, rafId = null, loopActive = true;
   function loop(now) {
+    rafId = null;
+    if (!loopActive || document.hidden) return;
     if (lastNow === null) lastNow = now;
     var dt = Math.min(now - lastNow, 50) / 1000;
     lastNow = now;
@@ -1500,19 +1512,33 @@
       update(dt);
     }
     draw(now);
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
+  function setLoopActive(on) {
+    loopActive = !!on;
+    if (loopActive) fitCanvas();
+    if (loopActive && rafId === null && !document.hidden) {
+      lastNow = null;
+      rafId = requestAnimationFrame(loop);
+    } else if (!loopActive && rafId !== null) {
+      cancelAnimationFrame(rafId); rafId = null;
+    }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && loopActive && rafId === null) { lastNow = null; rafId = requestAnimationFrame(loop); }
+  });
 
   /* ================= init ================= */
   resetRun();
   goTitle();
   var isDesktop = window.matchMedia("(pointer: fine)").matches && window.innerWidth >= 760;
   if (isDesktop) showOnly("desktop");
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
 
   /* small handle for manual verification in devtools */
   window.EndlessChasmFall = {
     getState: function () { return state; },
+    setActive: setLoopActive,
     getRun: function () { return run; },
     start: function () { startRun(false); },
     jump: doJump, dash: doDash, fire: doFire,
