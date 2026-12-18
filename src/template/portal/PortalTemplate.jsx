@@ -3,7 +3,6 @@ import PortalBox from "../../molecule/portalbox/PortalBox.jsx";
 import Text from "../../atom/text/Text.jsx";
 import PhotoPlace from "../../atom/photoplace/PhotoPlace.jsx";
 import Spinner from "../../atom/spinner/Spinner.jsx";
-import NumberGame from "../../organism/numbergame/NumberGame.jsx";
 import { CYRA_AVATAR_DATA_URI } from "./cyraAvatar.js";
 import "./PortalTemplate.css";
 
@@ -190,7 +189,6 @@ const PortalTemplate = forwardRef(
             />
           ))}
         </div>
-        <NumberGame />
         {copyrightText ? (
           <Text
             as="p"
