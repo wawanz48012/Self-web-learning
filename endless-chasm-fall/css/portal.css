@@ -461,3 +461,44 @@ body[data-theme="give-me-thousand"] .portal-btn.primary { background: #2563eb; b
   .game-card, .portal-btn, .progress-fill, .reach-dot { transition: none; }
   .result-card, .rules-card { animation: none; }
 }
+
+/* ---------- beranda box seperti Portal Belajar ---------- */
+body[data-theme="home"] { background: #26262a; }
+.portal-home { max-width: 920px; padding: 34px 18px 44px; }
+.portal-header { margin-bottom: 22px; }
+.portal-kicker { display: none; }
+.portal-title { font-family: "Alegreya Sans", system-ui, sans-serif; font-size: clamp(38px, 9vw, 62px); }
+.portal-sub { color: #a1a1aa; }
+.card-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.game-card {
+  align-items: center; text-align: center; gap: 14px;
+  min-height: 300px; padding: 24px 20px;
+  background: #111113; border: 0; border-radius: 22px; box-shadow: none;
+}
+.game-card:hover, .game-card:focus-visible { transform: translateY(-2px); box-shadow: none; }
+.game-card.featured { grid-column: 1 / -1; min-height: 0; padding: 26px 24px; }
+.game-card h2 { font-family: "Alegreya Sans", system-ui, sans-serif; font-size: clamp(23px, 5vw, 30px); }
+.game-card.featured h2 { font-size: clamp(28px, 6vw, 38px); }
+.game-card p { margin-top: auto; align-self: flex-start; text-align: left; color: #a1a1aa; font-size: 16px; }
+.game-card .card-icon { width: 132px; height: 104px; max-width: 100%; margin: 4px auto; }
+.game-card.featured .lotus-icon { width: 190px; height: 136px; }
+.game-card.chasm-card, .game-card.reach-card, .game-card.bread-card,
+.game-card.coin-card, .game-card.thousand-card { background: #111113; border: 0; }
+.game-card.chasm-card .title-accent, .game-card.chasm-card .card-icon { color: #a855f7; }
+.game-card.reach-card .title-accent { color: #ff2fb3; }
+.game-card.bread-card .title-accent, .game-card.bread-card .card-icon { color: #d97706; }
+.game-card.coin-card .title-accent, .game-card.coin-card .card-icon { color: #eab308; }
+.game-card.thousand-card .title-accent, .game-card.thousand-card .card-icon { color: #3b82f6; }
+.game-card.chasm-card p, .game-card.reach-card p, .game-card.bread-card p,
+.game-card.coin-card p, .game-card.thousand-card p { color: #a1a1aa; }
+.portal-footer { color: #a1a1aa; }
+@media (max-width: 640px) {
+  .card-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .portal-home { padding: 26px 14px 38px; }
+  .game-card { min-height: 262px; padding: 20px 14px; border-radius: 20px; }
+  .game-card.featured { padding: 24px 18px; }
+  .game-card .card-icon { width: 112px; height: 92px; }
+  .game-card.featured .lotus-icon { width: 170px; height: 122px; }
+  .game-card h2 { font-size: 22px; }
+  .game-card p { font-size: 14.5px; }
+}
