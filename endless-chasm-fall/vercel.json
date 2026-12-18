@@ -1,5 +1,27 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/chasm-fall",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reach-20",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/last-bread-loser",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/last-coin-is-mine",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/give-me-thousand",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

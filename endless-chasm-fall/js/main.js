@@ -155,7 +155,7 @@
       shield: 0, ammo: 0, fireUnlocked: false,
       dashMax: 0, dashCharges: 0, dashRecharge: 0, // seconds left, 0 = not recharging
       doubleUnlocked: false, permIndex: 0,
-      parachuteLeft: 0, shrinkLeft: 0, shrinkScale: 1, wallInset: 0, cameraZoom: 1, zoomFlash: 0,
+      parachuteLeft: 0, shrinkLeft: 0, shrinkScale: 1,
       immunity: 0, atWall: 0,
       jumpCooldownEnd: 0, firstJumpAt: -99, doubleUsed: true,
       dashing: 0, dashDir: 1, dashTrail: [], trailTimer: 0,
@@ -405,7 +405,7 @@
       run.parachuteLeft = PARACHUTE_TIME; run.fallSpeed = PARACHUTE_SPEED;
       toast("Enhance: Parachute ☂ 5 dtk", 1700);
     } else if (type === "shrink") {
-      run.shrinkLeft = 10; // 8s small + 2s infinite-zoom camera dive
+      run.shrinkLeft = 8; run.shrinkScale = 0.6; // small for 8s, then back to normal size
       toast("Enhance: Shrink ⇲", 1700);
     }
     updateButtons(); updateBuffs();
@@ -443,7 +443,7 @@
     var hw = hitHalfW(), hh = hitHalfH();
     var left = run.x - hw, right = run.x + hw, top = run.y - hh, bottom = run.y + hh;
     // walls
-    var wallL = run.wallInset, wallR = W - run.wallInset;
+    var wallL = 0, wallR = W;
     run.atWall = 0;
     if (left <= wallL) run.atWall = -1;
     else if (right >= wallR) run.atWall = 1;
@@ -618,60 +618,18 @@
       if (run.parachuteLeft <= 0) { run.parachuteLeft = 0; run.fallSpeed = PARACHUTE_SPEED; }
       updateBuffs();
     }
-    if (run.zoomFlash > 0) run.zoomFlash = Math.max(0, run.zoomFlash - dt);
     if (run.shrinkLeft > 0) {
       run.shrinkLeft -= dt;
-      if (run.shrinkLeft > 2) {
-        run.shrinkScale = 0.6; run.wallInset = 0; run.cameraZoom = 1;
-      } else if (run.shrinkLeft > 0) {
-        // Infinite-zoom transition: the camera dives in following Naria.
-        // She stays at 60% in world space, so zooming to 1/0.6 brings her
-        // back to normal screen size while the chasm opens up around her.
-        var zp = 1 - run.shrinkLeft / 2;
-        var ze = zp * zp * (3 - 2 * zp);
-        run.shrinkScale = 0.6; run.wallInset = 0;
-        run.cameraZoom = 1 + (1 / 0.6 - 1) * ze;
+      if (run.shrinkLeft > 0) {
+        run.shrinkScale = 0.6;
       } else {
-        // Entered the smaller layer: renormalize world coordinates around
-        // Naria by 0.6 and reset the camera. Screen positions stay put;
-        // gameplay ratios are normal again in the new layer.
-        var cx = run.x, cy = run.y, k = 0.6;
-        run.rows.forEach(function (row) {
-          row.y = cy + (row.y - cy) * k;
-          row.gapX = cx + (row.gapX - cx) * k;
-          row.gapR = cx + (row.gapR - cx) * k;
-          row.segments.forEach(function (seg) {
-            seg.x1 = cx + (seg.x1 - cx) * k;
-            seg.x2 = cx + (seg.x2 - cx) * k;
-          });
-          row.anomalies.forEach(function (an) {
-            an.x1 = cx + (an.x1 - cx) * k;
-            an.x2 = cx + (an.x2 - cx) * k;
-          });
-        });
-        run.enhances.forEach(function (enh) {
-          enh.x = cx + (enh.x - cx) * k;
-          enh.y = cy + (enh.y - cy) * k;
-        });
-        run.projectiles.forEach(function (pr) {
-          pr.x = cx + (pr.x - cx) * k;
-          pr.y = cy + (pr.y - cy) * k;
-        });
-        run.debris.forEach(function (d) {
-          d.x1 = cx + (d.x1 - cx) * k;
-          d.x2 = cx + (d.x2 - cx) * k;
-          d.y = cy + (d.y - cy) * k;
-        });
-        run.floaters.forEach(function (f) {
-          f.x = cx + (f.x - cx) * k;
-          f.y = cy + (f.y - cy) * k;
-        });
-        run.shrinkLeft = 0; run.shrinkScale = 1; run.wallInset = 0;
-        run.cameraZoom = 1; run.zoomFlash = 0.18;
+        // Shrink simply ends: Naria returns to normal size. The world,
+        // gaps and obstacles keep their coordinates and size, and there
+        // is no wall-narrowing or camera-zoom animation.
+        run.shrinkLeft = 0; run.shrinkScale = 1;
       }
       updateBuffs();
     }
-
     // vertical physics
     var envSpeed;
     if (run.dashing > 0) {
@@ -753,7 +711,7 @@
   }
   function clampToWallsSoft() {
     var hw = hitHalfW();
-    run.x = Math.max(run.wallInset + hw, Math.min(W - run.wallInset - hw, run.x));
+    run.x = Math.max(hw, Math.min(W - hw, run.x));
   }
   function updateParticles(dt, envSpeed) {
     if (!run) return;
@@ -788,8 +746,7 @@
     shade.addColorStop(0.62, "rgba(5,2,16,0)");
     shade.addColorStop(1, "rgba(5,2,16,.72)");
     ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
-    // No side wall lines: Shrink ends with an infinite-zoom camera dive
-    // following Naria, not walls pressing in from the sides.
+    // No side walls: the chasm width never changes.
   }
   function drawSegment(seg, y, alpha) {
     var w = seg.x2 - seg.x1;
@@ -1080,13 +1037,6 @@
   function draw(now) {
     if (state === "intro") { drawIntro(now); return; }
     ctx.fillStyle = "#0b0718"; ctx.fillRect(0, 0, W, H);
-    var zooming = run && run.cameraZoom > 1.001;
-    if (zooming) {
-      ctx.save();
-      ctx.translate(run.x, run.y);
-      ctx.scale(run.cameraZoom, run.cameraZoom);
-      ctx.translate(-run.x, -run.y);
-    }
     drawBackground();
     run.debris.forEach(function (d) {
       ctx.save();
@@ -1114,11 +1064,6 @@
       ctx.fillText(f.text, f.x, f.y);
       ctx.restore();
     });
-    if (zooming) ctx.restore();
-    if (run.zoomFlash > 0) {
-      ctx.fillStyle = "rgba(240,171,252," + (0.28 * run.zoomFlash / 0.18).toFixed(3) + ")";
-      ctx.fillRect(0, 0, W, H);
-    }
     if (run.immunity > 0 && state === "playing") {
       ctx.fillStyle = "rgba(125,211,252,.10)"; ctx.fillRect(0, 0, W, H);
     }
