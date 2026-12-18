@@ -509,3 +509,14 @@ body[data-theme="home"] { background: #26262a; }
 @media (max-width: 640px) {
   .game-card .reach-icon { width: min(190px, 100%); height: 150px; }
 }
+
+/* Reach panel magenta terang + koin simetris */
+body[data-theme="reach-20"] .game-stage { background: #ff2fb3; border-color: #ff2fb3; color: #fff; }
+body[data-theme="reach-20"] .game-status { color: #fff; }
+body[data-theme="reach-20"] .progress-track { background: rgba(255,255,255,.45); }
+body[data-theme="reach-20"] .progress-fill { background: #fff; }
+body[data-theme="reach-20"] .progress-labels { color: #fff; }
+body[data-theme="reach-20"] .portal-btn.move { background: #111113; color: #fff; border-color: #111113; }
+body[data-theme="reach-20"] .reach-dot { color: #fff; background: rgba(17,17,19,.35); border-color: rgba(255,255,255,.75); }
+body[data-theme="reach-20"] .reach-dot.lit.start { color: #fff; background: #111113; border-color: #fff; }
+.coin-svg { width: min(520px, 100%); }
