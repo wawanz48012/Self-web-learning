@@ -502,3 +502,10 @@ body[data-theme="home"] { background: #26262a; }
   .game-card h2 { font-size: 22px; }
   .game-card p { font-size: 14.5px; }
 }
+
+
+/* logo Reach lebih besar dari ikon lain */
+.game-card .reach-icon { width: 190px; height: 136px; }
+@media (max-width: 640px) {
+  .game-card .reach-icon { width: min(170px, 98%); height: 128px; }
+}
